@@ -41,6 +41,8 @@ flags 0.34% as missing paint (half of the paintings are below 0.11%) and 0.32% a
 
 - "Healthy" was judged from the material and date, not by a conservator. Some of what counts as a
   false alarm may be real wear, and real cracks are likely among the 0.32%.
-- Old wooden panels and gold backgrounds are not in this test. False alarms are more common there.
+- Old wooden panels and gold backgrounds are not in this test, and are harder. On the 30 paintings of
+  the speck test, which include some, the first five detectors together flagged 4.5% as missing paint
+  and the app's careful setting flags 2.5%. Some of that is real wear.
 - Specks have their own test, in [specks.md](specks.md). It has not been repeated on whole healthy
   paintings.
