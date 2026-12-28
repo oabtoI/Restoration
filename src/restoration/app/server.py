@@ -1,0 +1,271 @@
+"""The before-and-after app: open a photo, approve the damage, and see it repaired.
+
+    python -m restoration.app.server
+
+Runs only on your own computer. Photos stay in memory and are never uploaded anywhere.
+"""
+
+import argparse
+import io
+import json
+import threading
+import traceback
+import webbrowser
+from http import HTTPStatus
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+import cv2
+import numpy as np
+from PIL import Image, ImageCms, ImageOps
+
+from restoration.app.analyse import Analysis, analyse
+from restoration.repair.fill import fill
+from restoration.varnish.colour import remove_varnish
+
+PAGE = Path(__file__).with_name("page.html")
+LONGEST_SIDE = 4000  # bigger photos are shrunk to this, to keep the wait reasonable
+SHOWN_SIDE = 1600  # the size used on screen. Downloads use the full size
+BIGGEST_UPLOAD = 200_000_000
+
+
+class Session:
+    """The one photo being worked on. Slow steps run in the background, one at a time."""
+
+    def __init__(self) -> None:
+        self.lock = threading.Lock()
+        self.clear()
+
+    def clear(self) -> None:
+        self.photo: np.ndarray | None = None
+        self.analysis: Analysis | None = None
+        self.repaired: np.ndarray | None = None
+        self.busy = False
+        self.status, self.error = "", ""
+
+    def start(self, job, *args) -> bool:
+        with self.lock:
+            if self.busy:
+                return False
+            self.busy, self.error = True, ""
+
+        def run() -> None:
+            try:
+                job(*args)
+            except Exception as error:  # noqa: BLE001 - shown to the person instead of vanishing
+                traceback.print_exc()
+                self.error = str(error) or type(error).__name__
+            finally:
+                self.busy = False
+
+        threading.Thread(target=run, daemon=True).start()
+        return True
+
+    def open_photo(self, data: bytes) -> None:
+        self.status = "Opening the photo"
+        self.photo = self.analysis = self.repaired = None
+        self.photo = read_photo(data)
+        self.analysis = analyse(self.photo, say=self.say)
+
+    def repair(self, approved: set[int], added: np.ndarray | None) -> None:
+        self.say("Repairing")
+        mask = self.analysis.mask(approved)
+        if added is not None:
+            size = mask.shape[::-1]
+            mask |= cv2.resize(added.astype(np.uint8), size, interpolation=cv2.INTER_NEAREST) > 0
+        self.repaired = fill(
+            self.photo, mask, lambda done, total: self.say(f"Repairing, part {done} of {total}")
+        )
+
+    def say(self, text: str) -> None:
+        self.status = text
+
+
+def read_photo(data: bytes) -> np.ndarray:
+    photo = Image.open(io.BytesIO(data))
+    profile = photo.info.get("icc_profile")
+    photo = ImageOps.exif_transpose(photo).convert("RGB")
+    if profile:
+        try:
+            source = ImageCms.ImageCmsProfile(io.BytesIO(profile))
+            photo = ImageCms.profileToProfile(photo, source, ImageCms.createProfile("sRGB"))
+        except ImageCms.PyCMSError:
+            pass  # a broken or non-RGB profile: use the colours as they are
+    photo.thumbnail((LONGEST_SIDE, LONGEST_SIDE), Image.Resampling.LANCZOS)
+    if min(photo.size) < 100:
+        raise ValueError("this photo is too small to work with")
+    return np.asarray(photo)
+
+
+def shown_size(image: np.ndarray) -> tuple[int, int]:
+    height, width = image.shape[:2]
+    scale = min(1.0, SHOWN_SIDE / max(height, width))
+    return round(width * scale), round(height * scale)
+
+
+def for_screen(image: np.ndarray) -> bytes:
+    return encode(cv2.resize(image, shown_size(image), interpolation=cv2.INTER_AREA), ".jpg")
+
+
+def map_for_screen(where: np.ndarray) -> bytes:
+    """The numbered marks as a picture: the number is red + 256 * green + 65536 * blue."""
+    width, height = shown_size(where)
+    # Take the largest number in each block, so that thin cracks and specks don't disappear.
+    tall, wide = where.shape
+    blocks = np.zeros((height, width), np.int32)
+    rows, cols = np.nonzero(where)
+    np.maximum.at(blocks, (rows * height // tall, cols * width // wide), where[rows, cols])
+    colours = np.stack([blocks & 255, blocks >> 8 & 255, blocks >> 16 & 255], axis=-1)
+    return encode(colours.astype(np.uint8), ".png")
+
+
+def encode(image: np.ndarray, kind: str) -> bytes:
+    options = [cv2.IMWRITE_JPEG_QUALITY, 92] if kind == ".jpg" else []
+    return cv2.imencode(kind, image[..., ::-1], options)[1].tobytes()
+
+
+def varnish_curves(analysis: Analysis, strength: float) -> list[list[int]]:
+    """What each brightness of red, green and blue turns into at this varnish strength."""
+    greys = np.repeat(np.arange(256, dtype=np.uint8)[None, :, None], 3, axis=2)
+    return remove_varnish(greys, analysis.varnish, strength)[0].T.tolist()
+
+
+class Handler(BaseHTTPRequestHandler):
+    session: Session
+
+    def do_GET(self) -> None:
+        if not self._is_local():
+            return
+        url, s = urlparse(self.path), self.session
+        if url.path == "/":
+            self._send(PAGE.read_bytes(), "text/html; charset=utf-8")
+        elif url.path == "/status":
+            self._send_json({"busy": s.busy, "status": s.status, "error": s.error})
+        elif s.photo is not None and url.path == "/before":
+            self._send(for_screen(s.photo), "image/jpeg")
+        elif s.repaired is not None and url.path == "/after":
+            self._send(for_screen(s.repaired), "image/jpeg")
+        elif s.analysis is None:
+            self.send_error(HTTPStatus.NOT_FOUND)
+        elif url.path == "/marks":
+            self._send_json(
+                {
+                    "size": shown_size(s.photo),
+                    "full_size": s.photo.shape[1::-1],
+                    "marks": [
+                        {"id": m.id, "kind": m.kind, "confidence": round(m.confidence, 3)}
+                        for m in s.analysis.marks
+                    ],
+                    "varnish": round(s.analysis.varnish.depth, 3),
+                }
+            )
+        elif url.path == "/map":
+            self._send(map_for_screen(s.analysis.map), "image/png")
+        elif url.path in ("/curves", "/download"):
+            strength = self._strength(url.query)
+            if strength is None:
+                self.send_error(HTTPStatus.BAD_REQUEST, "Strength must be from 0 to 1")
+            elif url.path == "/curves":
+                self._send_json(varnish_curves(s.analysis, strength))
+            else:
+                result = s.photo if s.repaired is None else s.repaired
+                picture = encode(remove_varnish(result, s.analysis.varnish, strength), ".png")
+                self._send(picture, "image/png", download="restored.png")
+        else:
+            self.send_error(HTTPStatus.NOT_FOUND)
+
+    def do_POST(self) -> None:
+        if not self._is_local():
+            return
+        length = int(self.headers.get("Content-Length") or 0)
+        if not 0 < length <= BIGGEST_UPLOAD:
+            self.send_error(HTTPStatus.BAD_REQUEST, "That file is empty or too big")
+            return
+        body, s = self.rfile.read(length), self.session
+        if self.path == "/photo":
+            started = s.start(s.open_photo, body)
+        elif self.path == "/repair" and s.analysis is not None:
+            try:
+                wanted = json.loads(body)
+                approved = {int(i) for i in wanted["approved"]}
+                added = self._added(wanted.get("added", []))
+            except (ValueError, KeyError, TypeError):
+                self.send_error(HTTPStatus.BAD_REQUEST, "Could not read what you approved")
+                return
+            started = s.start(s.repair, approved, added)
+        else:
+            self.send_error(HTTPStatus.NOT_FOUND)
+            return
+        if started:
+            self._send_json({})
+        else:
+            self.send_error(HTTPStatus.CONFLICT, "Still working on the last step")
+
+    def _added(self, runs: list[int]) -> np.ndarray | None:
+        """Damage painted on by hand, sent as [start, length, start, length, ...]."""
+        width, height = shown_size(self.session.photo)
+        flat = np.zeros(width * height, bool)
+        for start, length in zip(runs[::2], runs[1::2], strict=True):
+            flat[int(start) : int(start) + int(length)] = True
+        return flat.reshape(height, width) if flat.any() else None
+
+    def _strength(self, query: str) -> float | None:
+        try:
+            strength = float(parse_qs(query).get("strength", ["0"])[0])
+        except ValueError:
+            return None
+        return strength if 0 <= strength <= 1 else None
+
+    def _is_local(self) -> bool:
+        """Refuse requests that another website makes through your browser."""
+        port = self.server.server_address[1]
+        hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
+        origin = self.headers.get("Origin")
+        if self.headers.get("Host") in hosts and (
+            origin is None or origin in {f"http://{h}" for h in hosts}
+        ):
+            return True
+        self.send_error(HTTPStatus.FORBIDDEN)
+        return False
+
+    def _send_json(self, value) -> None:
+        self._send(json.dumps(value).encode(), "application/json")
+
+    def _send(self, body: bytes, content_type: str, download: str | None = None) -> None:
+        self.send_response(HTTPStatus.OK)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        if download:
+            self.send_header("Content-Disposition", f'attachment; filename="{download}"')
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *args) -> None:
+        pass
+
+
+def make_server(port: int) -> ThreadingHTTPServer:
+    handler = type("SessionHandler", (Handler,), {"session": Session()})
+    return ThreadingHTTPServer(("127.0.0.1", port), handler)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Restore a photo of a painting in your browser")
+    parser.add_argument("--port", type=int, default=8000)
+    parser.add_argument("--no-browser", action="store_true", help="don't open the page for me")
+    args = parser.parse_args()
+    server = make_server(args.port)
+    address = f"http://127.0.0.1:{args.port}"
+    print(f"Restoration app: {address}   (press Ctrl+C to stop)", flush=True)
+    if not args.no_browser:
+        webbrowser.open(address)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        print("\nStopped.")
+
+
+if __name__ == "__main__":
+    main()

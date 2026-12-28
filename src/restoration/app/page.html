@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Restoration</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { color-scheme: dark; --missing: #ff5a4f; --lines: #ffc247; --specks: #4fc3ff; --added: #c08bff; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; height: 100vh; display: grid; grid-template-columns: 310px 1fr; font: 15px/1.45 system-ui, sans-serif; background: #19191b; color: #ededf0; }
+  aside { padding: 20px; overflow-y: auto; background: #222225; display: flex; flex-direction: column; gap: 20px; }
+  h1 { font-size: 20px; margin: 0; }
+  h2 { font-size: 15px; margin: 0 0 8px; }
+  p { margin: 0; }
+  .quiet { color: #b4b4bc; font-size: 13.5px; }
+  button, .file { font: inherit; color: inherit; background: #3a3a40; border: 1px solid #56565f; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+  button:hover, .file:hover { background: #48484f; }
+  button:disabled { opacity: .45; cursor: default; }
+  .main { background: #2f6fe0; border-color: #2f6fe0; font-weight: 600; width: 100%; }
+  .main:hover { background: #3c7cf0; }
+  :focus-visible, .file:focus-within { outline: 2px solid #8bb8ff; outline-offset: 2px; }
+  .file { display: inline-block; } .file input { position: absolute; opacity: 0; width: 1px; }
+  .kind { display: grid; grid-template-columns: 14px 1fr auto; gap: 4px 10px; align-items: center; padding: 8px 0; border-top: 1px solid #36363c; }
+  .kind i { width: 14px; height: 14px; border-radius: 4px; }
+  .kind button { padding: 3px 10px; font-size: 13.5px; }
+  .kind .quiet { grid-column: 2 / 4; }
+  input[type=range] { width: 100%; accent-color: #6aa7ff; margin: 6px 0 2px; }
+  .ends { display: flex; justify-content: space-between; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .row button[aria-pressed=true] { border-color: #8bb8ff; box-shadow: 0 0 0 1px #8bb8ff; }
+  main { position: relative; overflow: auto; display: flex; padding: 20px; }
+  #stage { position: relative; margin: auto; line-height: 0; }
+  #stage canvas { display: block; border-radius: 4px; }
+  #overlay { position: absolute; inset: 0; }
+  #divider { position: absolute; top: 0; bottom: 0; width: 2px; background: #fff; box-shadow: 0 0 6px #000; pointer-events: none; }
+  .tag { position: absolute; top: 10px; background: #000a; padding: 3px 10px; border-radius: 6px; line-height: 1.4; pointer-events: none; }
+  #empty { margin: auto; text-align: center; max-width: 460px; display: grid; gap: 14px; justify-items: center; }
+  #message { min-height: 1.45em; font-weight: 600; }
+  @media (max-width: 760px) { body { grid-template-columns: 1fr; height: auto; } }
+</style>
+</head>
+<body>
+<aside>
+  <h1>Restoration</h1>
+  <div><label class="file">Open a photo<input type="file" id="file" accept="image/jpeg,image/png,image/tiff,image/webp"></label></div>
+  <p id="message" role="status"></p>
+
+  <section id="damage" hidden>
+    <h2>Suspected damage</h2>
+    <p class="quiet" style="margin-bottom:8px">Click a mark to approve it. Only approved marks, shown solid, will be repaired.</p>
+    <div id="kinds"></div>
+    <label for="sure" style="display:block;margin-top:10px">How sure the model must be</label>
+    <input type="range" id="sure" min="0" max="0.99" step="0.01" value="0">
+    <div class="ends quiet"><span>Show more</span><span>Show fewer</span></div>
+    <h2 style="margin-top:16px">Anything missed?</h2>
+    <div class="row">
+      <button id="pick" aria-pressed="true">Click marks</button>
+      <button id="brush" aria-pressed="false">Paint damage</button>
+      <button id="erase" aria-pressed="false">Erase paint</button>
+    </div>
+    <div id="sizeBox" hidden><label for="size">Brush size</label><input type="range" id="size" min="2" max="60" value="12"></div>
+  </section>
+
+  <button class="main" id="repair" hidden disabled>Repair</button>
+
+  <section id="varnishBox" hidden>
+    <h2>Yellowed varnish</h2>
+    <p class="quiet" id="varnishText"></p>
+    <input type="range" id="varnish" min="0" max="1" step="0.05" value="0" aria-label="How much yellowing to remove">
+    <div class="ends quiet"><span>Off</span><span>Full suggestion</span></div>
+  </section>
+
+  <section id="result" hidden>
+    <h2>View</h2>
+    <div class="row">
+      <button id="showMarks" aria-pressed="true">Marks</button>
+      <button id="showCompare" aria-pressed="false">Before and after</button>
+    </div>
+    <p style="margin-top:12px"><button id="save">Save full-size picture</button></p>
+    <p class="quiet" style="margin-top:8px">Repairs are a believable guess at what was there, not the artist’s original paint.</p>
+  </section>
+</aside>
+<main>
+  <div id="empty"><h1>Open a photo of a painting</h1><p class="quiet">The app suggests what might be damaged. Nothing changes until you approve it. Photos stay on this computer.</p></div>
+  <div id="stage" hidden>
+    <canvas id="picture" aria-label="The painting"></canvas>
+    <canvas id="overlay"></canvas>
+    <div id="divider" hidden></div>
+    <span class="tag" id="tagBefore" style="left:10px" hidden>Before</span>
+    <span class="tag" id="tagAfter" style="right:10px" hidden>After</span>
+  </div>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const KINDS = {
+  missing_paint: { name: "Missing paint", colour: [255, 90, 79], css: "--missing" },
+  thin_lines: { name: "Cracks and scratches", colour: [255, 194, 71], css: "--lines" },
+  specks: { name: "Specks", colour: [79, 195, 255], css: "--specks" },
+};
+let W = 0, H = 0, marks = [], byId = [], ids = null, added = null, approved = new Set();
+let before = null, after = null, curves = null, view = "marks", tool = "pick", split = 0.5, busy = false, hovered = 0;
+
+const say = text => { $("message").textContent = text; };
+async function get(url, options) {
+  const r = await fetch(url, options);
+  if (!r.ok) throw new Error(r.statusText || `error ${r.status}`);
+  return r;
+}
+async function pixels(url) {
+  const image = new Image();
+  image.src = URL.createObjectURL(await (await get(url)).blob());
+  await image.decode();
+  const c = new OffscreenCanvas(image.naturalWidth, image.naturalHeight).getContext("2d", { willReadFrequently: true });
+  c.drawImage(image, 0, 0);
+  URL.revokeObjectURL(image.src);
+  return c.getImageData(0, 0, c.canvas.width, c.canvas.height);
+}
+async function finish() {
+  for (;;) {
+    const s = await (await get("/status")).json();
+    if (s.error) throw new Error(s.error);
+    if (!s.busy) return;
+    say(s.status + "…");
+    await new Promise(done => setTimeout(done, 400));
+  }
+}
+async function work(steps) {
+  if (busy) return;
+  busy = true; refresh();
+  try { await steps(); } catch (error) { say("Something went wrong: " + error.message); }
+  busy = false; refresh();
+}
+
+$("file").onchange = () => {
+  const file = $("file").files[0];
+  $("file").value = "";
+  if (file) work(async () => {
+    say("Opening the photo…");
+    await get("/photo", { method: "POST", body: file });
+    await finish();
+    const info = await (await get("/marks")).json();
+    [W, H] = info.size;
+    marks = info.marks; byId = []; for (const m of marks) byId[m.id] = m;
+    approved = new Set(); added = new Uint8Array(W * H); after = null; curves = null; hovered = 0;
+    before = await pixels("/before");
+    const map = (await pixels("/map")).data;
+    ids = new Int32Array(W * H);
+    for (let i = 0; i < ids.length; i++) ids[i] = map[4 * i] | map[4 * i + 1] << 8 | map[4 * i + 2] << 16;
+    for (const c of [$("picture"), $("overlay")]) { c.width = W; c.height = H; }
+    $("empty").hidden = true; $("stage").hidden = false;
+    $("sure").value = 0; $("varnish").value = 0; view = "marks"; setTool("pick");
+    $("varnishText").textContent = info.varnish < 0.25
+      ? "This photo doesn’t look very yellowed. Move the slider to try it anyway."
+      : "The model suspects some yellowing. It can’t always tell old varnish from warm paint, so you decide.";
+    fit(); say(marks.length ? `Found ${marks.length} possible marks.` : "No damage found.");
+  });
+};
+
+const shown = m => m.confidence >= +$("sure").value;
+function refresh() {
+  const ready = !!before && !busy;
+  for (const id of ["damage", "repair", "varnishBox", "result"]) $(id).hidden = !before;
+  $("kinds").replaceChildren(...Object.entries(KINDS).map(([kind, k]) => {
+    const all = marks.filter(m => m.kind === kind && shown(m)), chosen = all.filter(m => approved.has(m.id)).length;
+    const box = document.createElement("div"); box.className = "kind";
+    const dot = document.createElement("i"); dot.style.background = `var(${k.css})`;
+    const name = document.createElement("span"); name.textContent = k.name;
+    const toggle = document.createElement("button");
+    const every = all.length > 0 && chosen === all.length;
+    toggle.textContent = every ? "Reject all" : "Approve all";
+    toggle.disabled = !ready || !all.length;
+    toggle.onclick = () => { for (const m of all) every ? approved.delete(m.id) : approved.add(m.id); changed(); };
+    const count = document.createElement("span"); count.className = "quiet";
+    count.textContent = all.length ? `${chosen} of ${all.length} approved` : "None";
+    box.append(dot, name, toggle, count);
+    return box;
+  }));
+  const some = marks.some(m => approved.has(m.id) && shown(m)) || (added && added.includes(1));
+  $("repair").disabled = !ready || !some;
+  $("save").disabled = !ready;
+  $("showCompare").disabled = !after && !+$("varnish").value;
+  for (const [id, on] of [["showMarks", view === "marks"], ["showCompare", view === "compare"], ["pick", tool === "pick"], ["brush", tool === "brush"], ["erase", tool === "erase"]]) $(id).setAttribute("aria-pressed", on);
+  for (const id of ["divider", "tagBefore", "tagAfter"]) $(id).hidden = view !== "compare";
+  $("overlay").style.cursor = view === "compare" ? "ew-resize" : tool === "pick" ? "pointer" : "crosshair";
+  draw();
+}
+function changed() { refresh(); }
+
+function finalPixels() {
+  const source = after || before;
+  if (!curves) return source;
+  const out = new ImageData(new Uint8ClampedArray(source.data), W, H), d = out.data;
+  for (let i = 0; i < d.length; i += 4) { d[i] = curves[0][d[i]]; d[i + 1] = curves[1][d[i + 1]]; d[i + 2] = curves[2][d[i + 2]]; }
+  return out;
+}
+let finalCache = null;
+function draw() {
+  if (!before) return;
+  const picture = $("picture").getContext("2d"), over = $("overlay").getContext("2d");
+  over.clearRect(0, 0, W, H);
+  picture.putImageData(before, 0, 0);
+  if (view === "compare") {
+    finalCache ??= finalPixels();
+    const x = Math.round(split * W);
+    if (x < W) picture.putImageData(finalCache, 0, 0, x, 0, W - x, H);
+    $("divider").style.left = `calc(${split * 100}% - 1px)`;
+    return;
+  }
+  const layer = over.createImageData(W, H), d = layer.data;
+  for (let i = 0; i < ids.length; i++) {
+    const m = byId[ids[i]];
+    let colour = null, solid = 0;
+    if (added[i]) { colour = [192, 139, 255]; solid = 190; }
+    else if (m && shown(m)) { colour = KINDS[m.kind].colour; solid = approved.has(m.id) ? 215 : 95; if (m.id === hovered) solid = Math.min(255, solid + 70); }
+    if (colour) { d[4 * i] = colour[0]; d[4 * i + 1] = colour[1]; d[4 * i + 2] = colour[2]; d[4 * i + 3] = solid; }
+  }
+  over.putImageData(layer, 0, 0);
+}
+
+function place(event) {
+  const box = $("overlay").getBoundingClientRect();
+  return [(event.clientX - box.left) / box.width * W, (event.clientY - box.top) / box.height * H];
+}
+function markAt(x, y) {
+  // Specks and cracks are tiny, so look a little around the pointer too.
+  for (let r = 0; r <= 5; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+    if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+    const px = Math.floor(x) + dx, py = Math.floor(y) + dy;
+    if (px < 0 || py < 0 || px >= W || py >= H) continue;
+    const m = byId[ids[py * W + px]];
+    if (m && shown(m)) return m;
+  }
+  return null;
+}
+let last = null;
+function stroke(x, y) {
+  const r = +$("size").value, value = tool === "brush" ? 1 : 0, [fx, fy] = last || [x, y];
+  const steps = Math.max(1, Math.ceil(Math.hypot(x - fx, y - fy) / (r / 2)));
+  for (let s = 0; s <= steps; s++) {
+    const cx = fx + (x - fx) * s / steps, cy = fy + (y - fy) * s / steps;
+    for (let py = Math.max(0, Math.ceil(cy - r)); py <= Math.min(H - 1, cy + r); py++)
+      for (let px = Math.max(0, Math.ceil(cx - r)); px <= Math.min(W - 1, cx + r); px++)
+        if ((px - cx) ** 2 + (py - cy) ** 2 <= r * r) added[py * W + px] = value;
+  }
+  last = [x, y];
+}
+$("overlay").onpointerdown = event => {
+  if (busy) return;
+  $("overlay").setPointerCapture(event.pointerId);
+  const [x, y] = place(event);
+  if (view === "compare") { split = Math.min(1, Math.max(0, x / W)); last = [x, y]; draw(); }
+  else if (tool === "pick") { const m = markAt(x, y); if (m) { approved.has(m.id) ? approved.delete(m.id) : approved.add(m.id); changed(); } }
+  else { last = null; stroke(x, y); draw(); }
+};
+$("overlay").onpointermove = event => {
+  if (busy || !before) return;
+  const [x, y] = place(event);
+  if (event.buttons && last && view === "compare") { split = Math.min(1, Math.max(0, x / W)); draw(); }
+  else if (event.buttons && last) { stroke(x, y); draw(); }
+  else if (view === "marks" && tool === "pick") { const id = markAt(x, y)?.id || 0; if (id !== hovered) { hovered = id; draw(); } }
+};
+$("overlay").onpointerup = () => { if (last) { last = null; refresh(); } };
+function setTool(name) { tool = name; view = "marks"; $("sizeBox").hidden = name === "pick"; refresh(); }
+for (const name of ["pick", "brush", "erase"]) $(name).onclick = () => setTool(name);
+$("sure").oninput = refresh;
+$("showMarks").onclick = () => { view = "marks"; refresh(); };
+$("showCompare").onclick = () => { view = "compare"; refresh(); };
+
+$("repair").onclick = () => work(async () => {
+  const runs = [];
+  for (let i = 0; i < added.length; i++) if (added[i]) { const start = i; while (i < added.length && added[i]) i++; runs.push(start, i - start); }
+  const chosen = marks.filter(m => approved.has(m.id) && shown(m)).map(m => m.id);
+  await get("/repair", { method: "POST", body: JSON.stringify({ approved: chosen, added: runs }) });
+  await finish();
+  after = await pixels("/after"); finalCache = null; view = "compare"; split = 0.5;
+  say("Repaired. Drag the line to compare.");
+});
+let asked = 0;
+$("varnish").oninput = async () => {
+  const strength = +$("varnish").value, turn = ++asked;
+  try {
+    const answer = strength ? await (await get("/curves?strength=" + strength)).json() : null;
+    if (turn !== asked) return;
+    curves = answer; finalCache = null; view = strength || after ? "compare" : "marks"; refresh();
+  } catch (error) { say("Something went wrong: " + error.message); }
+};
+$("save").onclick = () => { const a = document.createElement("a"); a.href = "/download?strength=" + $("varnish").value; a.download = "restored.png"; a.click(); };
+
+function fit() {
+  if (!W) return;
+  const room = document.querySelector("main").getBoundingClientRect();
+  const scale = Math.min((room.width - 40) / W, (Math.max(room.height, 400) - 40) / H);
+  for (const c of [$("picture"), $("overlay")]) { c.style.width = W * scale + "px"; c.style.height = H * scale + "px"; }
+}
+addEventListener("resize", fit);
+</script>
+</body>
+</html>

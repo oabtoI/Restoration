@@ -1,0 +1,132 @@
+import io
+import json
+import threading
+import time
+import urllib.error
+import urllib.request
+
+import numpy as np
+import pytest
+from PIL import Image
+
+pytest.importorskip("torch", reason="needs the extra packages: pip install -e '.[model]'")
+
+from restoration.app import server as app  # noqa: E402
+from restoration.app.analyse import Analysis, separate_marks  # noqa: E402
+from restoration.varnish.colour import Varnish, remove_varnish  # noqa: E402
+
+CUTOFFS = {"missing_paint": 0.5, "thin_lines": 0.5, "specks": 0.5}
+VARNISH = Varnish(0.8, haze=0.01)
+
+
+def score_maps():
+    scores = {kind: np.zeros((200, 240), np.float32) for kind in CUTOFFS}
+    scores["missing_paint"][20:60, 30:80] = 0.9
+    scores["thin_lines"][100:104, 10:200] = 0.7
+    scores["thin_lines"][30:34, 40:100] = 0.7  # runs into the missing paint
+    scores["specks"][150:153, 150:153] = 0.6
+    scores["specks"][180, 20] = 0.99  # one pixel is too small to count
+    return scores
+
+
+def test_marks_are_separate_and_never_share_a_pixel():
+    marks, where = separate_marks(score_maps(), CUTOFFS)
+    assert [m.kind for m in marks] == ["missing_paint", "thin_lines", "thin_lines", "specks"]
+    assert set(np.unique(where)) == {0, 1, 2, 3, 4}
+    for mark in marks:
+        assert (where == mark.id).sum() == mark.area
+        left, top, width, height = mark.box
+        assert (where[top : top + height, left : left + width] == mark.id).sum() == mark.area
+    assert where[40, 50] == 1 and marks[0].confidence == pytest.approx(0.9)
+
+
+def test_only_approved_marks_are_in_the_mask():
+    marks, where = separate_marks(score_maps(), CUTOFFS)
+    analysis = Analysis(marks, where, VARNISH)
+    assert not analysis.mask(set()).any()
+    assert np.array_equal(analysis.mask({1, 999}), where == 1)
+
+
+def test_small_marks_survive_being_shrunk_for_the_screen():
+    where = np.zeros((3200, 2400), np.int32)
+    where[1001, 777] = 70_000
+    colours = np.asarray(Image.open(io.BytesIO(app.map_for_screen(where)))).astype(int)
+    assert colours.shape == (1600, 1200, 3)
+    numbers = colours @ [1, 256, 65536]
+    assert set(np.unique(numbers)) == {0, 70_000}
+
+
+@pytest.fixture
+def client(monkeypatch):
+    def pretend_analysis(photo, say):
+        return Analysis(*separate_marks(score_maps(), CUTOFFS), VARNISH)
+
+    def pretend_fill(image, mask, progress):
+        result = image.copy()
+        result[mask] = 7
+        return result
+
+    monkeypatch.setattr(app, "analyse", pretend_analysis)
+    monkeypatch.setattr(app, "fill", pretend_fill)
+    server = app.make_server(0)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    address = f"http://127.0.0.1:{server.server_address[1]}"
+
+    def ask(path, body=None, **headers):
+        request = urllib.request.Request(address + path, data=body, headers=headers)
+        with urllib.request.urlopen(request) as response:
+            answer = response.read()
+        while body is not None and json.loads(ask("/status"))["busy"]:
+            time.sleep(0.01)
+        return answer
+
+    yield ask
+    server.shutdown()
+    server.server_close()
+
+
+def png(image):
+    buffer = io.BytesIO()
+    Image.fromarray(image).save(buffer, "PNG")
+    return buffer.getvalue()
+
+
+def photo():
+    return np.random.default_rng(0).integers(20, 250, (200, 240, 3)).astype(np.uint8)
+
+
+def test_only_what_was_approved_changes_from_start_to_finish(client):
+    client("/photo", png(photo()))
+    marks = json.loads(client("/marks"))["marks"]
+    assert len(marks) == 4
+    # Before anything is approved, the saved picture is the photo itself.
+    assert np.array_equal(np.asarray(Image.open(io.BytesIO(client("/download")))), photo())
+
+    painted = [190 * 240 + 100, 10]  # ten pixels in row 190, painted on by hand
+    client("/repair", json.dumps({"approved": [1], "added": painted}).encode())
+    result = np.asarray(Image.open(io.BytesIO(client("/download?strength=0"))))
+    changed = (result != photo()).any(axis=2)
+    expected = separate_marks(score_maps(), CUTOFFS)[1] == 1
+    expected[190, 100:110] = True
+    assert np.array_equal(changed, expected)
+
+
+def test_varnish_on_screen_matches_the_saved_picture(client):
+    client("/photo", png(photo()))
+    curves = np.array(json.loads(client("/curves?strength=0.6")))
+    on_screen = np.stack([curves[c][photo()[..., c]] for c in range(3)], axis=-1)
+    saved = np.asarray(Image.open(io.BytesIO(client("/download?strength=0.6"))))
+    assert np.array_equal(on_screen, saved)
+    assert np.array_equal(saved, remove_varnish(photo(), VARNISH, 0.6))
+
+
+def test_other_websites_and_bad_requests_are_refused(client):
+    for path, body, headers in [
+        ("/status", None, {"Origin": "https://example.com"}),
+        ("/marks", None, {}),  # no photo yet
+        ("/repair", b"{}", {}),
+    ]:
+        with pytest.raises(urllib.error.HTTPError):
+            client(path, body, **headers)
+    client("/photo", b"this is not a picture")
+    assert json.loads(client("/status"))["error"]
