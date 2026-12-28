@@ -1,0 +1,419 @@
+id,type,material,content,width,height,shard,row_group,row,damaged_share,classes
+cljmrkz5n341f07clcujw105j,Manuscript miniature,Parchment,Artistic depiction,1020,1024,data/train-00000-of-00028.parquet,0,0,0.133199,1 2 10
+cljmrkz5n341j07cl3vqi38b4,Photo,Film emulsion,Photographic depiction,7680,4877,data/train-00000-of-00028.parquet,0,1,0.043079,1 3 4 5 6 10
+cljmrkz5n341n07clf1u410ed,Manuscript miniature,Parchment,Artistic depiction,3091,3584,data/train-00000-of-00028.parquet,0,2,0.176612,1 2 10
+cljmrkz5n341r07clhl93dpre,Manuscript miniature,Parchment,Artistic depiction,1536,1113,data/train-00000-of-00028.parquet,0,3,0.05202,2 10
+cljmrkz5n341v07cl2gfhd6zj,Manuscript miniature,Parchment,Artistic depiction,2048,1308,data/train-00000-of-00028.parquet,0,4,0.084653,2
+cljmrkz5n341z07cldbn01un3,Manuscript miniature,Parchment,Artistic depiction,716,1024,data/train-00000-of-00028.parquet,0,5,0.058421,2 6 10
+cljmrkz5n342307cld67j5lo9,Photo,Film emulsion,Photographic depiction,3072,1939,data/train-00000-of-00028.parquet,0,6,0.002796,3 5 6
+cljmrkz5n342707clfdn0dyq8,Photo,Film emulsion,Photographic depiction,1024,878,data/train-00000-of-00028.parquet,0,7,0.004471,3 5 6
+cljmrkz5n342b07clg8x59f0j,Photo,Glass,Photographic depiction,1024,685,data/train-00000-of-00028.parquet,0,8,0.039892,2 3 4 5 6 9 10
+cljmrkz5o342f07clh6hz82sk,Map,Paper,Line art,12288,10860,data/train-00000-of-00028.parquet,0,9,0.046964,1 7 8 10 11
+cljmrkz5o342j07cl7co6e10p,Map,Parchment,Line art,1024,766,data/train-00000-of-00028.parquet,0,10,0.069095,1 2 6 7 9 10 14
+cljmrkz5o342n07cl9u9z3k0a,Photo,Paper,Photographic depiction,1112,1536,data/train-00000-of-00028.parquet,0,11,0.161294,1 2 4 5 6 7 10
+cljmrkz5o342r07cld52h42ad,Poster,Paper,Artistic depiction,4608,3186,data/train-00000-of-00028.parquet,0,12,0.270528,1 2 7
+cljmrkz5o342v07cl40du69e1,Poster,Paper,Artistic depiction,1703,2560,data/train-00000-of-00028.parquet,0,13,0.170811,1 2 7
+cljmrkz5o342z07cl8p365aai,Photo,Paper,Photographic depiction,754,1024,data/train-00000-of-00028.parquet,0,14,0.061417,3 4 5 6 10
+cljmrkz5o343307cl4wl212jr,Photo,Film emulsion,Photographic depiction,1710,2560,data/train-00001-of-00028.parquet,0,0,0.009205,3 4 6
+cljmrkz5o343707cl7rf938vc,Photo,Paper,Photographic depiction,1989,2560,data/train-00001-of-00028.parquet,0,1,0.035768,3 4
+cljmrkz5o343b07cl76c6eruz,Photo,Glass,Photographic depiction,1949,2560,data/train-00001-of-00028.parquet,0,2,0.159245,3 4 5 6 8 9 10
+cljmrkz5o343f07cl3nri7qcd,Photo,Glass,Photographic depiction,6656,4745,data/train-00001-of-00028.parquet,0,3,0.048663,1 2 3 4 5 6 8 9
+cljmrkz5o343j07clfewmckos,Photo,Glass,Photographic depiction,6656,4774,data/train-00001-of-00028.parquet,0,4,0.054864,2 3 4 6 8 10
+cljmrkz5o343n07cldrqea1w6,Mosaic,Tesserae,Artistic depiction,2048,1865,data/train-00001-of-00028.parquet,0,5,0.116981,2 9
+cljmrkz5o343r07cl86iw084r,Mosaic,Tesserae,Artistic depiction,3584,2688,data/train-00001-of-00028.parquet,0,6,0.03137,2
+cljmrkz5o343v07cl6r8n95a2,Mosaic,Tesserae,Artistic depiction,2048,2015,data/train-00001-of-00028.parquet,0,7,0.0129,2 9
+cljmrkz5o343z07clcfpnhem1,Mosaic,Tesserae,Artistic depiction,3584,1792,data/train-00001-of-00028.parquet,0,8,0.104875,2 9
+cljmrkz5o344307cl4g8lcvaq,Mosaic,Tesserae,Artistic depiction,3072,2541,data/train-00001-of-00028.parquet,0,9,0.020376,2 9
+cljmrkz5o344707cl83okbrdd,Mosaic,Tesserae,Artistic depiction,3584,2304,data/train-00001-of-00028.parquet,0,10,0.093622,2 6 10
+cljmrkz5p344b07cl0cssb4j9,Mosaic,Tesserae,Artistic depiction,682,1024,data/train-00001-of-00028.parquet,0,11,0.347672,2
+cljmrkz5p344f07cl472439rn,Mosaic,Tesserae,Artistic depiction,1972,2048,data/train-00001-of-00028.parquet,0,12,0.219841,2 9
+cljmrkz5p344j07clfv6xb6m9,Mosaic,Tesserae,Artistic depiction,3072,2275,data/train-00001-of-00028.parquet,0,13,0.41432,2 9 10
+cljmrkz5p344n07cl2br0b2z4,Mosaic,Tesserae,Artistic depiction,1296,1536,data/train-00001-of-00028.parquet,0,14,0.187032,2
+cljmrkz5p344v07cl60a99gwt,Mosaic,Tesserae,Artistic depiction,2560,1690,data/train-00002-of-00028.parquet,0,0,0.354695,2
+cljmrkz5p344z07clg6h3glo1,Mosaic,Tesserae,Artistic depiction,1024,1536,data/train-00002-of-00028.parquet,0,1,0.327394,2
+cljmrkz5p345307cl0w1t1xfu,Mosaic,Tesserae,Artistic depiction,2560,1920,data/train-00002-of-00028.parquet,0,2,0.079749,2 9
+cljmrkz5p345707clhhjc8gir,Mosaic,Tesserae,Artistic depiction,1536,1022,data/train-00002-of-00028.parquet,0,3,0.221726,2 9
+cljmrkz5p345b07cl2wsyabuu,Mosaic,Tesserae,Artistic depiction,2048,1706,data/train-00002-of-00028.parquet,0,4,0.149173,2
+cljmrkz5p345f07cl0jqw5gen,Mosaic,Tesserae,Artistic depiction,4096,2382,data/train-00002-of-00028.parquet,0,5,0.517015,2 10
+cljmrkz5p345j07clfka23qd0,Drawing,Paper,Artistic depiction,4207,8192,data/train-00002-of-00028.parquet,0,6,0.022563,1 6 7 8 10 12
+cljmrkz5p345n07cla6dyhbbx,Painting,Canvas,Artistic depiction,2112,2560,data/train-00002-of-00028.parquet,0,7,0.067546,2 4 6 7
+cljmrkz5p345r07cl3kjw4dd0,Painting,Canvas,Artistic depiction,810,1024,data/train-00002-of-00028.parquet,0,8,0.359768,2 9
+cljmrkz5p345v07clb538dvv7,Painting,Canvas,Artistic depiction,412,512,data/train-00002-of-00028.parquet,0,9,0.18888,2 7
+cljmrkz5p345z07clgeqi8bns,Painting,Canvas,Artistic depiction,2560,1595,data/train-00002-of-00028.parquet,0,10,0.025787,12
+cljmrkz5p346307cl4a1i4oeo,Photo,Film emulsion,Photographic depiction,5120,3555,data/train-00002-of-00028.parquet,0,11,0.091442,2 3 4 5 6
+cljmrkz5q346707cl6tvc0w7p,Photo,Glass,Photographic depiction,511,376,data/train-00002-of-00028.parquet,0,12,0.093701,1 3 4 5 6 8 10
+cljmrkz5q346b07clf54903il,Fresco,Lime plaster,Artistic depiction,5632,3747,data/train-00002-of-00028.parquet,0,13,0.376772,1 2 9
+cljmrkz5s346f07clgaq19eia,Mosaic,Tesserae,Artistic depiction,3072,1764,data/train-00002-of-00028.parquet,0,14,0.191386,2 10
+cljzkhh6i0itg07bchjpa904i,Drawing,Paper,Artistic depiction,2048,1536,data/train-00003-of-00028.parquet,0,0,0.077962,1 7 10
+cljzkhh6i0itk07bcelhe1clt,Manuscript miniature,Parchment,Artistic depiction,1586,2048,data/train-00003-of-00028.parquet,0,1,0.087349,1 2 10
+cljzkhh6i0ito07bc93gmfw9z,Carpet,Textile,Geometric patterns,1634,2048,data/train-00003-of-00028.parquet,0,2,0.099593,10
+cljzkhh6i0its07bcabxx2avn,Manuscript miniature,Parchment,Artistic depiction,1619,2048,data/train-00003-of-00028.parquet,0,3,0.253051,2 4 8 10
+cljzkhh6i0itw07bcerk561bn,Tile,Ceramic,Geometric patterns,1444,1536,data/train-00003-of-00028.parquet,0,4,0.222144,2 4 6 8 9 10
+cljzkhh6i0iu007bc9skwbdo1,Tile,Ceramic,Geometric patterns,1445,1536,data/train-00003-of-00028.parquet,0,5,0.09354,2 8 9
+cljzkhh6j0iu407bc45yt8hsr,Tile,Ceramic,Geometric patterns,1536,1427,data/train-00003-of-00028.parquet,0,6,0.3488,2 8 9
+cljzkhh6j0iu807bch9prg6a1,Tile,Ceramic,Geometric patterns,1515,1536,data/train-00003-of-00028.parquet,0,7,0.0287,2 8 9 10
+cljzkhh6j0iuc07bcdmym94wc,Tile,Ceramic,Geometric patterns,1393,1536,data/train-00003-of-00028.parquet,0,8,0.166628,2 6 8 10
+cljzkhh6j0iug07bc7be925un,Lithograph,Paper,Artistic depiction,1536,898,data/train-00003-of-00028.parquet,0,9,0.031846,1 6 7 10
+cljzkhh6j0iuk07bc2o351ofq,Card,Paper,Artistic depiction,1316,2048,data/train-00003-of-00028.parquet,0,10,0.050074,1 2 6 8 10
+cljzkhh6j0iuo07bcfu0t1k1z,Poster,Paper,Artistic depiction,1457,2048,data/train-00003-of-00028.parquet,0,11,0.060195,1 6 10 11
+cljzkhh6j0ius07bc1nvreuko,Manuscript miniature,Parchment,Artistic depiction,1567,2048,data/train-00003-of-00028.parquet,0,12,0.193716,1 2 7 10
+cljzkhh6j0iv007bccrpw1jxd,Book cover,Paper,Artistic depiction,1511,2048,data/train-00003-of-00028.parquet,0,13,0.027539,1 2 7 8 10
+cljzkhh6j0iv407bc4tme7qa1,Book cover,Paper,Artistic depiction,1538,2048,data/train-00003-of-00028.parquet,0,14,0.17233,1 2 4 7 8 12
+cljzkhh6j0iv807bc36zn7nt6,Technical drawing,Paper,Line art,2048,1328,data/train-00004-of-00028.parquet,0,0,0.13995,1 7 10
+cljzkhymm00kt075d87y4ciyh,Photo,Glass,Photographic depiction,1536,743,data/train-00004-of-00028.parquet,0,1,0.046951,1 3 4 5 6 8 15
+cljzkhymm00kx075d8lbl98wj,Photo,Film emulsion,Photographic depiction,1536,1172,data/train-00004-of-00028.parquet,0,2,0.039031,1 2 4 5 6
+cljzkhymm00l1075d5kpc81oe,Photo,Glass,Photographic depiction,2560,1181,data/train-00004-of-00028.parquet,0,3,0.047215,1 2 4 5 6 8
+cljzkhymm00l5075dcu8yexrq,Photo,Glass,Photographic depiction,2048,1555,data/train-00004-of-00028.parquet,0,4,0.05344,2 4 6 8
+cljzkhymn00lp075d1r2xh3ig,Photo,Glass,Photographic depiction,2048,1448,data/train-00004-of-00028.parquet,0,5,0.040723,4 6 8
+cljzkhymn00lt075d40vl6hck,Photo,Film emulsion,Photographic depiction,3072,2325,data/train-00004-of-00028.parquet,0,6,0.012059,4 5 6 8 10
+cljzkkdjy00hy07a7eohjai6n,Photo,Paper,Photographic depiction,3072,1922,data/train-00004-of-00028.parquet,0,7,0.014688,4 5 6 8
+cljzkkdjy00i207a7fvn70wbe,Photo,Paper,Photographic depiction,511,389,data/train-00004-of-00028.parquet,0,8,0.012446,4 6
+cljzkkdjy00i607a72q277538,Drawing,Paper,Artistic depiction,371,512,data/train-00004-of-00028.parquet,0,9,0.041583,1 6 10
+cljzkkdjy00ia07a70wq7blv6,Drawing,Paper,Artistic depiction,511,412,data/train-00004-of-00028.parquet,0,10,0.035543,1 2 6 7 10
+cljzkkdjy00ie07a7fbpe4zkf,Map,Paper,Line art,5123,6144,data/train-00004-of-00028.parquet,0,11,0.022613,6 7 8
+cljzkkdjy00ii07a78vg72t08,Photo,Paper,Photographic depiction,393,512,data/train-00004-of-00028.parquet,0,12,0.048673,1 4 6 7 8
+cljzkn0sp28et076qbjkg0ozp,Photo,Glass,Photographic depiction,1901,2560,data/train-00004-of-00028.parquet,0,13,0.053242,2 4 6
+cljzkn0sp28f5076q3uid2ifc,Photo,Glass,Photographic depiction,1728,2560,data/train-00004-of-00028.parquet,0,14,0.011731,6
+cljzkn0sq28fd076q2qvkhqv7,Photo,Glass,Photographic depiction,2560,2064,data/train-00005-of-00028.parquet,0,0,0.092804,1 2 4 5 6 8 9 10 12
+cljzkn0sq28fp076qfmpxe5cx,Photo,Glass,Photographic depiction,2344,3072,data/train-00005-of-00028.parquet,0,1,0.038885,1 2 4 6 8
+cljzkn0sr28i1076qdp2x52b6,Photo,Glass,Photographic depiction,1810,2560,data/train-00005-of-00028.parquet,0,2,0.26066,1 2 4 6 10 15
+cljzkn0sr28jx076q7kfsaxbo,Photo,Glass,Photographic depiction,2254,2560,data/train-00005-of-00028.parquet,0,3,0.380742,1 2 4 8 9
+cljzkn0ss28ld076qekftbqv7,Photo,Glass,Photographic depiction,2222,2560,data/train-00005-of-00028.parquet,0,4,0.256047,1 2 4 6 10 12
+cljzkoz9a2gjg0782d7yf6nyb,Photo,Glass,Photographic depiction,2141,2560,data/train-00005-of-00028.parquet,0,5,0.0704,1 4 6 8 10 15
+cljzkoz9b2gkk07822lstfvfc,Photo,Glass,Photographic depiction,2560,1960,data/train-00005-of-00028.parquet,0,6,0.293775,1 2 6 9 10 12
+cljzkoz9b2gko0782bw3de2r4,Photo,Glass,Photographic depiction,1966,2560,data/train-00005-of-00028.parquet,0,7,0.195539,1 2 4 6 8 9 10 12
+cljzkpo821ydc07anch2rhyh4,Painting,Wood,Artistic depiction,1698,2048,data/train-00005-of-00028.parquet,0,8,0.093875,2 9
+cljzkpo821ydg07an63gu6iet,Sketch,Paper,Line art,1682,2560,data/train-00005-of-00028.parquet,0,9,0.138251,1 6 7 10
+cljzkpo821ydk07an7dgx3amo,Drawing,Paper,Artistic depiction,1632,2048,data/train-00005-of-00028.parquet,0,10,0.049838,1 2 8 10
+cljzkpo821ydo07an9r9p0hs4,Sketch,Paper,Line art,1835,3072,data/train-00005-of-00028.parquet,0,11,0.01804,1 2
+cljzkpo831ydw07ancohj0nry,Painting,Wood,Artistic depiction,1542,2048,data/train-00005-of-00028.parquet,0,12,0.123846,2 6 9
+cljzkpo831ye007ancdm332u5,Sketch,Paper,Line art,1861,2560,data/train-00005-of-00028.parquet,0,13,0.043495,10
+cljzkpo831ye407an2c4q6i93,Photo,Paper,Photographic depiction,1835,2560,data/train-00005-of-00028.parquet,0,14,0.016242,2 7
+cljzkpo831ye807anas7993mi,Lithograph,Paper,Artistic depiction,1735,3072,data/train-00006-of-00028.parquet,0,0,0.058616,6 10
+cljzkpo831yec07anbimbdxsv,Photo,Paper,Photographic depiction,1536,828,data/train-00006-of-00028.parquet,0,1,0.129978,6 10
+cljzkpo831yeg07an9q5e1hqk,Photo,Paper,Photographic depiction,1524,1536,data/train-00006-of-00028.parquet,0,2,0.070721,1 6
+cljzkpo831yek07an99y0021m,Painting,Wood,Artistic depiction,1602,2560,data/train-00006-of-00028.parquet,0,3,0.281556,2 6 9
+cljzkqmlj2so107ahg1ancw60,Painting,Wood,Artistic depiction,894,1024,data/train-00006-of-00028.parquet,0,4,0.650604,2
+cljzkqmlj2so507ahexwbcgc2,Fresco,Lime plaster,Artistic depiction,511,363,data/train-00006-of-00028.parquet,0,5,0.301762,2 6 9 10
+cljzkqmlj2so907ahbnqa69ke,Painting,Wood,Artistic depiction,614,1024,data/train-00006-of-00028.parquet,0,6,0.316561,2 9 10
+cljzkqmlj2sod07ahcbw33a38,Painting,Wood,Artistic depiction,784,1024,data/train-00006-of-00028.parquet,0,7,0.222626,2 4 6 9
+cljzkrc832glw078218ev8bor,Manuscript miniature,Parchment,Artistic depiction,1427,2048,data/train-00006-of-00028.parquet,0,8,0.163089,2 6 10
+cljzkrc842gm00782brvre2s0,Manuscript miniature,Parchment,Artistic depiction,916,1024,data/train-00006-of-00028.parquet,0,9,0.224903,2 7 9 10
+cljzkrc842gm40782530j9ic7,Fresco,Lime plaster,Artistic depiction,3584,3574,data/train-00006-of-00028.parquet,0,10,0.426833,2 10
+cljzkrc842gmc0782h3i2c7qw,Fresco,Lime plaster,Artistic depiction,2683,3584,data/train-00006-of-00028.parquet,0,11,0.377632,2 6 9 10
+cljzkrc842gmk078278uc8ym9,Photo,Glass,Photographic depiction,3584,2573,data/train-00006-of-00028.parquet,0,12,0.045713,6 10 12
+cljzkrc842gmo0782cva811y4,Photo,Glass,Photographic depiction,2622,3584,data/train-00006-of-00028.parquet,0,13,0.044672,2 4 5 6 9 10
+cljzkrc842gms078243xzep24,Painting,Wood,Artistic depiction,2722,3584,data/train-00006-of-00028.parquet,0,14,0.04754,2 4 6 9
+cljzkrc842gmw07827zbrfpgj,Sketch,Parchment,Artistic depiction,2813,3584,data/train-00007-of-00028.parquet,0,0,0.019922,1 7
+cljzkrc842gn007823phw9fsr,Poster,Paper,Artistic depiction,2605,3584,data/train-00007-of-00028.parquet,0,1,0.076067,1 6 7
+cljzkrc842gn407821zb8bcmy,Manuscript miniature,Parchment,Artistic depiction,2461,3584,data/train-00007-of-00028.parquet,0,2,0.021226,2
+cljzkrc842gn807822qbtccwi,Painting,Wood,Artistic depiction,2115,3584,data/train-00007-of-00028.parquet,0,3,0.251468,2 9
+cljzkrc842gnc0782go1n7r2t,Manuscript miniature,Parchment,Artistic depiction,1060,1536,data/train-00007-of-00028.parquet,0,4,0.169011,1 2 6 10
+cljzn61zo00v5075d44nd6bpp,Sketch,Paper,Artistic depiction,1692,2048,data/train-00007-of-00028.parquet,0,5,0.331054,1 2 7 8
+cljzn61zo00v9075d281e1bud,Wallpaper,Paper,Geometric patterns,1492,1536,data/train-00007-of-00028.parquet,0,6,0.033465,2 4 6
+cljzn61zo00vd075damha8aec,Drawing,Paper,Artistic depiction,1410,2048,data/train-00007-of-00028.parquet,0,7,0.054568,1 7 10
+cljzn61zo00vh075d3cjgg5zg,Technical drawing,Paper,Line art,2048,1239,data/train-00007-of-00028.parquet,0,8,0.112551,1 7 10
+cljzn61zo00vl075d4lt14ogf,Tile,Ceramic,Geometric patterns,1536,1338,data/train-00007-of-00028.parquet,0,9,0.2168,2 4 8
+cljzn61zo00vp075d1do52356,Tile,Ceramic,Geometric patterns,1483,1536,data/train-00007-of-00028.parquet,0,10,0.145594,2 8 9
+cljzn61zo00vt075dbf0tb2wh,Sketch,Paper,Line art,1495,2048,data/train-00007-of-00028.parquet,0,11,0.043981,1 6 7
+cljzn61zo00vx075db6643jl0,Drawing,Paper,Artistic depiction,1505,2048,data/train-00007-of-00028.parquet,0,12,0.247953,1 2 6 10
+cljzn61zo00w1075ddvt7h2va,Drawing,Paper,Artistic depiction,1464,2048,data/train-00007-of-00028.parquet,0,13,0.063426,6 8 10
+cljzn61zp00w5075dhz4cbh2s,Drawing,Paper,Artistic depiction,1400,2048,data/train-00007-of-00028.parquet,0,14,0.072705,1 4 6 8 10
+cljzn61zp00wl075dhsg1gv3y,Sketch,Paper,Line art,1621,2048,data/train-00008-of-00028.parquet,0,0,0.573879,1 6 7 10 12
+cljzn61zp00wp075d3a606be2,Technical drawing,Paper,Line art,1592,2047,data/train-00008-of-00028.parquet,0,1,0.121217,1 7 10
+cljzn61zp00wt075dhqxveite,Letter,Paper,Line art,2048,1259,data/train-00008-of-00028.parquet,0,2,0.041922,1 7
+cljzn61zp00wx075d6serdwye,Photo,Paper,Photographic depiction,1603,2048,data/train-00008-of-00028.parquet,0,3,0.002994,1
+cljzn61zp00x1075d0f750vt3,Tapestry,Textile,Geometric patterns,2048,1386,data/train-00008-of-00028.parquet,0,4,0.189159,1
+cljzn61zp00x5075d1wux5q0w,Tapestry,Textile,Geometric patterns,2048,1955,data/train-00008-of-00028.parquet,0,5,0.312861,1
+clks5dqlg1mld07539qhr4fva,Stained glass,Glass,Artistic depiction,386,512,data/train-00008-of-00028.parquet,0,6,0.009184,9
+clks5dqlg1mlh075315twadbn,Tapestry,Textile,Geometric patterns,476,512,data/train-00008-of-00028.parquet,0,7,0.078103,1 2
+clks5dqlg1mll07534xi8br2r,Carpet,Textile,Geometric patterns,512,381,data/train-00008-of-00028.parquet,0,8,0.067367,1 10
+clks5dqlg1mlp07531bu10pc2,Mosaic,Tesserae,Artistic depiction,512,501,data/train-00008-of-00028.parquet,0,9,0.068995,2 9 10
+clks5e6yq1wj2073m9dwl9mcd,Painting,Wood,Artistic depiction,457,512,data/train-00008-of-00028.parquet,0,10,0.193344,2 4
+clks5e6yq1wja073mhlmhanfu,Manuscript miniature,Parchment,Artistic depiction,678,1024,data/train-00008-of-00028.parquet,0,11,0.026992,2 6 10
+clks5e6yq1wje073mfkfa0dul,Manuscript miniature,Parchment,Artistic depiction,512,497,data/train-00008-of-00028.parquet,0,12,0.024822,2 4 6
+clks5e6yq1wji073mcci1ghyz,Manuscript miniature,Parchment,Artistic depiction,887,1024,data/train-00008-of-00028.parquet,0,13,0.025905,2
+clks5e6yq1wjm073mfr511jsv,Manuscript miniature,Parchment,Artistic depiction,732,1024,data/train-00008-of-00028.parquet,0,14,0.013813,2 6 9
+clks5e6yq1wjq073m9fkec0ba,Manuscript miniature,Parchment,Artistic depiction,715,1024,data/train-00009-of-00028.parquet,0,0,0.038089,2 6 10
+clks5e6yq1wju073m2uw7adw7,Manuscript miniature,Parchment,Artistic depiction,1024,985,data/train-00009-of-00028.parquet,0,1,0.027498,2 6 10
+clks5e6yr1wjy073mfd8ddrbt,Manuscript miniature,Parchment,Artistic depiction,1010,1024,data/train-00009-of-00028.parquet,0,2,0.042628,2 4 7
+clks5e6yr1wk2073m4i9fe0ga,Manuscript miniature,Parchment,Artistic depiction,992,1024,data/train-00009-of-00028.parquet,0,3,0.008516,2 6 7 10
+clks5e6yr1wk6073mhh3o75sb,Manuscript miniature,Parchment,Artistic depiction,1024,590,data/train-00009-of-00028.parquet,0,4,0.075973,2 4 6 10
+clks5e6yr1wka073meiin2aus,Manuscript miniature,Parchment,Artistic depiction,511,504,data/train-00009-of-00028.parquet,0,5,0.032112,2 6 7 9 10
+clks5e6yr1wke073mdklr6y0s,Manuscript miniature,Parchment,Artistic depiction,948,1024,data/train-00009-of-00028.parquet,0,6,0.019898,2 6 10 11
+clks5e6yr1wki073m2dsuadd0,Manuscript miniature,Parchment,Artistic depiction,655,1024,data/train-00009-of-00028.parquet,0,7,0.09816,2 6 7 10
+clks5e6yr1wkm073mcggdg9vj,Manuscript miniature,Parchment,Artistic depiction,1024,944,data/train-00009-of-00028.parquet,0,8,0.059607,2 6 10
+clks5e6yr1wky073m5q9qh27e,Manuscript miniature,Parchment,Artistic depiction,768,1024,data/train-00009-of-00028.parquet,0,9,0.129074,2 6 10
+clks5e6yr1wl6073m2gi3h4gm,Manuscript miniature,Parchment,Artistic depiction,678,1024,data/train-00009-of-00028.parquet,0,10,0.024796,1 2 7 10
+clks5e6yt1wli073m50owds3m,Drawing,Paper,Artistic depiction,839,1024,data/train-00009-of-00028.parquet,0,11,0.017697,1 6 7 10
+clktsh0ot046o07317xg62yws,Carpet,Textile,Geometric patterns,2048,2021,data/train-00009-of-00028.parquet,0,12,0.349346,1
+clktsh0ot046s073183nn5uuv,Drawing,Paper,Artistic depiction,813,2048,data/train-00009-of-00028.parquet,0,13,0.085548,1 2 6 7
+clktsh0ot046w073153d8akly,Drawing,Paper,Artistic depiction,2048,2048,data/train-00009-of-00028.parquet,0,14,0.008928,2
+clktsh0ot04700731arpfcbyb,Mosaic,Tesserae,Artistic depiction,2048,1198,data/train-00010-of-00028.parquet,0,0,0.12322,2
+clktshmw601qg073p686vhu0l,Mosaic,Tesserae,Artistic depiction,2048,1600,data/train-00010-of-00028.parquet,0,1,0.334149,2
+clktsiyji05k70747bjs5541h,Fresco,Lime plaster,Artistic depiction,2526,2560,data/train-00010-of-00028.parquet,0,2,0.423176,1 2 9
+clktsiyji05kb0747ea1ncymx,Fresco,Lime plaster,Artistic depiction,2353,2560,data/train-00010-of-00028.parquet,0,3,0.469786,1 2 9
+clktsjuqr006u074o5l6u0h07,Fresco,Lime plaster,Artistic depiction,1024,1022,data/train-00010-of-00028.parquet,0,4,0.162216,2 9
+clktsjuqr006y074o0u98hx8r,Mosaic,Tesserae,Artistic depiction,2688,3584,data/train-00010-of-00028.parquet,0,5,0.115847,2 9
+clktsjuqr0072074o56fhck75,Painting,Wood,Artistic depiction,1671,2048,data/train-00010-of-00028.parquet,0,6,0.00948,9
+clktsjuqr0076074o5c7x6qrs,Sketch,Paper,Artistic depiction,1488,2048,data/train-00010-of-00028.parquet,0,7,0.024932,2 8
+clktsjuqs007a074o530b2lbc,Drawing,Paper,Artistic depiction,1573,2048,data/train-00010-of-00028.parquet,0,8,0.022669,1
+clktsjuqs007e074oc6k3cjwg,Painting,Canvas,Artistic depiction,2048,1465,data/train-00010-of-00028.parquet,0,9,0.051158,2 9
+clktsjuqs007i074og5w86egh,Fresco,Lime plaster,Artistic depiction,2048,2015,data/train-00010-of-00028.parquet,0,10,0.227067,2 8 9
+clktsjuqs007m074oguay2s8f,Painting,Canvas,Artistic depiction,2304,3072,data/train-00010-of-00028.parquet,0,11,0.037329,1 2
+clktsjuqs007q074o93yu50y1,Painting,Wood,Artistic depiction,917,1536,data/train-00010-of-00028.parquet,0,12,0.184913,2 9
+clktsjuqs007u074ocr46e427,Painting,Wood,Artistic depiction,1958,2560,data/train-00010-of-00028.parquet,0,13,0.040987,2 4 6
+clktt15e505e3075377p1ab77,Drawing,Paper,Artistic depiction,1022,1536,data/train-00010-of-00028.parquet,0,14,0.194082,1 6 7 10
+clktt15e505e707539g3g0762,Drawing,Paper,Artistic depiction,1421,2048,data/train-00011-of-00028.parquet,0,0,0.215111,1 7 10
+clktt15e605eb07537jpb2pzt,Drawing,Paper,Artistic depiction,966,1536,data/train-00011-of-00028.parquet,0,1,0.053658,1 6 7 10
+clktt15e605ef07535zvh1sn0,Drawing,Paper,Artistic depiction,1358,2048,data/train-00011-of-00028.parquet,0,2,0.017673,1 10 11
+clktt15e605ej0753gtw2c1g1,Card,Paper,Artistic depiction,2048,1972,data/train-00011-of-00028.parquet,0,3,0.307867,1 2 4 7
+clktt15e605en075387yqgg3z,Leaflet,Paper,Line art,2048,1502,data/train-00011-of-00028.parquet,0,4,0.011465,1 2
+clktt15e605er0753gxklcghp,Card,Paper,Artistic depiction,1284,2048,data/train-00011-of-00028.parquet,0,5,0.015608,1 7
+clltmkjo80054072l098y8m0s,Mosaic,Tesserae,Artistic depiction,1777,2048,data/train-00011-of-00028.parquet,0,6,0.00724,2
+clltmkjo9005s072le7aw1cuu,Photo,Glass,Photographic depiction,1024,749,data/train-00011-of-00028.parquet,0,7,0.002072,2
+clltmlbk6008s072kdptsdlka,Tile,Ceramic,Geometric patterns,2040,2048,data/train-00011-of-00028.parquet,0,8,0.147631,2 4 10
+clltmlbk6008w072k2r80e9nb,Lithograph,Paper,Artistic depiction,1371,2048,data/train-00011-of-00028.parquet,0,9,0.002305,2
+clltmlbk60090072kb420h9nh,Drawing,Paper,Geometric patterns,2044,2048,data/train-00011-of-00028.parquet,0,10,0.022828,1 2 7 8
+clltmlbk60094072kgzwadxfp,Drawing,Parchment,Artistic depiction,1425,2048,data/train-00011-of-00028.parquet,0,11,0.019861,1 2 10
+clltmlbk60098072k8w9g537b,Tapestry,Textile,Geometric patterns,1200,2048,data/train-00011-of-00028.parquet,0,12,0.013049,2
+clltmlbk6009c072k27oz8ygr,Tile,Ceramic,Artistic depiction,1518,1536,data/train-00011-of-00028.parquet,0,13,0.095268,1 2
+clltmlbk7009g072kcfar558a,Drawing,Paper,Geometric patterns,1807,2048,data/train-00011-of-00028.parquet,0,14,0.016417,2
+clltmmvm9000o071o57jfhdw2,Map,Paper,Line art,3584,3089,data/train-00012-of-00028.parquet,0,0,0.029425,2 7 10
+clltmmvm9000s071o92htf4lj,Technical drawing,Paper,Line art,2457,3584,data/train-00012-of-00028.parquet,0,1,0.00368,6 10
+clltmmvm9000w071o6qk7b8gb,Map,Paper,Line art,2048,1686,data/train-00012-of-00028.parquet,0,2,0.106843,7
+clltmmvm90010071od4iv31ay,Map,Paper,Line art,1946,2560,data/train-00012-of-00028.parquet,0,3,0.257876,1
+clltmmvm90018071o5qu906e9,Book cover,Paper,Artistic depiction,1252,2048,data/train-00012-of-00028.parquet,0,4,0.035571,1 2 7
+clltmmvm9001c071o3bhbaaz4,Book cover,Paper,Artistic depiction,1269,2048,data/train-00012-of-00028.parquet,0,5,0.038565,2 7
+clltmmvm9001g071o2gekdtqr,Book cover,Paper,Artistic depiction,1320,2048,data/train-00012-of-00028.parquet,0,6,0.080281,2 7
+clltmmvma001o071o12ci35ia,Book cover,Paper,Artistic depiction,1315,2048,data/train-00012-of-00028.parquet,0,7,0.013473,1 2 7
+clltmmvma001s071o27q62wmk,Drawing,Paper,Artistic depiction,408,512,data/train-00012-of-00028.parquet,0,8,0.075452,1 2
+cllwa3axi0gtj0789d8yyf824,Manuscript miniature,Parchment,Artistic depiction,1419,1536,data/train-00012-of-00028.parquet,0,9,0.032647,2 8 10 12
+cllwa3axi0gtn0789es6vgimg,Drawing,Paper,Artistic depiction,2048,1350,data/train-00012-of-00028.parquet,0,10,0.009511,1 6 12
+cllwa3axi0gtr0789h56v2btg,Drawing,Paper,Artistic depiction,1536,955,data/train-00012-of-00028.parquet,0,11,0.009139,11
+cllwa3axi0gtv0789cnkcersq,Wallpaper,Paper,Geometric patterns,1177,2048,data/train-00012-of-00028.parquet,0,12,0.014439,1 2
+cllwa3axi0gtz0789043104hg,Drawing,Paper,Artistic depiction,1054,1536,data/train-00012-of-00028.parquet,0,13,0.008254,2 10
+cllwa3axi0gub0789gzzc9abb,Drawing,Paper,Artistic depiction,1208,2048,data/train-00012-of-00028.parquet,0,14,0.016472,2 7
+cllwa3axi0guf078940bn29sp,Drawing,Paper,Artistic depiction,776,2048,data/train-00013-of-00028.parquet,0,0,0.067123,1 6 7 8 10
+cllwa3axi0guj07895arf52i1,Manuscript miniature,Parchment,Artistic depiction,1092,1536,data/train-00013-of-00028.parquet,0,1,0.052045,2
+cllwa5wazkljx076ncsot5zl6,Stained glass,Glass,Artistic depiction,2215,2560,data/train-00013-of-00028.parquet,0,2,0.251971,2 4 6
+cllwa5wazklk1076n6q1o6v1n,Stained glass,Glass,Artistic depiction,892,2560,data/train-00013-of-00028.parquet,0,3,0.008437,2
+cllwa5wazklk5076nbtjc89mf,Stained glass,Glass,Artistic depiction,1518,2560,data/train-00013-of-00028.parquet,0,4,0.00902,2 4 6
+cllwa5wazklk9076ne7x6gc4x,Mosaic,Tesserae,Artistic depiction,2048,1878,data/train-00013-of-00028.parquet,0,5,0.557301,1 2 10
+cllwa5wazklkd076nf8t4c04o,Mosaic,Tesserae,Artistic depiction,2560,2477,data/train-00013-of-00028.parquet,0,6,0.423209,2 9
+cllwa5wazklkh076n3tor3l2a,Manuscript miniature,Parchment,Artistic depiction,1785,2560,data/train-00013-of-00028.parquet,0,7,0.01364,2
+cllwa5wazklkl076n06jbd9ig,Manuscript miniature,Parchment,Artistic depiction,1807,2560,data/train-00013-of-00028.parquet,0,8,0.167891,2
+cllwaa36aklvo076nfk1b65tb,Tapestry,Textile,Artistic depiction,2560,2325,data/train-00013-of-00028.parquet,0,9,0.068228,1
+cllwaa36aklvs076n3fbecdgg,Tapestry,Textile,Geometric patterns,1536,1179,data/train-00013-of-00028.parquet,0,10,0.182008,1
+cllwaa36aklvw076n3aaw2z9c,Stained glass,Glass,Artistic depiction,4455,5120,data/train-00013-of-00028.parquet,0,11,0.074759,1 8 9
+cllwaa36aklw0076nanx65e5s,Stained glass,Glass,Artistic depiction,3927,4608,data/train-00013-of-00028.parquet,0,12,0.095348,1 8 9 10
+cllwaa36aklw4076n8q3k6vk2,Tapestry,Textile,Geometric patterns,5120,4686,data/train-00013-of-00028.parquet,0,13,0.076996,1
+cllwaa36aklw8076n1ur97iyu,Tapestry,Textile,Geometric patterns,5120,4698,data/train-00013-of-00028.parquet,0,14,0.020391,1
+cllwaa36aklwc076n3y2y6m2g,Tile,Ceramic,Geometric patterns,2997,3072,data/train-00014-of-00028.parquet,0,0,0.570066,1 2 4
+cllwaa36aklwg076n95og1xuv,Letter,Paper,Line art,3584,2303,data/train-00014-of-00028.parquet,0,1,0.090016,1 7 8 10
+cllwaa36aklwk076nci0d43lz,Photo,Glass,Photographic depiction,6656,5054,data/train-00014-of-00028.parquet,0,2,0.076511,2
+cllwaa36aklwo076ngq7x91la,Drawing,Paper,Artistic depiction,5632,4217,data/train-00014-of-00028.parquet,0,3,0.243465,1
+cllwaa36aklws076nayyoacn9,Drawing,Paper,Artistic depiction,4306,5632,data/train-00014-of-00028.parquet,0,4,0.307201,1
+cllwaa36bklww076n4y6qcqga,Drawing,Paper,Artistic depiction,3571,4608,data/train-00014-of-00028.parquet,0,5,0.210646,1
+cllwaa36bklx0076n0knkchj5,Drawing,Paper,Artistic depiction,3965,5120,data/train-00014-of-00028.parquet,0,6,0.23249,1
+cllwaa36bklx4076n3b48bugw,Drawing,Paper,Artistic depiction,6144,4478,data/train-00014-of-00028.parquet,0,7,0.290571,1
+cllwaa36bklx8076ngwi540iz,Drawing,Paper,Artistic depiction,5632,4183,data/train-00014-of-00028.parquet,0,8,0.341948,1
+cllwaa36bklxc076nf9xv4dft,Drawing,Paper,Artistic depiction,2560,1611,data/train-00014-of-00028.parquet,0,9,0.102014,1 7
+cllwaa36bklxg076n76uye37d,Drawing,Paper,Artistic depiction,5120,4075,data/train-00014-of-00028.parquet,0,10,0.011884,1
+cllwaa36bklxk076n0fyv6lr1,Map,Parchment,Line art,4608,3459,data/train-00014-of-00028.parquet,0,11,0.002202,1
+cllwaa36bklxo076najdab26s,Map,Paper,Line art,6656,4815,data/train-00014-of-00028.parquet,0,12,0.012906,1
+cllwaa36bklxs076n7r5x4eiq,Drawing,Paper,Artistic depiction,3578,5120,data/train-00014-of-00028.parquet,0,13,0.050065,1 7 10
+cllwaa36bklxw076n59ihepa9,Drawing,Paper,Artistic depiction,4143,6144,data/train-00014-of-00028.parquet,0,14,0.025867,2
+cllwaa36bkly0076nfpi7bnmq,Card,Paper,Artistic depiction,6144,3995,data/train-00015-of-00028.parquet,0,0,0.023836,1 2
+cllwaa36bkly4076n6ma11wn4,Manuscript miniature,Parchment,Artistic depiction,2231,3072,data/train-00015-of-00028.parquet,0,1,0.012717,2
+cllwaa36bkly8076n8m8uc25v,Drawing,Paper,Artistic depiction,3658,5120,data/train-00015-of-00028.parquet,0,2,0.195277,1 10
+cllwaa36bklyc076n7aucf6y3,Painting,Canvas,Artistic depiction,4608,4272,data/train-00015-of-00028.parquet,0,3,0.023888,2
+cllwaa36bklyg076n6s8635un,Drawing,Paper,Artistic depiction,3462,4608,data/train-00015-of-00028.parquet,0,4,0.126956,1 6
+cllwaa36bklyk076n69dbc2sr,Manuscript miniature,Parchment,Artistic depiction,3530,5120,data/train-00015-of-00028.parquet,0,5,0.151889,2
+cllwaa36cklyo076n2yef0ltt,Book cover,Paper,Geometric patterns,3899,5632,data/train-00015-of-00028.parquet,0,6,0.110403,2 9 10
+cllwaa36cklys076ngppa7jwu,Manuscript miniature,Parchment,Artistic depiction,4096,1800,data/train-00015-of-00028.parquet,0,7,0.276766,1
+cllwaa36cklyw076n0xtz4c7v,Manuscript miniature,Parchment,Artistic depiction,5120,2237,data/train-00015-of-00028.parquet,0,8,0.027304,1 2 10
+cllwaa36cklz0076nehyh81fd,Fresco,Lime plaster,Artistic depiction,3930,5120,data/train-00015-of-00028.parquet,0,9,0.119938,1 2 9 10
+cllwaa36cklz4076n9d4h9m5a,Fresco,Lime plaster,Artistic depiction,4003,6144,data/train-00015-of-00028.parquet,0,10,0.066283,2 9
+cllwaa36cklz8076n33tl7szs,Fresco,Lime plaster,Artistic depiction,3852,5120,data/train-00015-of-00028.parquet,0,11,0.067569,2 9 10
+cllwaa36cklzg076naiy3htey,Manuscript miniature,Parchment,Artistic depiction,1908,2560,data/train-00015-of-00028.parquet,0,12,0.060546,1 2 9
+cllwaa36cklzk076nafiq5q9m,Painting,Canvas,Artistic depiction,2485,3584,data/train-00015-of-00028.parquet,0,13,0.026886,2 9 10
+cllwaa36cklzo076n8c1fc37t,Painting,Canvas,Artistic depiction,3074,3584,data/train-00015-of-00028.parquet,0,14,0.01706,2 9
+cllwaa36cklzs076nfsj39ohc,Painting,Canvas,Artistic depiction,7168,5432,data/train-00016-of-00028.parquet,0,0,0.015173,1 2 7 9
+cllwaa36cklzw076n1itw2smq,Painting,Canvas,Artistic depiction,2700,3584,data/train-00016-of-00028.parquet,0,1,0.052803,2 4
+cllwaa36ckm00076nadbn1t5w,Painting,Canvas,Artistic depiction,5128,6656,data/train-00016-of-00028.parquet,0,2,0.031483,2
+cllwaa36ckm04076nar4o0udk,Painting,Canvas,Artistic depiction,3440,4608,data/train-00016-of-00028.parquet,0,3,0.021982,2 9
+cllwaa36ckm08076ndbx38m9w,Painting,Wood,Artistic depiction,2946,5632,data/train-00016-of-00028.parquet,0,4,0.070342,2
+cllwaa36ckm0c076n6gai951u,Painting,Wood,Artistic depiction,3027,5632,data/train-00016-of-00028.parquet,0,5,0.030541,2
+cllwaa36ckm0g076nfcrg3w75,Painting,Wood,Artistic depiction,2998,5632,data/train-00016-of-00028.parquet,0,6,0.027844,2 4
+cllwaa36dkm0k076neidl84lt,Painting,Wood,Artistic depiction,3009,5632,data/train-00016-of-00028.parquet,0,7,0.058755,2
+cllwaa36dkm0o076n909a4b2j,Painting,Wood,Artistic depiction,3032,5632,data/train-00016-of-00028.parquet,0,8,0.047373,2
+cllwaa36dkm0s076nhaapcrvl,Painting,Wood,Artistic depiction,3253,6144,data/train-00016-of-00028.parquet,0,9,0.060196,2
+cllwaa36dkm0w076n5tnwg4fj,Fresco,Lime plaster,Artistic depiction,3023,3072,data/train-00016-of-00028.parquet,0,10,0.027126,2 9
+cllwaa36dkm14076n3bat99l1,Painting,Wood,Artistic depiction,2676,3584,data/train-00016-of-00028.parquet,0,11,0.337862,2 4 9
+cllwaa36dkm18076n0rhc7lsj,Painting,Wood,Artistic depiction,4345,5632,data/train-00016-of-00028.parquet,0,12,0.069462,2 9
+cllwaa36dkm1c076ncsg14ofo,Painting,Wood,Artistic depiction,4622,5632,data/train-00016-of-00028.parquet,0,13,0.041072,2 9 10
+cllwaa36dkm1g076n9hvi2vit,Painting,Canvas,Artistic depiction,4591,6656,data/train-00016-of-00028.parquet,0,14,0.012123,1
+cllwaawsn1eky077d0uco9706,Sketch,Paper,Line art,3072,2476,data/train-00017-of-00028.parquet,0,0,0.017925,1 7
+cllwaawsn1el2077ddg3h14z1,Manuscript miniature,Parchment,Artistic depiction,2770,3584,data/train-00017-of-00028.parquet,0,1,0.198394,1
+clm6rns212ei607174bg6gsxe,Poster,Paper,Artistic depiction,1084,1536,data/train-00017-of-00028.parquet,0,2,0.103658,1 7
+clm6rns212eia07171p9x0a2x,Poster,Paper,Artistic depiction,1146,1536,data/train-00017-of-00028.parquet,0,3,0.036365,1 7
+clm6rns212eie0717d8zrdkwi,Poster,Paper,Artistic depiction,342,511,data/train-00017-of-00028.parquet,0,4,0.058912,1
+clm6rns212eii0717d940d8so,Fresco,Lime plaster,Artistic depiction,511,462,data/train-00017-of-00028.parquet,0,5,0.026368,2 9
+clm6rns212eim0717duc43v4u,Drawing,Paper,Artistic depiction,511,410,data/train-00017-of-00028.parquet,0,6,0.012906,2 7
+clm6rns212eiq0717735ach0s,Photo,Paper,Photographic depiction,1224,1536,data/train-00017-of-00028.parquet,0,7,0.009626,7
+clm6rns212eiu0717hm0zb6tw,Photo,Paper,Photographic depiction,1417,2048,data/train-00017-of-00028.parquet,0,8,0.054117,4 6 7 10 12
+clm6rns212eiy0717e5mf4751,Photo,Paper,Photographic depiction,1362,2048,data/train-00017-of-00028.parquet,0,9,0.066903,6
+clm6rns212ej20717bmikeyje,Photo,Paper,Photographic depiction,1024,758,data/train-00017-of-00028.parquet,0,10,0.032074,1 7
+clm6rns212ej60717cqxq8cnz,Map,Paper,Line art,1536,1237,data/train-00017-of-00028.parquet,0,11,0.049531,1 2 7 10 11
+clm6rns212eja0717gaqleg88,Photo,Paper,Photographic depiction,1080,1536,data/train-00017-of-00028.parquet,0,12,0.04973,4 6 7 8
+clm6rns212eje0717fh1seq8h,Photo,Paper,Photographic depiction,2386,3072,data/train-00017-of-00028.parquet,0,13,0.080801,1 7 8
+clm6rns222eji07176sij9jd3,Drawing,Paper,Artistic depiction,343,512,data/train-00017-of-00028.parquet,0,14,0.008696,1
+clm6rns222ejm0717e3ceasxb,Drawing,Paper,Artistic depiction,259,512,data/train-00018-of-00028.parquet,0,0,0.016865,1 8
+clm6rns222ejq07179kt9350m,Book cover,Paper,Artistic depiction,330,512,data/train-00018-of-00028.parquet,0,1,0.066596,2 7
+clm6rns222eju0717fjci4m9f,Poster,Paper,Artistic depiction,2410,3584,data/train-00018-of-00028.parquet,0,2,0.011779,1 7
+clm6rns222ejy07179pphaizt,Wallpaper,Paper,Geometric patterns,1536,1034,data/train-00018-of-00028.parquet,0,3,0.107075,1 12
+clm6rns222ek2071770ms9k9f,Wallpaper,Paper,Geometric patterns,1536,982,data/train-00018-of-00028.parquet,0,4,0.016714,1
+clm6rns222ek607171rizgcxt,Wallpaper,Paper,Geometric patterns,2048,1630,data/train-00018-of-00028.parquet,0,5,0.012002,1
+clm6rns222eka07175gslhza2,Book cover,Paper,Artistic depiction,378,512,data/train-00018-of-00028.parquet,0,6,0.021066,1 7 11 13
+clm6rns222eke07175s49g618,Manuscript miniature,Parchment,Artistic depiction,993,1536,data/train-00018-of-00028.parquet,0,7,0.166292,2 4
+clm6rns222ekm07177r7mc6oy,Photo,Paper,Photographic depiction,511,295,data/train-00018-of-00028.parquet,0,8,0.065322,1 8
+clm6rns222ekq07172o3u1og1,Drawing,Paper,Artistic depiction,512,327,data/train-00018-of-00028.parquet,0,9,0.115838,2
+clm6rns222eku07176axj439g,Lithograph,Paper,Artistic depiction,1277,1536,data/train-00018-of-00028.parquet,0,10,0.058693,10
+clm6rns222eky07173ejzdsxi,Drawing,Paper,Artistic depiction,512,238,data/train-00018-of-00028.parquet,0,11,0.041569,1 6 11
+clm6rns232el60717abx83eef,Book cover,Paper,Artistic depiction,353,512,data/train-00018-of-00028.parquet,0,12,0.092151,1
+clm6rns232ela07176atxfx7h,Photo,Paper,Photographic depiction,2048,2048,data/train-00018-of-00028.parquet,0,13,0.027246,2
+clm6rns232ele07179b7h7xpe,Drawing,Paper,Artistic depiction,3072,2560,data/train-00018-of-00028.parquet,0,14,0.093792,2 4
+clm6rns232eli0717d2qihdx3,Photo,Paper,Photographic depiction,1536,956,data/train-00019-of-00028.parquet,0,0,0.015928,7 8
+clm6rns232elm07173vk0gu0l,Photo,Paper,Photographic depiction,1536,966,data/train-00019-of-00028.parquet,0,1,0.021094,7
+clm6rns232elq0717e38o82s0,Photo,Paper,Photographic depiction,298,512,data/train-00019-of-00028.parquet,0,2,0.21352,1 2 12
+clm6rns232elu07174r2l0e6b,Photo,Paper,Photographic depiction,830,1024,data/train-00019-of-00028.parquet,0,3,0.069456,1 2 8
+clm6rns232em207179tkd3bza,Photo,Paper,Photographic depiction,349,512,data/train-00019-of-00028.parquet,0,4,0.135062,1 6 10
+clm6rns232em607174cia77ki,Photo,Paper,Photographic depiction,512,407,data/train-00019-of-00028.parquet,0,5,0.024642,2 8
+clm6rns232ema07172zf3h05f,Photo,Paper,Photographic depiction,512,394,data/train-00019-of-00028.parquet,0,6,0.026536,8 10
+clm6rns232eme0717ce0qbf9s,Photo,Paper,Photographic depiction,512,406,data/train-00019-of-00028.parquet,0,7,0.017246,1 8
+clm6rns232emi0717brzx5ixo,Photo,Paper,Photographic depiction,512,402,data/train-00019-of-00028.parquet,0,8,0.038431,2 8
+clm6rns232emm071764u24noc,Photo,Paper,Photographic depiction,376,512,data/train-00019-of-00028.parquet,0,9,0.077642,10
+clm6rns232emq07173v7ibun1,Drawing,Paper,Artistic depiction,512,333,data/train-00019-of-00028.parquet,0,10,0.004865,1
+clm6rns232emu07173m4ffv1c,Photo,Paper,Photographic depiction,2048,1273,data/train-00019-of-00028.parquet,0,11,0.065364,1 4 7
+clm6rns242emy071795t6d03g,Drawing,Paper,Artistic depiction,394,512,data/train-00019-of-00028.parquet,0,12,0.019182,2 7
+clm6rns242en207174pc05aej,Photo,Glass,Photographic depiction,738,1024,data/train-00019-of-00028.parquet,0,13,0.385057,2 6 10
+clm6rns242en607170cr40gty,Photo,Glass,Photographic depiction,350,512,data/train-00019-of-00028.parquet,0,14,0.314941,2 8
+clm6rns242ena07174pq88sqb,Photo,Glass,Photographic depiction,367,512,data/train-00020-of-00028.parquet,0,0,0.441432,2 8 10
+clm6rns242ene07170ph49bvm,Photo,Glass,Photographic depiction,327,512,data/train-00020-of-00028.parquet,0,1,0.315572,2 8 10
+clm6rns242eni0717ckbycqei,Photo,Glass,Photographic depiction,363,512,data/train-00020-of-00028.parquet,0,2,0.03198,8 10
+clmz8g6hg0058070l7isi4rfo,Photo,Paper,Photographic depiction,1018,1536,data/train-00020-of-00028.parquet,0,3,0.01709,1 7
+clmz8g6hg005c070lejhpap9w,Photo,Paper,Photographic depiction,1526,2048,data/train-00020-of-00028.parquet,0,4,0.021545,7
+clmz8g6hg005g070l7dmr4qv7,Photo,Paper,Photographic depiction,2740,3584,data/train-00020-of-00028.parquet,0,5,0.13581,1 2 7
+clmz8g6hg005k070l1zps2p99,Photo,Paper,Photographic depiction,1222,1536,data/train-00020-of-00028.parquet,0,6,0.298873,1 2 4 7
+clmz8g6hg005o070lhkqa85hl,Photo,Paper,Photographic depiction,1289,2048,data/train-00020-of-00028.parquet,0,7,0.05648,2 7 10
+clmz8g6hh005s070ldpry5vy8,Photo,Paper,Photographic depiction,810,1023,data/train-00020-of-00028.parquet,0,8,0.11939,1 7
+clmz8g6hh005w070l63epa0dl,Photo,Paper,Photographic depiction,1290,1536,data/train-00020-of-00028.parquet,0,9,0.139637,1 2 4 6 7
+clmz8g6hh0060070l17rgb2h0,Photo,Paper,Photographic depiction,1269,1536,data/train-00020-of-00028.parquet,0,10,0.260161,2 7
+clmz8g6hh0064070le530eyt5,Photo,Paper,Photographic depiction,1173,1536,data/train-00020-of-00028.parquet,0,11,0.122467,2 6 7
+clmz8g6hh0068070ldrft25ao,Photo,Paper,Photographic depiction,1479,1536,data/train-00020-of-00028.parquet,0,12,0.220785,2 4 7
+clmz8g6hh006c070l4l1u40bq,Photo,Paper,Photographic depiction,1171,1536,data/train-00020-of-00028.parquet,0,13,0.107065,6 11
+clmz8g6hh006g070lhni1d2sk,Photo,Paper,Photographic depiction,1642,2048,data/train-00020-of-00028.parquet,0,14,0.342533,1 2 7 10
+clmz8g6hh006k070l0jqdhy2b,Photo,Paper,Photographic depiction,407,511,data/train-00021-of-00028.parquet,0,0,0.137952,1 2 7
+clmz8g6hh006o070l0cq8h1o8,Photo,Paper,Photographic depiction,1222,1536,data/train-00021-of-00028.parquet,0,1,0.139364,2 4 6 7
+clmz8g6hh006s070l69d30s5r,Photo,Paper,Photographic depiction,1854,2560,data/train-00021-of-00028.parquet,0,2,0.164365,2 7
+clmz8g6hh006w070lb3prdh24,Photo,Paper,Photographic depiction,1162,1536,data/train-00021-of-00028.parquet,0,3,0.057173,1 13
+clmz8g6hi0070070lbu6ec635,Photo,Paper,Photographic depiction,1170,1536,data/train-00021-of-00028.parquet,0,4,0.119092,2 7 11 13
+clmz8g6hi0078070lcp0u5rtm,Photo,Paper,Photographic depiction,1165,1536,data/train-00021-of-00028.parquet,0,5,0.028297,2 7
+clmz8g6hi007c070l606m8qhy,Photo,Paper,Photographic depiction,1145,1536,data/train-00021-of-00028.parquet,0,6,0.20373,7 12
+clmz8g6hi007g070l21po1bjg,Photo,Paper,Photographic depiction,1269,1536,data/train-00021-of-00028.parquet,0,7,0.017031,1 6
+clmz8g6hi007k070l6n3tc3m6,Photo,Paper,Photographic depiction,974,1536,data/train-00021-of-00028.parquet,0,8,0.146322,1 4 6
+clmz8g6hi007o070l6fb6eq2d,Photo,Film emulsion,Photographic depiction,1536,1024,data/train-00021-of-00028.parquet,0,9,0.265774,15
+clmz8g6hi007s070ldevo245y,Photo,Film emulsion,Photographic depiction,2048,1338,data/train-00021-of-00028.parquet,0,10,0.385741,15
+clmz8g6hi007w070l66ny6j7g,Photo,Film emulsion,Photographic depiction,2048,1250,data/train-00021-of-00028.parquet,0,11,0.268315,15
+clmz8g6hi0080070lhll7favg,Photo,Film emulsion,Photographic depiction,2048,1358,data/train-00021-of-00028.parquet,0,12,0.262354,15
+clmz8g6hi0084070l9dn5fywy,Photo,Film emulsion,Photographic depiction,1536,1135,data/train-00021-of-00028.parquet,0,13,0.094987,5 15
+clmz8g6hi0088070lgfwogllv,Photo,Film emulsion,Photographic depiction,2048,1365,data/train-00021-of-00028.parquet,0,14,0.426824,5 15
+clmz8g6hi008c070lehzj0z8v,Photo,Film emulsion,Photographic depiction,3072,1956,data/train-00022-of-00028.parquet,0,0,0.137321,8 15
+clmz8g6hj008g070lgzwz77rw,Photo,Film emulsion,Photographic depiction,4096,2717,data/train-00022-of-00028.parquet,0,1,0.332274,15
+clmz8g6hj008k070l5bew4fp2,Photo,Film emulsion,Photographic depiction,1536,1025,data/train-00022-of-00028.parquet,0,2,0.093636,15
+clmz8g6hj008o070l0t2fgu6i,Photo,Film emulsion,Photographic depiction,980,1024,data/train-00022-of-00028.parquet,0,3,0.236809,15
+clmz8g6hj008s070le6q0h70x,Photo,Film emulsion,Photographic depiction,1536,949,data/train-00022-of-00028.parquet,0,4,0.122215,15
+clmz8g6hj008w070l9fk8f7tg,Photo,Film emulsion,Photographic depiction,1536,1156,data/train-00022-of-00028.parquet,0,5,0.103514,15
+clmz8g6hj0090070l6ju05xzh,Photo,Film emulsion,Photographic depiction,1536,1449,data/train-00022-of-00028.parquet,0,6,0.094127,15
+clmz8g6hj0094070lfhdk7okr,Photo,Film emulsion,Photographic depiction,512,512,data/train-00022-of-00028.parquet,0,7,0.159679,15
+clmzfqu0x0e4o072labszbl9y,Photo,Paper,Photographic depiction,828,1024,data/train-00022-of-00028.parquet,0,8,0.087596,1 2 4 6 7
+clmzfqu0y0e4s072le0daddyh,Photo,Paper,Photographic depiction,780,1024,data/train-00022-of-00028.parquet,0,9,0.049994,1 2 4 7
+clmzfqu0y0e4w072l5ytz8ssv,Photo,Paper,Photographic depiction,1397,2048,data/train-00022-of-00028.parquet,0,10,0.288914,1 2 6 7
+clmzfqu0y0e50072labqw12n3,Photo,Paper,Photographic depiction,2362,3584,data/train-00022-of-00028.parquet,0,11,0.13276,1
+clmzfqu0y0e54072l0oxv9g64,Photo,Paper,Photographic depiction,1592,2048,data/train-00022-of-00028.parquet,0,12,0.080479,2 6 7 10
+clmzfqu0y0e58072l06icc7ny,Drawing,Paper,Artistic depiction,1536,1090,data/train-00022-of-00028.parquet,0,13,0.006817,13
+clmzfqu0y0e5c072l8exf2w8c,Photo,Paper,Photographic depiction,1536,1009,data/train-00022-of-00028.parquet,0,14,0.045917,1 2 6 7
+clmzfqu0y0e5g072lfizb3kak,Drawing,Paper,Artistic depiction,1536,995,data/train-00023-of-00028.parquet,0,0,0.009386,1 13
+clmzfqu0y0e5k072l81ww3qa6,Photo,Paper,Photographic depiction,3584,2392,data/train-00023-of-00028.parquet,0,1,0.026093,1
+clmzfqu0y0e5o072lhn4160vh,Photo,Paper,Photographic depiction,327,512,data/train-00023-of-00028.parquet,0,2,0.144704,1 6 12
+clmzfqu0y0e5s072l33ym8x3a,Photo,Paper,Photographic depiction,2048,1183,data/train-00023-of-00028.parquet,0,3,0.257119,1 7 8 10
+clmzfqu0y0e5w072lck481it4,Photo,Film emulsion,Photographic depiction,2048,1549,data/train-00023-of-00028.parquet,0,4,0.068102,1
+clmzfqu0y0e60072lf9tqe9xt,Photo,Paper,Photographic depiction,813,1024,data/train-00023-of-00028.parquet,0,5,0.076854,2 4 7 10
+clmzfqu0y0e64072l628e6cy7,Photo,Paper,Photographic depiction,1300,1536,data/train-00023-of-00028.parquet,0,6,0.062759,1 2 4 7
+clmzfqu0y0e68072ldr752piz,Photo,Paper,Photographic depiction,512,357,data/train-00023-of-00028.parquet,0,7,0.307024,1 4 7 10
+clnixp5ox01nr0749529m6kvt,Photo,Paper,Photographic depiction,1887,2048,data/train-00023-of-00028.parquet,0,8,0.080352,1 6
+clnixp5oy01nv07497ryt7zj9,Photo,Paper,Photographic depiction,1024,1019,data/train-00023-of-00028.parquet,0,9,0.186854,2 6 7
+clnixp5oy01nz0749033g95ho,Photo,Paper,Photographic depiction,1536,1295,data/train-00023-of-00028.parquet,0,10,0.079389,1
+clnixp5oy01o307490y3tbq1x,Photo,Paper,Photographic depiction,512,380,data/train-00023-of-00028.parquet,0,11,0.214541,1 7
+clnixp5oy01o70749692gel37,Photo,Paper,Photographic depiction,1671,2560,data/train-00023-of-00028.parquet,0,12,0.138386,1 6 8 10
+clnixp5oy01ob0749aaj03bpt,Photo,Paper,Photographic depiction,3972,6144,data/train-00023-of-00028.parquet,0,13,0.012764,2
+clnixp5oy01of07499xk81ezm,Photo,Glass,Photographic depiction,2048,1581,data/train-00023-of-00028.parquet,0,14,0.10403,1
+clnixp5oy01oj07497sbe5eqv,Photo,Paper,Photographic depiction,1024,648,data/train-00024-of-00028.parquet,0,0,0.081899,6 7
+clnixp5oy01on0749eml0djuo,Photo,Paper,Photographic depiction,1268,2048,data/train-00024-of-00028.parquet,0,1,0.0412,7
+clnixp5oy01or074973n6hp7y,Photo,Paper,Photographic depiction,1024,747,data/train-00024-of-00028.parquet,0,2,0.153472,1 7
+clnixsunx0g82072o5hs88kxg,Fresco,Lime plaster,Artistic depiction,1017,1536,data/train-00024-of-00028.parquet,0,3,0.366258,2 9
+clnofow7h00mi076u5c2ua02m,Painting,Canvas,Artistic depiction,1525,2048,data/train-00024-of-00028.parquet,0,4,0.295709,1 2 9
+clnofow7h00mm076u86e33vw0,Fresco,Lime plaster,Artistic depiction,2585,4095,data/train-00024-of-00028.parquet,0,5,0.281057,2 9
+clnofow7i00mq076u7uvth9s8,Fresco,Lime plaster,Artistic depiction,1536,786,data/train-00024-of-00028.parquet,0,6,0.050292,2
+clnofow7i00mu076u8a2sgpp6,Mosaic,Tesserae,Artistic depiction,2560,1536,data/train-00024-of-00028.parquet,0,7,0.237941,2
+clnofow7i00my076u4pok7wu3,Fresco,Lime plaster,Artistic depiction,4437,6656,data/train-00024-of-00028.parquet,0,8,0.172578,2
+clnofow7i00n2076ubpfodf4d,Painting,Wood,Artistic depiction,914,1536,data/train-00024-of-00028.parquet,0,9,0.025185,2 9
+clnofow7i00n6076u7lghedvm,Fresco,Paper,Artistic depiction,1977,2560,data/train-00024-of-00028.parquet,0,10,0.073584,1
+clnofow7i00na076u6aoee0n4,Fresco,Paper,Artistic depiction,1992,2560,data/train-00024-of-00028.parquet,0,11,0.115704,1
+clnofow7i00ne076u8eyxdaf1,Fresco,Lime plaster,Artistic depiction,512,301,data/train-00024-of-00028.parquet,0,12,0.401383,2
+clnofow7i00ni076u4k319he1,Painting,Canvas,Artistic depiction,2688,3584,data/train-00024-of-00028.parquet,0,13,0.036736,2
+clnofow7i00nm076ugm8gafpf,Sketch,Paper,Artistic depiction,386,512,data/train-00024-of-00028.parquet,0,14,0.188821,1 7
+clnofow7i00nq076ugocjcxv0,Sketch,Paper,Artistic depiction,389,512,data/train-00025-of-00028.parquet,0,0,0.184236,1 8
+clnofow7i00nu076ueh9mh13j,Fresco,Lime plaster,Artistic depiction,495,512,data/train-00025-of-00028.parquet,0,1,0.014667,1
+clnofow7i00ny076ucm2qdhx4,Painting,Canvas,Artistic depiction,4736,5632,data/train-00025-of-00028.parquet,0,2,0.068949,2
+clnofow7i00o2076u6ez5470b,Technical drawing,Paper,Line art,1023,796,data/train-00025-of-00028.parquet,0,3,0.047953,1 6
+clnofow7j00o6076ugs3ubrsu,Fresco,Lime plaster,Artistic depiction,3072,1393,data/train-00025-of-00028.parquet,0,4,0.064727,9
+clnofow7j00oa076ub9flf9g8,Painting,Canvas,Artistic depiction,821,1024,data/train-00025-of-00028.parquet,0,5,0.448929,2
+clnofp0ad0ezd073rgy3a3chw,Drawing,Paper,Artistic depiction,1728,3072,data/train-00025-of-00028.parquet,0,6,0.253043,1 2 7
+clnret4ua337b0849gemwq1b2,Photo,Glass,Photographic depiction,1032,1536,data/train-00025-of-00028.parquet,0,7,0.020759,9
+clnret4ua337c0849lagglir2,Photo,Paper,Photographic depiction,1422,2560,data/train-00025-of-00028.parquet,0,8,0.178542,2
+clnret4ua337d0849y4124w0i,Photo,Glass,Photographic depiction,907,1536,data/train-00025-of-00028.parquet,0,9,0.202198,1 4 10
+clnrm7fvu092e07849q7pzcl7,Painting,Canvas,Artistic depiction,512,448,data/train-00025-of-00028.parquet,0,10,0.563965,2 4
+clnrm7fvu092f0784yr3p2x05,Fresco,Lime plaster,Artistic depiction,1024,909,data/train-00025-of-00028.parquet,0,11,0.191499,2 10
+clnrm7fvu092g0784ziec2jfm,Painting,Canvas,Artistic depiction,1024,684,data/train-00025-of-00028.parquet,0,12,0.300063,2 4
+clnrm7fvu092h078498q56ug9,Mosaic,Tesserae,Geometric patterns,1003,1024,data/train-00025-of-00028.parquet,0,13,0.06356,2 9
+clnrm7fvu092i0784i6t4oeup,Mosaic,Tesserae,Artistic depiction,1024,675,data/train-00025-of-00028.parquet,0,14,0.093374,2
+clnrm7fvu092j0784o5042q0m,Mosaic,Tesserae,Geometric patterns,741,1024,data/train-00026-of-00028.parquet,0,0,0.131126,2 9
+clnrm7fvu092k0784qrrjmurr,Fresco,Lime plaster,Artistic depiction,884,1024,data/train-00026-of-00028.parquet,0,1,0.128818,2 9
+clnrm7fvu092l07845ms6lkcd,Mosaic,Tesserae,Geometric patterns,1024,920,data/train-00026-of-00028.parquet,0,2,0.245296,2
+clnrm7fvu092m0784hbowlfir,Photo,Paper,Photographic depiction,1536,994,data/train-00026-of-00028.parquet,0,3,0.026629,2 7
+clnrm7fvu092n0784q3eue85l,Photo,Paper,Photographic depiction,3072,1943,data/train-00026-of-00028.parquet,0,4,0.005434,7 13
+clnrm7fvu092o0784myptfodp,Fresco,Lime plaster,Artistic depiction,1692,2048,data/train-00026-of-00028.parquet,0,5,0.056763,2
+clnrm7fvu092p0784xjc5f01g,Painting,Canvas,Artistic depiction,1463,2048,data/train-00026-of-00028.parquet,0,6,0.124975,2
+clnrm7fvu092q07840tq9zs03,Painting,Wood,Artistic depiction,2285,4096,data/train-00026-of-00028.parquet,0,7,0.230017,2
+clnrm7fvu092r0784a6p2m5li,Painting,Wood,Artistic depiction,304,512,data/train-00026-of-00028.parquet,0,8,0.315282,2
+clnrm7fvu092s0784tgwccewe,Painting,Wood,Artistic depiction,455,512,data/train-00026-of-00028.parquet,0,9,0.071725,2
+clnrm7fvu092t0784ltljhiu0,Painting,Wood,Artistic depiction,4096,1615,data/train-00026-of-00028.parquet,0,10,0.458327,1 2 4
+clnrm7fvu092u0784jhmxuf7a,Painting,Canvas,Artistic depiction,2334,3072,data/train-00026-of-00028.parquet,0,11,0.061923,12
+clnrm7fvu092v0784d6yvtz08,Photo,Paper,Photographic depiction,1781,2560,data/train-00026-of-00028.parquet,0,12,0.104965,2 7 11 13
+clnw8qvz74bhj0715tx2qksf7,Stained glass,Glass,Artistic depiction,1431,2048,data/train-00026-of-00028.parquet,0,13,0.033923,8 9
+clnw8qvz74bhk071518tf3ef8,Stained glass,Glass,Artistic depiction,1471,2048,data/train-00027-of-00028.parquet,0,0,0.023233,2 6 8 10
+clnx4zxsydtwu0765mxm8a87q,Tapestry,Textile,Geometric patterns,3566,5120,data/train-00027-of-00028.parquet,0,1,0.0536,1 10
+clnx4zxsydtwv0765v493imng,Technical drawing,Paper,Line art,3584,2172,data/train-00027-of-00028.parquet,0,2,0.001654,6 13
+clnx4zxsydtww07658k3khq4y,Painting,Canvas,Artistic depiction,2463,3584,data/train-00027-of-00028.parquet,0,3,0.294425,1 2 10
+clnx4zxsydtwx07655nn6zf20,Photo,Paper,Photographic depiction,1354,2560,data/train-00027-of-00028.parquet,0,4,0.054634,1 2 7
+clnx4zxsydtwz0765i3pawxg7,Poster,Paper,Artistic depiction,2524,3584,data/train-00027-of-00028.parquet,0,5,0.112784,1 10
+clnx4zxsydtx007658i15gtmu,Poster,Paper,Artistic depiction,2535,3584,data/train-00027-of-00028.parquet,0,6,0.096291,1 7 10
+clnx4zxsydtx10765dari5o7p,Sketch,Paper,Artistic depiction,3584,2413,data/train-00027-of-00028.parquet,0,7,0.07826,1 7
+clnx4zxsydtx20765ggisdrlq,Photo,Paper,Photographic depiction,927,1536,data/train-00027-of-00028.parquet,0,8,0.068344,1 7
+clnyfgrj6r95c0715xnrwwoyv,Tapestry,Textile,Artistic depiction,2586,3584,data/train-00027-of-00028.parquet,0,9,0.202187,1 2
+clnyfgrj6r95d0715tmj5w08z,Tapestry,Textile,Artistic depiction,3584,3483,data/train-00027-of-00028.parquet,0,10,0.347611,1 10
+clnyfgrj6r95e0715iwt8pchk,Tapestry,Textile,Artistic depiction,2446,3584,data/train-00027-of-00028.parquet,0,11,0.158738,1
+clnyfgrj6r95f0715mokgz7xa,Mosaic,Tesserae,Artistic depiction,3584,3218,data/train-00027-of-00028.parquet,0,12,0.178779,2
+clnyfgrj6r95g0715twn7zzn2,Tapestry,Textile,Geometric patterns,512,489,data/train-00027-of-00028.parquet,0,13,0.326456,1 2 10

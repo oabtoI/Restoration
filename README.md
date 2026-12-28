@@ -1,3 +1,69 @@
 # Restoration
 
 Finds damage in photographs of historical paintings, then repairs only what a person approves.
+
+**Status:** milestone 0 of 7, data and scoring. There is no trained model yet.
+
+## Set up
+
+Needs Python 3.10 or newer. No GPU.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate    # Windows: .venv\Scripts\activate
+pip install -e ".[dev]"
+pytest
+```
+
+The tests use only files in this repository, so they run without downloading the dataset.
+
+## Data
+
+We use [ARTeFACT](https://huggingface.co/datasets/danielaivanova/damaged-media): 418 images of
+damaged artworks with hand-drawn labels, of which 49 are paintings.
+
+| Command | What it does | Needed? |
+| --- | --- | --- |
+| `python -m restoration.data.artefact` | Downloads about 4 GB and lists every artwork | Only to rebuild |
+| `python -m restoration.data.duplicates` | Finds photos of the same artwork | Only to rebuild |
+| `python -m restoration.splits` | Divides the paintings into five test groups | Only to rebuild |
+| `python -m restoration.review_sheet` | Saves each painting beside its labels | To look at the data |
+
+The results of the first three are already saved in `data/` and `splits/`.
+
+Load one painting:
+
+```python
+from restoration.data.artefact import load, read_index
+
+painting = next(r for r in read_index() if r.is_painting)
+image, labels = load(painting)  # downloads one file of about 150 MB the first time
+```
+
+## How damage is scored
+
+- **F1 and IoU** compare predicted and labelled damage, pixel by pixel.
+- **Tolerant F1** forgives a shift of a few pixels, because cracks are thin.
+- **Three groups** are scored separately: missing paint, thin lines and surface marks.
+- **Five folds:** each painting is tested once, by a model that never saw it. Panels from one series
+  always stay together, so the model can't recognise a painting's twin.
+- **`paired_bootstrap`** says whether one model really beats another or just got lucky.
+
+The labels have limits, listed in [docs/label-notes.md](docs/label-notes.md).
+
+## Where things are
+
+```
+src/restoration/labels.py            damage classes and groups
+src/restoration/metrics.py           scores
+src/restoration/splits.py            the five folds
+src/restoration/review_sheet.py      paintings beside their labels
+src/restoration/data/artefact.py     dataset index and loading
+src/restoration/data/duplicates.py   same-artwork check
+tests/                               run on every push
+```
+
+## Licences
+
+ARTeFACT is listed as AFL-3.0, but its images come from many sources that may have their own terms.
+This repository stores only a list of the images, never the images themselves.
