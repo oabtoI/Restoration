@@ -80,6 +80,20 @@ def test_image_is_the_right_area_at_full_size(crop, address):
     assert area[8:-8, 8:-8].min() > 190
 
 
+def test_whole_painting_has_a_box_around_the_area(crop, address):
+    crops.PAINTINGS_DIR.mkdir()
+    size = (crop.x + crop.size + 800, crop.y + crop.size + 800)
+    Image.new("RGB", size, "red").save(crops.PAINTINGS_DIR / f"{crop.object_id}.jpg")
+    with urllib.request.urlopen(f"{address}/whole/{crop.id}") as response:
+        whole = Image.open(response).convert("RGB")
+    assert max(whole.size) == crops.WHOLE_SIZE
+    scale = crops.WHOLE_SIZE / max(size)
+    middle = round((crop.y + crop.size / 2) * scale)
+    assert min(whole.getpixel((round(crop.x * scale) + 4, middle))) > 200  # the white line
+    red, green, _ = whole.getpixel((round((crop.x + crop.size / 2) * scale), middle))
+    assert red > 200 and green < 60  # the painting itself is still visible inside
+
+
 @pytest.mark.parametrize(
     ("path", "data", "headers", "status"),
     [

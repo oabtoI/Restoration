@@ -15,7 +15,7 @@ from pathlib import Path
 
 import numpy as np
 
-from restoration.marking.crops import load_crop, load_marks, read_crops, save_marks
+from restoration.marking.crops import load_crop, load_marks, load_whole, read_crops, save_marks
 
 PAGE = Path(__file__).with_name("page.html")
 
@@ -39,14 +39,9 @@ class Handler(BaseHTTPRequestHandler):
             ]
             self._send(json.dumps(crops).encode(), "application/json")
         elif crop := self._crop("/image/"):
-            try:
-                image = load_crop(crop)
-            except OSError as error:
-                self.send_error(HTTPStatus.BAD_GATEWAY, f"Could not download the painting: {error}")
-                return
-            buffer = io.BytesIO()
-            image.save(buffer, format="PNG", compress_level=1)
-            self._send(buffer.getvalue(), "image/png")
+            self._send_picture(crop, load_crop, "PNG", compress_level=1)
+        elif crop := self._crop("/whole/"):
+            self._send_picture(crop, load_whole, "JPEG", quality=88)
         elif crop := self._crop("/marks/"):
             marks = load_marks(crop)
             if marks is None:
@@ -90,6 +85,16 @@ class Handler(BaseHTTPRequestHandler):
         if not self.path.startswith(prefix):
             return None
         return next((c for c in read_crops() if c.id == self.path[len(prefix) :]), None)
+
+    def _send_picture(self, crop, load, file_type: str, **options) -> None:
+        try:
+            image = load(crop)
+        except OSError as error:
+            self.send_error(HTTPStatus.BAD_GATEWAY, f"Could not download the painting: {error}")
+            return
+        buffer = io.BytesIO()
+        image.save(buffer, format=file_type, **options)
+        self._send(buffer.getvalue(), f"image/{file_type.lower()}")
 
     def _send(self, body: bytes, content_type: str) -> None:
         self.send_response(HTTPStatus.OK)

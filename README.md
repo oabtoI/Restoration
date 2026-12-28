@@ -49,7 +49,8 @@ public-domain paintings from [The Met](https://metmuseum.github.io).
 python -m restoration.marking.server
 ```
 
-This opens a page in your browser. Paint over the marks, then press **Save and next**. You can stop
+This opens a page in your browser. The small picture shows the whole painting, with a box around the
+area you're marking. Paint over the marks, then press **Save and next**. You can stop
 at any time, and it carries on from the first unfinished area. Your marks are saved in `data/marks/`,
 so commit that folder when you're done:
 

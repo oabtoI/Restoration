@@ -13,7 +13,7 @@ from pathlib import Path
 
 import certifi
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 from restoration.labels import BACKGROUND, CLEAN
 
@@ -23,6 +23,8 @@ PAINTINGS_DIR = Path("data/met")
 IMAGE_URL = "https://storage.googleapis.com/gcs-public-data--met/{object_id}/0.jpg"
 
 SPECK, DIRT, STAIN, NOT_SURE = 3, 6, 10, BACKGROUND
+WHOLE_SIZE = 1600  # longest side, in pixels, of the picture of the whole painting
+
 ALLOWED = (CLEAN, SPECK, DIRT, STAIN, NOT_SURE)
 
 
@@ -64,6 +66,21 @@ def load_painting(object_id: int) -> Image.Image:
 def load_crop(crop: Crop) -> Image.Image:
     box = (crop.x, crop.y, crop.x + crop.size, crop.y + crop.size)
     return load_painting(crop.object_id).crop(box)
+
+
+def load_whole(crop: Crop) -> Image.Image:
+    """The whole painting, shrunk to fit a screen, with a box around the area to mark."""
+    painting = load_painting(crop.object_id)
+    scale = min(1.0, WHOLE_SIZE / max(painting.size))
+    whole = painting.resize([round(side * scale) for side in painting.size])
+    corners = (crop.x, crop.y, crop.x + crop.size, crop.y + crop.size)
+    box = [round(corner * scale) for corner in corners]
+    line = max(3, max(whole.size) // 130)
+    draw = ImageDraw.Draw(whole)
+    # A white line edged with black shows up on both dark and light paintings.
+    draw.rectangle(box, outline="black", width=2 * line)
+    draw.rectangle(box, outline="white", width=line)
+    return whole
 
 
 def save_marks(crop: Crop, marks: np.ndarray) -> None:

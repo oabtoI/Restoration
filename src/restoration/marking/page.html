@@ -31,6 +31,13 @@
   ul { margin: 0; padding-left: 18px; font-size: 13px; }
   main { flex: 1; position: relative; overflow: hidden; }
   #view { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
+  #whole { display: block; width: 100%; padding: 0; margin-top: 14px; border: 0; background: none; cursor: zoom-in; }
+  #whole img { display: block; max-width: 100%; max-height: 210px; margin: 0 auto 5px; border-radius: 4px; }
+  #whole:hover { background: none; }
+  #large { position: absolute; inset: 0; width: 100%; height: 100%; padding: 16px; border: 0; border-radius: 0; background: #1b1b1d; cursor: zoom-out; }
+  #large:hover { background: #1b1b1d; }
+  #large[hidden] { display: none; }
+  #large img { width: 100%; height: 100%; object-fit: contain; }
   #message { position: absolute; left: 50%; top: 24px; transform: translateX(-50%); background: #000c; padding: 9px 16px; border-radius: 8px; max-width: 80%; }
   #message:empty { display: none; }
 </style>
@@ -41,6 +48,8 @@
   <p class="quiet" id="artist"></p>
   <progress id="progress" value="0" max="1" aria-label="Areas finished"></progress>
   <p class="quiet" id="count"></p>
+
+  <button id="whole"><img alt="The whole painting, with a box around the area to mark"><span class="quiet">The box shows this area. Click to enlarge.</span></button>
 
   <h2>Paint over</h2>
   <button class="tool" data-class="3"><span class="dot" style="background:var(--speck)"></span>Specks and dust<kbd>1</kbd></button>
@@ -72,11 +81,12 @@
   <ul>
     <li>Nothing to mark? Just save. Clean areas help too.</li>
     <li>Scroll to zoom. Hold space and drag to move.</li>
-    <li><b>[</b> and <b>]</b> change the brush, <b>H</b> hides marks, <b>Enter</b> saves.</li>
+    <li><b>[</b> and <b>]</b> change the brush, <b>H</b> hides marks, <b>W</b> shows the whole painting, <b>Enter</b> saves.</li>
   </ul>
 </aside>
 <main>
   <canvas id="view" aria-label="Area of the painting to mark"></canvas>
+  <button id="large" aria-label="Close the whole painting" hidden><img alt=""></button>
   <div id="message" role="status"></div>
 </main>
 <script>
@@ -113,6 +123,8 @@ async function open(i) {
     overlay.width = overlay.height = size;
     pixels = ink.createImageData(size, size);
     recolour(0, 0, size, size);
+    showLarge(false);
+    for (const id of ["whole", "large"]) $(id).firstElementChild.src = "/whole/" + crop.id;
     $("title").textContent = crop.title;
     $("artist").textContent = crop.artist;
     say("");
@@ -260,6 +272,10 @@ function setHidden(value) {
   draw();
 }
 
+function showLarge(value) {
+  $("large").hidden = !value;
+}
+
 function undoLast() {
   if (busy || !undo.length || action) return;
   marks = undo.pop();
@@ -312,6 +328,8 @@ $("hide").addEventListener("click", () => setHidden(!hidden));
 $("in").addEventListener("click", () => zoomCentre(1.5));
 $("out").addEventListener("click", () => zoomCentre(1 / 1.5));
 $("fit").addEventListener("click", fit);
+$("whole").addEventListener("click", () => showLarge($("large").hidden));
+$("large").addEventListener("click", () => showLarge(false));
 $("next").addEventListener("click", () => go(1, true));
 $("back").addEventListener("click", () => go(-1, false));
 
@@ -324,6 +342,8 @@ window.addEventListener("keydown", event => {
   if (key in tools) choose(tools[key]);
   else if (key === "[") setSize(+$("size").value - 3);
   else if (key === "]") setSize(+$("size").value + 3);
+  else if (key === "escape") showLarge(false);
+  else if (key === "w") showLarge($("large").hidden);
   else if (key === "h") setHidden(!hidden);
   else if (key === "enter" && !onButton && !event.repeat) go(1, true);
   else if (key === " " && !onButton) { event.preventDefault(); spaceHeld = true; view.style.cursor = "grab"; draw(); }
