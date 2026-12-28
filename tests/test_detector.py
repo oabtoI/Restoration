@@ -1,5 +1,6 @@
 import json
 
+import cv2
 import numpy as np
 import pytest
 
@@ -13,8 +14,17 @@ torch = pytest.importorskip("torch", reason="needs the extra packages: pip insta
 
 from restoration.detector.evaluate import choose_cutoff  # noqa: E402
 from restoration.detector.fake_specks import add_specks  # noqa: E402
+from restoration.detector.healthy import donor_fold, paste_damage  # noqa: E402
 from restoration.detector.model import FEATURES, NETWORKS, OUTPUTS, damage_loss  # noqa: E402
-from restoration.detector.train import CROP, Crops, fit, predict, roles, targets  # noqa: E402
+from restoration.detector.train import (  # noqa: E402
+    CROP,
+    Crops,
+    fit,
+    make_batch,
+    predict,
+    roles,
+    targets,
+)
 
 ROWS, COLS = 21, 25
 
@@ -60,6 +70,28 @@ def test_targets_skip_the_background_and_ungrouped_damage():
     assert scored[1:, 0].tolist() == [[1, 1, 1, 1, 0, 0]] * 3
 
 
+def test_well_kept_paintings_only_teach_about_missing_paint():
+    _, scored = targets(np.array([[0, 1, BACKGROUND]], np.uint8), only_missing_paint=True)
+    assert scored[OUTPUTS.index("missing_paint"), 0].tolist() == [1, 1, 0]
+    assert scored.sum() == 2
+
+
+def test_copied_damage_is_marked_exactly_where_it_was_pasted():
+    plain = np.full((600, 500, 3), 60, np.uint8)
+    pasted, marked = paste_damage(plain, [painting(0)], np.random.default_rng(0))
+    changed = (pasted != plain).any(axis=2)
+    assert marked.any() and changed[marked].mean() > 0.95
+    away = ~cv2.dilate(marked.astype(np.uint8), np.ones((9, 9))).astype(bool)
+    assert not changed[away].any()
+    assert (plain == 60).all()
+
+
+def test_copied_damage_comes_from_every_fold_and_some_paintings_stay_clean():
+    folds = [donor_fold("train", n) for n in range(60)]
+    assert set(folds) == {None, 0, 1, 2, 3, 4}
+    assert None not in [donor_fold("test", n) for n in range(60)]
+
+
 def test_loss_ignores_pixels_that_are_not_scored():
     truth = torch.zeros(1, 4, 8, 8)
     scored = torch.ones_like(truth)
@@ -72,7 +104,7 @@ def test_loss_ignores_pixels_that_are_not_scored():
 
 def test_crops_keep_picture_labels_and_features_lined_up():
     crops = Crops([painting(0), painting(1)], seed=0)
-    image, features, truth, _ = crops.batch(16)
+    image, features, truth, _ = make_batch([(crops, 16)])
     assert image.shape == (16, 3, CROP * PATCH, CROP * PATCH)
     damaged = truth[:, 1] == 1
     assert damaged.any()
@@ -95,8 +127,8 @@ def test_fake_specks_change_only_marked_places_and_can_be_left_out():
 
 
 def test_crops_label_fake_specks_as_surface_marks_but_keep_real_damage():
-    clean = Crops([painting(0)], seed=0).batch(16)[2]
-    truth = Crops([painting(0)], seed=0, fake_specks=True).batch(16)[2]
+    clean = make_batch([(Crops([painting(0)], seed=0), 16)])[2]
+    truth = make_batch([(Crops([painting(0)], seed=0, fake_specks=True), 16)])[2]
     assert clean[:, 3].sum() == 0
     assert truth[:, 3].sum() > 0
     assert not ((truth[:, 1] == 1) & (truth[:, 3] == 1)).any()

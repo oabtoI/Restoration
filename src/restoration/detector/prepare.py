@@ -26,6 +26,7 @@ class Prepared:
     image: np.ndarray  # height x width x 3, 0 to 255
     labels: np.ndarray  # height x width, ARTeFACT class numbers
     features: np.ndarray  # rows x cols x 768, half close-up and half wide
+    only_missing_paint: bool = False  # True if the labels say nothing about other damage
 
 
 def prepare(model, image: np.ndarray, labels: np.ndarray) -> Prepared:

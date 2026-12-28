@@ -1,0 +1,36 @@
+{
+  "missing_paint": {
+    "areas": 20,
+    "colour_error": {
+      "left_as_it_is": 49.8,
+      "opencv": 4.95,
+      "lama": 4.58
+    },
+    "lama_minus_opencv": [
+      -0.36,
+      -0.85,
+      0.01
+    ],
+    "texture_kept": {
+      "opencv": 0.47,
+      "lama": 0.91
+    }
+  },
+  "thin_lines": {
+    "areas": 20,
+    "colour_error": {
+      "left_as_it_is": 48.48,
+      "opencv": 3.57,
+      "lama": 3.37
+    },
+    "lama_minus_opencv": [
+      -0.2,
+      -0.39,
+      -0.01
+    ],
+    "texture_kept": {
+      "opencv": 0.66,
+      "lama": 0.94
+    }
+  }
+}

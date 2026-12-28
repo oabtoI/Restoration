@@ -18,6 +18,7 @@ from restoration.baselines.evaluate import tally, to_bins
 from restoration.baselines.unusualness import MEAN, PATCH, STD
 from restoration.data.artefact import read_index
 from restoration.detector.fake_specks import add_specks
+from restoration.detector.healthy import healthy_for_training
 from restoration.detector.model import NETWORKS, OUTPUTS, damage_loss
 from restoration.detector.prepare import (
     CACHE_DIR,
@@ -33,6 +34,7 @@ RUNS_DIR = Path("outputs/detector/runs")
 CROP = 18  # patches along one side of a training crop, 252 pixels
 BATCH = 8
 DUST = 3  # ARTeFACT's class for specks
+HEALTHY_SHARE = 3 / 8  # of the training crops, when well-kept paintings are used too
 STEPS = {"patch_head": 1500, "detail_net": 1200}
 LEARNING_RATE = {"patch_head": 1e-3, "detail_net": 2e-3}
 
@@ -44,11 +46,18 @@ def roles(folds: list[list[str]], test: int) -> tuple[list[str], list[str], list
     return train, folds[tune], folds[test]
 
 
-def targets(labels: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """For each output, where the damage is and which pixels count."""
+def targets(labels: np.ndarray, only_missing_paint: bool = False) -> tuple[np.ndarray, np.ndarray]:
+    """For each output, where the damage is and which pixels count.
+
+    With `only_missing_paint`, the other outputs aren't scored, because the labels don't cover them.
+    """
     truth = [damage_mask(labels)] + [group_mask(labels, g) for g in GROUPS]
     grouped = group_scored_mask(labels)
     scored = [labels != BACKGROUND] + [grouped] * len(GROUPS)
+    if only_missing_paint:
+        scored = [
+            s if o == "missing_paint" else s & False for o, s in zip(OUTPUTS, scored, strict=True)
+        ]
     return np.stack(truth).astype(np.float32), np.stack(scored).astype(np.float32)
 
 
@@ -70,9 +79,8 @@ class Crops:
                     places.append((n, np.argwhere(patches)))
         self.kinds = [g for g, places in self.damaged.items() if places]
 
-    def batch(self, size: int) -> tuple[torch.Tensor, ...]:
-        crops = [self._crop(on_damage=n % 2 == 0) for n in range(size)]
-        return tuple(torch.from_numpy(np.stack(part)) for part in zip(*crops, strict=True))
+    def crops(self, size: int) -> list[tuple[np.ndarray, ...]]:
+        return [self._crop(on_damage=n % 2 == 0) for n in range(size)]
 
     def _crop(self, on_damage: bool) -> tuple[np.ndarray, ...]:
         rng = self.rng
@@ -101,7 +109,16 @@ class Crops:
         if rng.random() < 0.5:
             parts = [part[::-1] for part in parts]
         image, features, labels = parts
-        return (channels_first((image - MEAN) / STD), channels_first(features), *targets(labels))
+        return (
+            channels_first((image - MEAN) / STD),
+            channels_first(features),
+            *targets(labels, painting.only_missing_paint),
+        )
+
+
+def make_batch(sources: list[tuple[Crops, int]]) -> tuple[torch.Tensor, ...]:
+    crops = [crop for source, size in sources for crop in source.crops(size)]
+    return tuple(torch.from_numpy(np.stack(part)) for part in zip(*crops, strict=True))
 
 
 def channels_first(x: np.ndarray) -> np.ndarray:
@@ -109,17 +126,25 @@ def channels_first(x: np.ndarray) -> np.ndarray:
 
 
 def fit(
-    network: str, paintings: list[Prepared], steps: int, seed: int, fake_specks: bool = False
+    network: str,
+    paintings: list[Prepared],
+    steps: int,
+    seed: int,
+    fake_specks: bool = False,
+    healthy: list[Prepared] | None = None,
 ) -> torch.nn.Module:
     torch.manual_seed(seed)
     # Storing the colours of a pixel side by side is faster on a CPU and changes no result.
     model = NETWORKS[network]().to(memory_format=torch.channels_last)
-    crops = Crops(paintings, seed, fake_specks)
+    sources = [(Crops(paintings, seed, fake_specks), BATCH)]
+    if healthy:
+        share = round(BATCH * HEALTHY_SHARE)
+        sources = [(sources[0][0], BATCH - share), (Crops(healthy, seed + 1), share)]
     optimiser = torch.optim.AdamW(model.parameters(), LEARNING_RATE[network], weight_decay=0.01)
     schedule = torch.optim.lr_scheduler.OneCycleLR(optimiser, LEARNING_RATE[network], steps)
     started, recent = time.time(), []
     for step in range(1, steps + 1):
-        image, features, truth, scored = crops.batch(BATCH)
+        image, features, truth, scored = make_batch(sources)
         image = image.to(memory_format=torch.channels_last)
         loss = damage_loss(model(image, features), truth, scored)
         optimiser.zero_grad()
@@ -148,14 +173,23 @@ def predict(model: torch.nn.Module, painting: Prepared) -> dict[str, np.ndarray]
 
 
 def run_fold(
-    network: str, fold: int, steps: int, seed: int, folder: Path, fake_specks: bool = False
+    network: str,
+    fold: int,
+    steps: int,
+    seed: int,
+    folder: Path,
+    fake_specks: bool = False,
+    use_healthy: bool = False,
 ) -> None:
     """Train one model, then count its scores on the cut-off and test paintings at full size."""
     records = {r.id: r for r in read_index()}
-    train, tune, test = roles(json.loads(SPLIT_PATH.read_text())["folds"], fold)
+    folds = json.loads(SPLIT_PATH.read_text())["folds"]
+    train, tune, test = roles(folds, fold)
+    train_folds = [n for n, ids in enumerate(folds) if ids[0] in train]
+    healthy = healthy_for_training(train_folds) if use_healthy else None
     folder.mkdir(parents=True, exist_ok=True)
     print(f"{network}, fold {fold}: training on {len(train)} paintings", flush=True)
-    model = fit(network, [read_prepared(i) for i in train], steps, seed, fake_specks)
+    model = fit(network, [read_prepared(i) for i in train], steps, seed, fake_specks, healthy)
     torch.save(model.state_dict(), folder / f"fold{fold}.pt")
     tables = {}
     for role, ids in (("tune", tune), ("test", test)):
@@ -173,13 +207,16 @@ def main() -> None:
     parser.add_argument("--steps", type=int, help="training steps, if not the usual number")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--fake-specks", action="store_true", help="draw specks while training")
+    parser.add_argument(
+        "--healthy", action="store_true", help="also learn from well-kept paintings"
+    )
     parser.add_argument("--name", help="folder for this run, if not the network's name")
     args = parser.parse_args()
     prepare_all([r for r in read_index() if r.is_painting], CACHE_DIR)
     folder = RUNS_DIR / (args.name or args.network)
     for fold in args.folds:
         steps = args.steps or STEPS[args.network]
-        run_fold(args.network, fold, steps, args.seed, folder, args.fake_specks)
+        run_fold(args.network, fold, steps, args.seed, folder, args.fake_specks, args.healthy)
 
 
 if __name__ == "__main__":
