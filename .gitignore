@@ -1,0 +1,15 @@
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.DS_Store
+
+# Images, model weights and review sheets stay out of git
+data/*
+!data/artefact_index.csv
+!data/artefact_duplicates.csv
+outputs/
+*.pt
+*.pth
