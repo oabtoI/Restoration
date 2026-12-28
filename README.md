@@ -2,7 +2,7 @@
 
 Finds damage in photographs of historical paintings, then repairs only what a person approves.
 
-**Status:** milestone 0 of 7, data and scoring. There is no trained model yet.
+**Status:** milestone 1 of 7, baselines. There is no trained model yet.
 
 ## Set up
 
@@ -51,6 +51,18 @@ image, labels = load(painting)  # downloads one file of about 150 MB the first t
 
 The labels have limits, listed in [docs/label-notes.md](docs/label-notes.md).
 
+## Baselines
+
+Two detectors that learn nothing from the labels, for the trained model to beat. The crack filter
+helps a little on thin lines. The unusualness map does no better than chance. See
+[docs/baselines.md](docs/baselines.md) for the scores and why.
+
+```bash
+pip install -e ".[model]"                    # adds PyTorch
+python -m restoration.baselines.evaluate     # about 15 minutes on a laptop-class CPU
+python -m restoration.baselines.failures     # pictures of the worst cases, in outputs/
+```
+
 ## Where things are
 
 ```
@@ -58,6 +70,7 @@ src/restoration/labels.py            damage classes and groups
 src/restoration/metrics.py           scores
 src/restoration/splits.py            the five folds
 src/restoration/review_sheet.py      paintings beside their labels
+src/restoration/baselines/           crack filter and unusualness map
 src/restoration/data/artefact.py     dataset index and loading
 src/restoration/data/duplicates.py   same-artwork check
 tests/                               run on every push
