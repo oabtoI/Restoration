@@ -1,0 +1,24 @@
+{
+  "note": "Paintings that look like parts of one series, found by eye. They share an artist, a photographer and a kind of damage, so each series stays in one fold.",
+  "series": [
+    {
+      "what": "Six panels of charity scenes with paint loss along the edges",
+      "ids": [
+        "cllwaa36ckm08076ndbx38m9w",
+        "cllwaa36ckm0c076n6gai951u",
+        "cllwaa36ckm0g076nfcrg3w75",
+        "cllwaa36dkm0k076neidl84lt",
+        "cllwaa36dkm0o076n909a4b2j",
+        "cllwaa36dkm0s076nhaapcrvl"
+      ]
+    },
+    {
+      "what": "Two panels of seated saints on brown backing",
+      "ids": ["cljzkqmlj2so907ahbnqa69ke", "clnrm7fvu092r0784a6p2m5li"]
+    },
+    {
+      "what": "Two portraits of men with a baton, red curtain and coat of arms",
+      "ids": ["cllwaa36dkm18076n0rhc7lsj", "cllwaa36dkm1c076ncsg14ofo"]
+    }
+  ]
+}
