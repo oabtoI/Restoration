@@ -1,0 +1,141 @@
+{
+  "paintings": 123,
+  "models_averaged": 2,
+  "colour_error": {
+    "none": {
+      "do_nothing": 0.0,
+      "grey_world": 10.6,
+      "white_patch": 7.99,
+      "usual_colours": 5.62,
+      "varnish_model": 0.75
+    },
+    "light": {
+      "do_nothing": 2.88,
+      "grey_world": 11.73,
+      "white_patch": 10.05,
+      "usual_colours": 6.02,
+      "varnish_model": 2.53
+    },
+    "medium": {
+      "do_nothing": 5.77,
+      "grey_world": 12.88,
+      "white_patch": 13.1,
+      "usual_colours": 7.0,
+      "varnish_model": 3.64
+    },
+    "heavy": {
+      "do_nothing": 7.99,
+      "grey_world": 13.37,
+      "white_patch": 15.73,
+      "usual_colours": 7.7,
+      "varnish_model": 5.23
+    }
+  },
+  "model_minus": {
+    "do_nothing": {
+      "none": [
+        0.75,
+        0.54,
+        0.97
+      ],
+      "light": [
+        -0.35,
+        -0.51,
+        -0.19
+      ],
+      "medium": [
+        -2.13,
+        -2.36,
+        -1.9
+      ],
+      "heavy": [
+        -2.76,
+        -3.0,
+        -2.53
+      ]
+    },
+    "grey_world": {
+      "none": [
+        -9.85,
+        -10.61,
+        -9.13
+      ],
+      "light": [
+        -9.2,
+        -10.08,
+        -8.34
+      ],
+      "medium": [
+        -9.24,
+        -10.18,
+        -8.3
+      ],
+      "heavy": [
+        -8.14,
+        -9.07,
+        -7.2
+      ]
+    },
+    "white_patch": {
+      "none": [
+        -7.25,
+        -7.97,
+        -6.55
+      ],
+      "light": [
+        -7.52,
+        -8.48,
+        -6.55
+      ],
+      "medium": [
+        -9.46,
+        -10.7,
+        -8.22
+      ],
+      "heavy": [
+        -10.5,
+        -11.89,
+        -9.06
+      ]
+    },
+    "usual_colours": {
+      "none": [
+        -4.87,
+        -5.6,
+        -4.19
+      ],
+      "light": [
+        -3.49,
+        -4.05,
+        -2.97
+      ],
+      "medium": [
+        -3.35,
+        -3.89,
+        -2.83
+      ],
+      "heavy": [
+        -2.47,
+        -3.02,
+        -1.92
+      ]
+    }
+  },
+  "share_of_paintings_improved": {
+    "light": 0.6,
+    "medium": 0.97,
+    "heavy": 0.99
+  },
+  "average_depth_guessed": {
+    "none": 0.11,
+    "light": 0.27,
+    "medium": 0.59,
+    "heavy": 0.79
+  },
+  "change_to_untouched_paintings": {
+    "coolest_third": 0.31,
+    "warmest_third": 1.31,
+    "nine_in_ten_below": 2.39
+  },
+  "real_depth_vs_guess_correlation": 0.74
+}
