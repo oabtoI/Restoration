@@ -10,6 +10,8 @@ __pycache__/
 data/*
 !data/artefact_index.csv
 !data/artefact_duplicates.csv
+!data/marks/
+!data/speck_answers.json
 outputs/
 *.pt
 *.pth

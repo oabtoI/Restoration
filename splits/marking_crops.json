@@ -1,0 +1,545 @@
+{
+  "note": "Areas of 30 paintings from The Met to mark by hand. Area a was chosen because it seems to have specks or stains. Area b was placed at random, so the test also covers ordinary, mostly clean paint. The three most speckled paintings come last.",
+  "crops": [
+    {
+      "id": "436574-a",
+      "object_id": 436574,
+      "title": "Portrait of an Old Man",
+      "artist": "El Greco (Domenikos Theotokopoulos)",
+      "x": 365,
+      "y": 2383,
+      "size": 1024
+    },
+    {
+      "id": "436574-b",
+      "object_id": 436574,
+      "title": "Portrait of an Old Man",
+      "artist": "El Greco (Domenikos Theotokopoulos)",
+      "x": 1873,
+      "y": 1209,
+      "size": 1024
+    },
+    {
+      "id": "435992-a",
+      "object_id": 435992,
+      "title": "Saints Peter, Martha, Mary Magdalen, and Leonard",
+      "artist": "Correggio (Antonio Allegri)",
+      "x": 1335,
+      "y": 186,
+      "size": 1024
+    },
+    {
+      "id": "435992-b",
+      "object_id": 435992,
+      "title": "Saints Peter, Martha, Mary Magdalen, and Leonard",
+      "artist": "Correggio (Antonio Allegri)",
+      "x": 174,
+      "y": 289,
+      "size": 1024
+    },
+    {
+      "id": "459126-a",
+      "object_id": 459126,
+      "title": "William Fraser of Reelig (1784–1835)",
+      "artist": "Sir Henry Raeburn",
+      "x": 154,
+      "y": 2385,
+      "size": 1024
+    },
+    {
+      "id": "459126-b",
+      "object_id": 459126,
+      "title": "William Fraser of Reelig (1784–1835)",
+      "artist": "Sir Henry Raeburn",
+      "x": 1595,
+      "y": 1690,
+      "size": 1024
+    },
+    {
+      "id": "10994-a",
+      "object_id": 10994,
+      "title": "The Banker's Table",
+      "artist": "William Michael Harnett",
+      "x": 190,
+      "y": 128,
+      "size": 1024
+    },
+    {
+      "id": "10994-b",
+      "object_id": 10994,
+      "title": "The Banker's Table",
+      "artist": "William Michael Harnett",
+      "x": 2342,
+      "y": 975,
+      "size": 1024
+    },
+    {
+      "id": "695496-a",
+      "object_id": 695496,
+      "title": "Bust of a Man (Saint Matthias?)",
+      "artist": "Giovanni Battista Piazzetta",
+      "x": 1562,
+      "y": 595,
+      "size": 1024
+    },
+    {
+      "id": "695496-b",
+      "object_id": 695496,
+      "title": "Bust of a Man (Saint Matthias?)",
+      "artist": "Giovanni Battista Piazzetta",
+      "x": 1042,
+      "y": 2521,
+      "size": 1024
+    },
+    {
+      "id": "436627-a",
+      "object_id": 436627,
+      "title": "Frans Hals (1582/83–1666)",
+      "artist": "Frans Hals",
+      "x": 760,
+      "y": 2186,
+      "size": 1024
+    },
+    {
+      "id": "436627-b",
+      "object_id": 436627,
+      "title": "Frans Hals (1582/83–1666)",
+      "artist": "Frans Hals",
+      "x": 247,
+      "y": 309,
+      "size": 1024
+    },
+    {
+      "id": "435944-a",
+      "object_id": 435944,
+      "title": "Portrait of a Man with Gloves",
+      "artist": "Corneille de Lyon",
+      "x": 1750,
+      "y": 2593,
+      "size": 1024
+    },
+    {
+      "id": "435944-b",
+      "object_id": 435944,
+      "title": "Portrait of a Man with Gloves",
+      "artist": "Corneille de Lyon",
+      "x": 227,
+      "y": 845,
+      "size": 1024
+    },
+    {
+      "id": "435976-a",
+      "object_id": 435976,
+      "title": "The Letter",
+      "artist": "Camille Corot",
+      "x": 1129,
+      "y": 186,
+      "size": 1024
+    },
+    {
+      "id": "435976-b",
+      "object_id": 435976,
+      "title": "The Letter",
+      "artist": "Camille Corot",
+      "x": 409,
+      "y": 2090,
+      "size": 1024
+    },
+    {
+      "id": "437208-a",
+      "object_id": 437208,
+      "title": "Portrait of a Surgeon",
+      "artist": "Netherlandish Painter",
+      "x": 738,
+      "y": 1186,
+      "size": 1024
+    },
+    {
+      "id": "437208-b",
+      "object_id": 437208,
+      "title": "Portrait of a Surgeon",
+      "artist": "Netherlandish Painter",
+      "x": 1065,
+      "y": 2471,
+      "size": 1024
+    },
+    {
+      "id": "435837-a",
+      "object_id": 435837,
+      "title": "Man in Prayer",
+      "artist": "Robert Campin",
+      "x": 142,
+      "y": 1394,
+      "size": 1024
+    },
+    {
+      "id": "435837-b",
+      "object_id": 435837,
+      "title": "Man in Prayer",
+      "artist": "Robert Campin",
+      "x": 1405,
+      "y": 2265,
+      "size": 1024
+    },
+    {
+      "id": "437927-a",
+      "object_id": 437927,
+      "title": "The Cascade",
+      "artist": "Antoine Watteau",
+      "x": 2593,
+      "y": 1590,
+      "size": 1024
+    },
+    {
+      "id": "437927-b",
+      "object_id": 437927,
+      "title": "The Cascade",
+      "artist": "Antoine Watteau",
+      "x": 738,
+      "y": 1228,
+      "size": 1024
+    },
+    {
+      "id": "436741-a",
+      "object_id": 436741,
+      "title": "Portrait of a Man in a Fur-Trimmed Coat",
+      "artist": "Italian (Lombard) Painter",
+      "x": 149,
+      "y": 193,
+      "size": 1024
+    },
+    {
+      "id": "436741-b",
+      "object_id": 436741,
+      "title": "Portrait of a Man in a Fur-Trimmed Coat",
+      "artist": "Italian (Lombard) Painter",
+      "x": 1217,
+      "y": 1829,
+      "size": 1024
+    },
+    {
+      "id": "436991-a",
+      "object_id": 436991,
+      "title": "Jan (1438–1516), First Count of Egmond; Countess of Egmond (Magdalena van Werdenburg, 1464–1538)",
+      "artist": "North Netherlandish Painter",
+      "x": 127,
+      "y": 1593,
+      "size": 1024
+    },
+    {
+      "id": "436991-b",
+      "object_id": 436991,
+      "title": "Jan (1438–1516), First Count of Egmond; Countess of Egmond (Magdalena van Werdenburg, 1464–1538)",
+      "artist": "North Netherlandish Painter",
+      "x": 1276,
+      "y": 2301,
+      "size": 1024
+    },
+    {
+      "id": "435873-a",
+      "object_id": 435873,
+      "title": "Gustave Boyer (b. 1840) in a Straw Hat",
+      "artist": "Paul Cézanne",
+      "x": 932,
+      "y": 1786,
+      "size": 1024
+    },
+    {
+      "id": "435873-b",
+      "object_id": 435873,
+      "title": "Gustave Boyer (b. 1840) in a Straw Hat",
+      "artist": "Paul Cézanne",
+      "x": 1336,
+      "y": 260,
+      "size": 1024
+    },
+    {
+      "id": "12545-a",
+      "object_id": 12545,
+      "title": "Portrait of a Lady (possibly Tryntje Otten Veeder)",
+      "artist": "Schuyler Limner",
+      "x": 767,
+      "y": 192,
+      "size": 1024
+    },
+    {
+      "id": "12545-b",
+      "object_id": 12545,
+      "title": "Portrait of a Lady (possibly Tryntje Otten Veeder)",
+      "artist": "Schuyler Limner",
+      "x": 2101,
+      "y": 1450,
+      "size": 1024
+    },
+    {
+      "id": "437087-a",
+      "object_id": 437087,
+      "title": "Portrait of a Woman with a Lace Collar",
+      "artist": "Michiel Jansz. van Mierevelt",
+      "x": 749,
+      "y": 1986,
+      "size": 1024
+    },
+    {
+      "id": "437087-b",
+      "object_id": 437087,
+      "title": "Portrait of a Woman with a Lace Collar",
+      "artist": "Michiel Jansz. van Mierevelt",
+      "x": 912,
+      "y": 899,
+      "size": 1024
+    },
+    {
+      "id": "441227-a",
+      "object_id": 441227,
+      "title": "The Holy Family with the Infant Saint John the Baptist",
+      "artist": "Perino del Vaga (Pietro Buonaccorsi)",
+      "x": 1345,
+      "y": 194,
+      "size": 1024
+    },
+    {
+      "id": "441227-b",
+      "object_id": 441227,
+      "title": "The Holy Family with the Infant Saint John the Baptist",
+      "artist": "Perino del Vaga (Pietro Buonaccorsi)",
+      "x": 1230,
+      "y": 2108,
+      "size": 1024
+    },
+    {
+      "id": "438948-a",
+      "object_id": 438948,
+      "title": "View in the Stables of the Villa of Maecenas, Tivoli",
+      "artist": "François Marius Granet",
+      "x": 348,
+      "y": 1193,
+      "size": 1024
+    },
+    {
+      "id": "438948-b",
+      "object_id": 438948,
+      "title": "View in the Stables of the Villa of Maecenas, Tivoli",
+      "artist": "François Marius Granet",
+      "x": 1550,
+      "y": 2619,
+      "size": 1024
+    },
+    {
+      "id": "459037-a",
+      "object_id": 459037,
+      "title": "Portrait of a Man, possibly Matteo di Sebastiano di Bernardino Gozzadini",
+      "artist": "Maestro delle Storie del Pane",
+      "x": 736,
+      "y": 2386,
+      "size": 1024
+    },
+    {
+      "id": "459037-b",
+      "object_id": 459037,
+      "title": "Portrait of a Man, possibly Matteo di Sebastiano di Bernardino Gozzadini",
+      "artist": "Maestro delle Storie del Pane",
+      "x": 1121,
+      "y": 604,
+      "size": 1024
+    },
+    {
+      "id": "437023-a",
+      "object_id": 437023,
+      "title": "Madonna and Child Enthroned with Angels",
+      "artist": "Master of Varlungo",
+      "x": 120,
+      "y": 2186,
+      "size": 1024
+    },
+    {
+      "id": "437023-b",
+      "object_id": 437023,
+      "title": "Madonna and Child Enthroned with Angels",
+      "artist": "Master of Varlungo",
+      "x": 356,
+      "y": 1029,
+      "size": 1024
+    },
+    {
+      "id": "459046-a",
+      "object_id": 459046,
+      "title": "Saints Bartholomew and Simon",
+      "artist": "Master of Saint Francis",
+      "x": 695,
+      "y": 2600,
+      "size": 1024
+    },
+    {
+      "id": "459046-b",
+      "object_id": 459046,
+      "title": "Saints Bartholomew and Simon",
+      "artist": "Master of Saint Francis",
+      "x": 307,
+      "y": 1539,
+      "size": 1024
+    },
+    {
+      "id": "436911-a",
+      "object_id": 436911,
+      "title": "Abraham",
+      "artist": "Lorenzo Monaco (Piero di Giovanni)",
+      "x": 120,
+      "y": 186,
+      "size": 1024
+    },
+    {
+      "id": "436911-b",
+      "object_id": 436911,
+      "title": "Abraham",
+      "artist": "Lorenzo Monaco (Piero di Giovanni)",
+      "x": 576,
+      "y": 1384,
+      "size": 1024
+    },
+    {
+      "id": "437193-a",
+      "object_id": 437193,
+      "title": "The Reader",
+      "artist": "Eglon van der Neer",
+      "x": 142,
+      "y": 1192,
+      "size": 1024
+    },
+    {
+      "id": "437193-b",
+      "object_id": 437193,
+      "title": "The Reader",
+      "artist": "Eglon van der Neer",
+      "x": 1365,
+      "y": 1864,
+      "size": 1024
+    },
+    {
+      "id": "459178-a",
+      "object_id": 459178,
+      "title": "Pietà",
+      "artist": "Italian [Tuscan] Painter, first quarter of 14th century",
+      "x": 1566,
+      "y": 1193,
+      "size": 1024
+    },
+    {
+      "id": "459178-b",
+      "object_id": 459178,
+      "title": "Pietà",
+      "artist": "Italian [Tuscan] Painter, first quarter of 14th century",
+      "x": 336,
+      "y": 2393,
+      "size": 1024
+    },
+    {
+      "id": "437233-a",
+      "object_id": 437233,
+      "title": "Man with a Tankard",
+      "artist": "Adriaen van Ostade",
+      "x": 156,
+      "y": 2385,
+      "size": 1024
+    },
+    {
+      "id": "437233-b",
+      "object_id": 437233,
+      "title": "Man with a Tankard",
+      "artist": "Adriaen van Ostade",
+      "x": 1703,
+      "y": 555,
+      "size": 1024
+    },
+    {
+      "id": "12872-a",
+      "object_id": 12872,
+      "title": "The Claremont",
+      "artist": "Unknown artist",
+      "x": 1990,
+      "y": 742,
+      "size": 1024
+    },
+    {
+      "id": "12872-b",
+      "object_id": 12872,
+      "title": "The Claremont",
+      "artist": "Unknown artist",
+      "x": 347,
+      "y": 1290,
+      "size": 1024
+    },
+    {
+      "id": "438390-a",
+      "object_id": 438390,
+      "title": "Nymph and Shepherd",
+      "artist": "Johann Liss",
+      "x": 767,
+      "y": 184,
+      "size": 1024
+    },
+    {
+      "id": "438390-b",
+      "object_id": 438390,
+      "title": "Nymph and Shepherd",
+      "artist": "Johann Liss",
+      "x": 1787,
+      "y": 2025,
+      "size": 1024
+    },
+    {
+      "id": "459074-a",
+      "object_id": 459074,
+      "title": "Portrait of a Man with His Hand on His Chest",
+      "artist": "Attributed to Corneille de Lyon",
+      "x": 167,
+      "y": 2600,
+      "size": 1024
+    },
+    {
+      "id": "459074-b",
+      "object_id": 459074,
+      "title": "Portrait of a Man with His Hand on His Chest",
+      "artist": "Attributed to Corneille de Lyon",
+      "x": 1896,
+      "y": 1777,
+      "size": 1024
+    },
+    {
+      "id": "435948-a",
+      "object_id": 435948,
+      "title": "Portrait of a Bearded Man in Black",
+      "artist": "Corneille de Lyon",
+      "x": 376,
+      "y": 2591,
+      "size": 1024
+    },
+    {
+      "id": "435948-b",
+      "object_id": 435948,
+      "title": "Portrait of a Bearded Man in Black",
+      "artist": "Corneille de Lyon",
+      "x": 1701,
+      "y": 2394,
+      "size": 1024
+    },
+    {
+      "id": "436209-a",
+      "object_id": 436209,
+      "title": "An Evening School",
+      "artist": "Gerrit Dou",
+      "x": 1971,
+      "y": 190,
+      "size": 1024
+    },
+    {
+      "id": "436209-b",
+      "object_id": 436209,
+      "title": "An Evening School",
+      "artist": "Gerrit Dou",
+      "x": 316,
+      "y": 478,
+      "size": 1024
+    }
+  ]
+}
