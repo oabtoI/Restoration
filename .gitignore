@@ -10,6 +10,7 @@ __pycache__/
 data/*
 !data/artefact_index.csv
 !data/artefact_duplicates.csv
+!data/marks/
 outputs/
 *.pt
 *.pth
