@@ -1,0 +1,96 @@
+import json
+
+import numpy as np
+import pytest
+
+from restoration.baselines.evaluate import BINS, tally, to_bins
+from restoration.baselines.unusualness import PATCH
+from restoration.detector.prepare import Prepared
+from restoration.labels import BACKGROUND
+from restoration.splits import SPLIT_PATH
+
+torch = pytest.importorskip("torch", reason="needs the extra packages: pip install -e '.[model]'")
+
+from restoration.detector.evaluate import choose_cutoff  # noqa: E402
+from restoration.detector.model import FEATURES, NETWORKS, OUTPUTS, damage_loss  # noqa: E402
+from restoration.detector.train import CROP, Crops, fit, predict, roles, targets  # noqa: E402
+
+ROWS, COLS = 21, 25
+
+
+def painting(seed: int = 0) -> Prepared:
+    """Damage is a bright square, and the features say which patches it covers."""
+    rng = np.random.default_rng(seed)
+    image = rng.integers(90, 110, (ROWS * PATCH, COLS * PATCH, 3), np.uint8)
+    labels = np.zeros(image.shape[:2], np.uint8)
+    top, left = rng.integers(2, 10, 2) * PATCH
+    labels[top : top + 5 * PATCH, left : left + 5 * PATCH] = 2
+    image[labels == 2] = 230
+    features = rng.normal(size=(ROWS, COLS, FEATURES)).astype(np.float16)
+    features[..., :20] += 4 * (labels[::PATCH, ::PATCH, None] == 2)
+    return Prepared(image, labels, features)
+
+
+@pytest.mark.parametrize("fold", range(5))
+def test_test_paintings_are_never_used_for_training_or_cutoffs(fold):
+    folds = json.loads(SPLIT_PATH.read_text())["folds"]
+    train, tune, test = (set(ids) for ids in roles(folds, fold))
+    assert not train & tune and not train & test and not tune & test
+    assert train | tune | test == {i for ids in folds for i in ids}
+
+
+@pytest.mark.parametrize("name", NETWORKS)
+@pytest.mark.parametrize(("rows", "cols"), [(18, 18), (19, 23)])
+def test_map_has_one_value_per_pixel_for_any_shape(name, rows, cols):
+    image = torch.zeros(1, 3, rows * PATCH, cols * PATCH)
+    logits = NETWORKS[name]().eval()(image, torch.zeros(1, FEATURES, rows, cols))
+    assert logits.shape == (1, len(OUTPUTS), rows * PATCH, cols * PATCH)
+
+
+def test_targets_skip_the_background_and_ungrouped_damage():
+    truth, scored = targets(np.array([[0, 2, 9, 6, 12, BACKGROUND]], np.uint8))
+    assert truth[:, 0].tolist() == [
+        [0, 1, 1, 1, 1, 0],  # any damage
+        [0, 1, 0, 0, 0, 0],  # missing paint
+        [0, 0, 1, 0, 0, 0],  # thin lines
+        [0, 0, 0, 1, 0, 0],  # surface marks
+    ]
+    assert scored[0, 0].tolist() == [1, 1, 1, 1, 1, 0]
+    assert scored[1:, 0].tolist() == [[1, 1, 1, 1, 0, 0]] * 3
+
+
+def test_loss_ignores_pixels_that_are_not_scored():
+    truth = torch.zeros(1, 4, 8, 8)
+    scored = torch.ones_like(truth)
+    scored[..., :4] = 0
+    logits = torch.full_like(truth, -20.0)
+    calm = damage_loss(logits, truth, scored)
+    logits[..., :4] = 20.0
+    assert damage_loss(logits, truth, scored) == pytest.approx(calm.item())
+
+
+def test_crops_keep_picture_labels_and_features_lined_up():
+    crops = Crops([painting(0), painting(1)], seed=0)
+    image, features, truth, _ = crops.batch(16)
+    assert image.shape == (16, 3, CROP * PATCH, CROP * PATCH)
+    damaged = truth[:, 1] == 1
+    assert damaged.any()
+    assert image[:, 0][damaged].min() > image[:, 0][~damaged].max()
+    patches = damaged[:, ::PATCH, ::PATCH]
+    signal = features[:, :20].mean(1)
+    assert signal[patches].min() > signal[~patches].max()
+
+
+@pytest.mark.parametrize("name", NETWORKS)
+def test_network_learns_an_easy_case(name):
+    model = fit(name, [painting(n) for n in range(3)], steps=60, seed=0)
+    unseen = painting(9)
+    chance = predict(model, unseen)["missing_paint"]
+    assert chance.shape == unseen.labels.shape
+    assert chance[unseen.labels == 2].mean() > chance[unseen.labels == 0].mean() + 0.2
+
+
+def test_cutoff_falls_back_to_one_half_without_examples():
+    clean = np.zeros((10, 10), np.uint8)
+    table = tally(to_bins(np.full((10, 10), 0.3, np.float32), clean.shape), clean)
+    assert choose_cutoff([table], "surface_marks") == BINS // 2

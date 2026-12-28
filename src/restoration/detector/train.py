@@ -1,0 +1,167 @@
+"""Train the detector and predict damage on paintings it has never seen.
+
+    python -m restoration.detector.train --network detail_net
+
+For each test fold, the next fold is used only to choose the cut-off, and the model trains on the
+other three. The test fold plays no part until the end.
+"""
+
+import argparse
+import json
+import time
+from pathlib import Path
+
+import numpy as np
+import torch
+
+from restoration.baselines.evaluate import tally, to_bins
+from restoration.baselines.unusualness import MEAN, PATCH, STD
+from restoration.data.artefact import load, read_index
+from restoration.detector.model import NETWORKS, OUTPUTS, damage_loss
+from restoration.detector.prepare import CACHE_DIR, Prepared, prepare_all, read_prepared
+from restoration.labels import BACKGROUND, GROUPS, damage_mask, group_mask, group_scored_mask
+from restoration.splits import SPLIT_PATH
+
+RUNS_DIR = Path("outputs/detector/runs")
+CROP = 18  # patches along one side of a training crop, 252 pixels
+BATCH = 8
+STEPS = {"patch_head": 1500, "detail_net": 1200}
+LEARNING_RATE = {"patch_head": 1e-3, "detail_net": 2e-3}
+
+
+def roles(folds: list[list[str]], test: int) -> tuple[list[str], list[str], list[str]]:
+    """Training, cut-off and test paintings when fold `test` is the test set."""
+    tune = (test + 1) % len(folds)
+    train = [i for n, ids in enumerate(folds) if n not in (test, tune) for i in ids]
+    return train, folds[tune], folds[test]
+
+
+def targets(labels: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """For each output, where the damage is and which pixels count."""
+    truth = [damage_mask(labels)] + [group_mask(labels, g) for g in GROUPS]
+    grouped = group_scored_mask(labels)
+    scored = [labels != BACKGROUND] + [grouped] * len(GROUPS)
+    return np.stack(truth).astype(np.float32), np.stack(scored).astype(np.float32)
+
+
+class Crops:
+    """Random training crops. Half are centred on damage, of a kind picked at random."""
+
+    def __init__(self, paintings: list[Prepared], seed: int) -> None:
+        self.paintings = paintings
+        self.rng = np.random.default_rng(seed)
+        # For every kind of damage, the paintings that have it and the patches where it is.
+        self.damaged: dict[str, list[tuple[int, np.ndarray]]] = {g: [] for g in GROUPS}
+        for n, painting in enumerate(paintings):
+            for group, places in self.damaged.items():
+                mask = group_mask(painting.labels, group)
+                rows, cols = painting.features.shape[:2]
+                patches = mask.reshape(rows, PATCH, cols, PATCH).any(axis=(1, 3))
+                if patches.any():
+                    places.append((n, np.argwhere(patches)))
+        self.kinds = [g for g, places in self.damaged.items() if places]
+
+    def batch(self, size: int) -> tuple[torch.Tensor, ...]:
+        crops = [self._crop(on_damage=n % 2 == 0) for n in range(size)]
+        return tuple(torch.from_numpy(np.stack(part)) for part in zip(*crops, strict=True))
+
+    def _crop(self, on_damage: bool) -> tuple[np.ndarray, ...]:
+        rng = self.rng
+        if on_damage and self.kinds:
+            places = self.damaged[rng.choice(self.kinds)]
+            n, patches = places[rng.integers(len(places))]
+            centre = patches[rng.integers(len(patches))]
+        else:
+            n = rng.integers(len(self.paintings))
+            centre = rng.integers(self.paintings[n].features.shape[:2])
+        painting = self.paintings[n]
+        shift = rng.integers(-CROP // 4, CROP // 4 + 1, size=2)
+        limit = np.array(painting.features.shape[:2]) - CROP
+        top, left = np.clip(centre - CROP // 2 + shift, 0, limit)
+        patches = np.s_[top : top + CROP, left : left + CROP]
+        pixels = np.s_[top * PATCH : (top + CROP) * PATCH, left * PATCH : (left + CROP) * PATCH]
+        image = painting.image[pixels].astype(np.float32) / 255
+        image = (image - 0.5) * rng.uniform(0.8, 1.2) + 0.5 + rng.uniform(-0.1, 0.1)
+        parts = [image, painting.features[patches].astype(np.float32), painting.labels[pixels]]
+        if rng.random() < 0.5:
+            parts = [part[:, ::-1] for part in parts]
+        if rng.random() < 0.5:
+            parts = [part[::-1] for part in parts]
+        image, features, labels = parts
+        return (channels_first((image - MEAN) / STD), channels_first(features), *targets(labels))
+
+
+def channels_first(x: np.ndarray) -> np.ndarray:
+    return np.ascontiguousarray(x.transpose(2, 0, 1), dtype=np.float32)
+
+
+def fit(network: str, paintings: list[Prepared], steps: int, seed: int) -> torch.nn.Module:
+    torch.manual_seed(seed)
+    # Storing the colours of a pixel side by side is faster on a CPU and changes no result.
+    model = NETWORKS[network]().to(memory_format=torch.channels_last)
+    crops = Crops(paintings, seed)
+    optimiser = torch.optim.AdamW(model.parameters(), LEARNING_RATE[network], weight_decay=0.01)
+    schedule = torch.optim.lr_scheduler.OneCycleLR(optimiser, LEARNING_RATE[network], steps)
+    started, recent = time.time(), []
+    for step in range(1, steps + 1):
+        image, features, truth, scored = crops.batch(BATCH)
+        image = image.to(memory_format=torch.channels_last)
+        loss = damage_loss(model(image, features), truth, scored)
+        optimiser.zero_grad()
+        loss.backward()
+        optimiser.step()
+        schedule.step()
+        recent.append(loss.item())
+        if step % 250 == 0 or step == steps:
+            print(
+                f"  step {step}/{steps}  loss {np.mean(recent):.3f}  {time.time() - started:.0f} s",
+                flush=True,
+            )
+            recent = []
+    return model.eval()
+
+
+def predict(model: torch.nn.Module, painting: Prepared) -> dict[str, np.ndarray]:
+    """The chance of each kind of damage, from 0 to 1, for every pixel."""
+    image = (painting.image.astype(np.float32) / 255 - MEAN) / STD
+    with torch.inference_mode():
+        chance = model(
+            torch.from_numpy(channels_first(image))[None],
+            torch.from_numpy(channels_first(painting.features))[None],
+        ).sigmoid()[0]
+    return dict(zip(OUTPUTS, chance.numpy(), strict=True))
+
+
+def run_fold(network: str, fold: int, steps: int, seed: int, folder: Path) -> None:
+    """Train one model, then count its scores on the cut-off and test paintings at full size."""
+    records = {r.id: r for r in read_index()}
+    train, tune, test = roles(json.loads(SPLIT_PATH.read_text())["folds"], fold)
+    folder.mkdir(parents=True, exist_ok=True)
+    print(f"{network}, fold {fold}: training on {len(train)} paintings", flush=True)
+    model = fit(network, [read_prepared(i) for i in train], steps, seed)
+    torch.save(model.state_dict(), folder / f"fold{fold}.pt")
+    tables = {}
+    for role, ids in (("tune", tune), ("test", test)):
+        for painting in ids:
+            _, labels = load(records[painting])
+            for output, scores in predict(model, read_prepared(painting)).items():
+                tables[f"{role}/{painting}/{output}"] = tally(to_bins(scores, labels.shape), labels)
+    np.savez_compressed(folder / f"fold{fold}.npz", **tables)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Train the damage detector")
+    parser.add_argument("--network", choices=NETWORKS, default="detail_net")
+    parser.add_argument("--folds", type=int, nargs="+", default=range(5))
+    parser.add_argument("--steps", type=int, help="training steps, if not the usual number")
+    parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--name", help="folder for this run, if not the network's name")
+    args = parser.parse_args()
+    prepare_all([r for r in read_index() if r.is_painting], CACHE_DIR)
+    folder = RUNS_DIR / (args.name or args.network)
+    for fold in args.folds:
+        run_fold(args.network, fold, args.steps or STEPS[args.network], args.seed, folder)
+
+
+if __name__ == "__main__":
+    main()
