@@ -41,6 +41,27 @@ painting = next(r for r in read_index() if r.is_painting)
 image, labels = load(painting)  # downloads one file of about 150 MB the first time
 ```
 
+## Marking specks, dirt and stains
+
+ARTeFACT has very few of these on paintings, so we mark our own test set: two areas on each of 30
+public-domain paintings from [The Met](https://metmuseum.github.io).
+
+```bash
+python -m restoration.marking.server
+```
+
+This opens a page in your browser. The small picture shows the whole painting, with a box around the
+area you're marking. Paint over the marks, then press **Save and next**. You can stop
+at any time, and it carries on from the first unfinished area. Your marks are saved in `data/marks/`,
+so commit that folder when you're done:
+
+```bash
+git add data/marks
+git commit -m "Mark specks, dirt and stains"
+```
+
+Use these only for testing, never for training.
+
 ## How damage is scored
 
 - **F1 and IoU** compare predicted and labelled damage, pixel by pixel.
@@ -90,6 +111,7 @@ src/restoration/baselines/           crack filter and unusualness map
 src/restoration/detector/            the trained detector
 src/restoration/data/artefact.py     dataset index and loading
 src/restoration/data/duplicates.py   same-artwork check
+src/restoration/marking/             the marking page
 tests/                               run on every push
 ```
 

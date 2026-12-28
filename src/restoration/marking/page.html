@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mark surface damage</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { color-scheme: dark; --speck: #ffd400; --dirt: #ff7a1a; --stain: #22c7e8; --unsure: #d46bff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100vh; display: flex; font: 15px/1.45 system-ui, sans-serif; background: #1b1b1d; color: #eee; }
+  aside { width: 290px; flex: none; padding: 18px; overflow-y: auto; background: #27272a; }
+  h1 { font-size: 17px; margin: 0 0 2px; }
+  .quiet { color: #b5b5bb; font-size: 13px; margin: 0; }
+  progress { width: 100%; margin: 12px 0 2px; accent-color: #6aa7ff; }
+  h2 { font-size: 13px; margin: 20px 0 6px; color: #b5b5bb; font-weight: 600; }
+  button { font: inherit; color: inherit; background: #3a3a3f; border: 1px solid #505057; border-radius: 7px; padding: 7px 10px; cursor: pointer; }
+  button:hover { background: #46464c; }
+  button:focus-visible, input:focus-visible { outline: 2px solid #6aa7ff; outline-offset: 2px; }
+  button:disabled { opacity: .45; cursor: default; }
+  .tool { display: flex; width: 100%; align-items: center; gap: 9px; margin-bottom: 5px; text-align: left; }
+  .tool[aria-pressed="true"] { border-color: #fff; background: #4b4b53; }
+  .dot { width: 14px; height: 14px; border-radius: 50%; flex: none; border: 1px solid #0006; }
+  kbd { margin-left: auto; font: 12px ui-monospace, monospace; color: #b5b5bb; }
+  label { display: block; margin-top: 10px; }
+  input[type=range] { width: 100%; accent-color: #6aa7ff; }
+  .row { display: flex; gap: 6px; margin-top: 8px; }
+  .row button { flex: 1; }
+  #next { width: 100%; margin-top: 18px; background: #2f6fe0; border-color: #2f6fe0; font-weight: 600; padding: 10px; }
+  #next:hover { background: #3c7cf0; }
+  ul { margin: 0; padding-left: 18px; font-size: 13px; }
+  main { flex: 1; position: relative; overflow: hidden; }
+  #view { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
+  #whole { display: block; width: 100%; padding: 0; margin-top: 14px; border: 0; background: none; cursor: zoom-in; }
+  #whole img { display: block; max-width: 100%; max-height: 210px; margin: 0 auto 5px; border-radius: 4px; }
+  #whole:hover { background: none; }
+  #large { position: absolute; inset: 0; width: 100%; height: 100%; padding: 16px; border: 0; border-radius: 0; background: #1b1b1d; cursor: zoom-out; }
+  #large:hover { background: #1b1b1d; }
+  #large[hidden] { display: none; }
+  #large img { width: 100%; height: 100%; object-fit: contain; }
+  #message { position: absolute; left: 50%; top: 24px; transform: translateX(-50%); background: #000c; padding: 9px 16px; border-radius: 8px; max-width: 80%; }
+  #message:empty { display: none; }
+</style>
+</head>
+<body>
+<aside>
+  <h1 id="title">Loading</h1>
+  <p class="quiet" id="artist"></p>
+  <progress id="progress" value="0" max="1" aria-label="Areas finished"></progress>
+  <p class="quiet" id="count"></p>
+
+  <button id="whole"><img alt="The whole painting, with a box around the area to mark"><span class="quiet">The box shows this area. Click to enlarge.</span></button>
+
+  <h2>Paint over</h2>
+  <button class="tool" data-class="3"><span class="dot" style="background:var(--speck)"></span>Specks and dust<kbd>1</kbd></button>
+  <button class="tool" data-class="6"><span class="dot" style="background:var(--dirt)"></span>Dirt and grime<kbd>2</kbd></button>
+  <button class="tool" data-class="10"><span class="dot" style="background:var(--stain)"></span>Stains<kbd>3</kbd></button>
+  <button class="tool" data-class="255"><span class="dot" style="background:var(--unsure)"></span>Not sure<kbd>4</kbd></button>
+  <button class="tool" data-class="0"><span class="dot" style="background:#777"></span>Eraser<kbd>E</kbd></button>
+
+  <label>Brush size: <span id="sizeText"></span><input id="size" type="range" min="3" max="120" value="12"></label>
+  <label>Brightness, for viewing only<input id="light" type="range" min="1" max="5" step="0.25" value="1"></label>
+  <div class="row"><button id="undo">Undo</button><button id="hide" aria-pressed="false">Hide marks</button></div>
+  <div class="row"><button id="out" aria-label="Zoom out">&minus;</button><button id="fit">Fit</button><button id="in" aria-label="Zoom in">+</button></div>
+
+  <button id="next">Save and next</button>
+  <div class="row"><button id="back">Previous</button></div>
+
+  <h2>What to mark</h2>
+  <ul>
+    <li>Marks you can see with <b>Fit</b> on. Zoom in only to paint them neatly.</li>
+    <li>Hundreds of tiny ones? Cover that patch with <b>Not sure</b>.</li>
+  </ul>
+  <h2>What not to mark</h2>
+  <ul>
+    <li>Cracks and missing paint</li>
+    <li>Dots, dirt or texture the artist painted</li>
+    <li>The weave of the canvas</li>
+  </ul>
+  <h2>Tips</h2>
+  <ul>
+    <li>Nothing to mark? Just save. Clean areas help too.</li>
+    <li>Scroll to zoom. Hold space and drag to move.</li>
+    <li><b>[</b> and <b>]</b> change the brush, <b>H</b> hides marks, <b>W</b> shows the whole painting, <b>Enter</b> saves.</li>
+  </ul>
+</aside>
+<main>
+  <canvas id="view" aria-label="Area of the painting to mark"></canvas>
+  <button id="large" aria-label="Close the whole painting" hidden><img alt=""></button>
+  <div id="message" role="status"></div>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const COLOURS = { 3: [255, 212, 0], 6: [255, 122, 26], 10: [34, 199, 232], 255: [212, 107, 255] };
+const UNDO_LIMIT = 30;
+const view = $("view"), pen = view.getContext("2d");
+const overlay = document.createElement("canvas"), ink = overlay.getContext("2d");
+
+let crops = [], index = 0, size = 0, picture = null, marks = null, pixels = null;
+let undo = [], dirty = false, busy = true;
+let tool = 3, hidden = false, zoom = 1, left = 0, top_ = 0;
+let action = null, last = null, pointer = null, spaceHeld = false;
+
+function say(text) { $("message").textContent = text; }
+
+async function request(url, options) {
+  const response = await fetch(url, options);
+  if (!response.ok) throw new Error(response.statusText || `error ${response.status}`);
+  return response;
+}
+
+async function open(i) {
+  busy = true; updateButtons(); say("Loading the painting…");
+  const crop = crops[i];
+  try {
+    const image = new Image();
+    image.src = URL.createObjectURL(await (await request("/image/" + crop.id)).blob());
+    await image.decode();
+    const saved = new Uint8Array(await (await request("/marks/" + crop.id)).arrayBuffer());
+    URL.revokeObjectURL(image.src);
+    index = i; size = crop.size; picture = image; marks = saved; undo = []; dirty = false;
+    overlay.width = overlay.height = size;
+    pixels = ink.createImageData(size, size);
+    recolour(0, 0, size, size);
+    showLarge(false);
+    for (const id of ["whole", "large"]) $(id).firstElementChild.src = "/whole/" + crop.id;
+    $("title").textContent = crop.title;
+    $("artist").textContent = crop.artist;
+    say("");
+    fit();
+  } catch (error) {
+    say(`Could not open this area: ${error.message}. Check your internet connection and reload the page.`);
+  }
+  busy = false; updateButtons();
+}
+
+function updateButtons() {
+  const done = crops.filter(c => c.done).length;
+  $("progress").max = crops.length || 1;
+  $("progress").value = done;
+  $("count").textContent = crops.length ? `Area ${index + 1} of ${crops.length}, ${done} finished` : "";
+  $("next").textContent = index === crops.length - 1 ? "Save" : "Save and next";
+  $("next").disabled = busy || !marks;
+  $("back").disabled = busy || index === 0;
+  $("undo").disabled = busy || !undo.length;
+}
+
+async function save() {
+  await request("/marks/" + crops[index].id, { method: "POST", body: marks });
+  crops[index].done = true;
+  dirty = false;
+}
+
+async function go(step, always) {
+  if (busy || !marks) return;
+  busy = true; updateButtons();
+  try {
+    if (dirty || always) await save();
+  } catch (error) {
+    say(`Not saved: ${error.message}. Is the program still running? Your marks are still here, so try again.`);
+    busy = false; updateButtons();
+    return;
+  }
+  busy = false;
+  if (crops.every(c => c.done) && always) say("Saved. Every area is finished, thank you!");
+  if (index + step >= 0 && index + step < crops.length && step) {
+    const finished = crops.every(c => c.done);
+    await open(index + step);
+    if (finished && always) say("Every area is finished, thank you!");
+  } else {
+    updateButtons();
+    if (!crops.every(c => c.done)) say("Saved.");
+  }
+}
+
+function recolour(x0, y0, x1, y1) {
+  for (let y = y0; y < y1; y++) {
+    for (let x = x0; x < x1; x++) {
+      const i = y * size + x, colour = COLOURS[marks[i]];
+      pixels.data[4 * i] = colour ? colour[0] : 0;
+      pixels.data[4 * i + 1] = colour ? colour[1] : 0;
+      pixels.data[4 * i + 2] = colour ? colour[2] : 0;
+      pixels.data[4 * i + 3] = colour ? 150 : 0;
+    }
+  }
+  ink.putImageData(pixels, 0, 0, x0, y0, x1 - x0, y1 - y0);
+}
+
+function stamp(cx, cy) {
+  const r = $("size").value / 2;
+  const x0 = Math.max(0, Math.floor(cx - r)), x1 = Math.min(size, Math.ceil(cx + r) + 1);
+  const y0 = Math.max(0, Math.floor(cy - r)), y1 = Math.min(size, Math.ceil(cy + r) + 1);
+  if (x0 >= x1 || y0 >= y1) return;
+  for (let y = y0; y < y1; y++) {
+    for (let x = x0; x < x1; x++) {
+      if ((x + .5 - cx) ** 2 + (y + .5 - cy) ** 2 <= r * r) marks[y * size + x] = tool;
+    }
+  }
+  recolour(x0, y0, x1, y1);
+}
+
+function stroke(from, to) {
+  const steps = Math.max(1, Math.ceil(Math.hypot(to.x - from.x, to.y - from.y) / Math.max(1, $("size").value / 6)));
+  for (let i = 1; i <= steps; i++) {
+    stamp(from.x + (to.x - from.x) * i / steps, from.y + (to.y - from.y) * i / steps);
+  }
+}
+
+function draw() {
+  const ratio = window.devicePixelRatio || 1, box = view.getBoundingClientRect();
+  const w = Math.round(box.width * ratio), h = Math.round(box.height * ratio);
+  if (view.width !== w || view.height !== h) { view.width = w; view.height = h; }
+  pen.setTransform(1, 0, 0, 1, 0, 0);
+  pen.clearRect(0, 0, w, h);
+  if (!picture) return;
+  pen.setTransform(ratio * zoom, 0, 0, ratio * zoom, ratio * left, ratio * top_);
+  pen.imageSmoothingEnabled = zoom < 2;
+  pen.filter = `brightness(${$("light").value})`;
+  pen.drawImage(picture, 0, 0);
+  pen.filter = "none";
+  if (!hidden) pen.drawImage(overlay, 0, 0);
+  if (pointer && !spaceHeld) {
+    pen.beginPath();
+    pen.arc(pointer.x, pointer.y, $("size").value / 2, 0, 2 * Math.PI);
+    pen.lineWidth = 3 / zoom; pen.strokeStyle = "#000"; pen.stroke();
+    pen.lineWidth = 1.5 / zoom; pen.strokeStyle = "#fff"; pen.stroke();
+  }
+}
+
+function fit() {
+  const box = view.getBoundingClientRect();
+  zoom = Math.min(box.width, box.height) / size * .97;
+  left = (box.width - size * zoom) / 2;
+  top_ = (box.height - size * zoom) / 2;
+  draw();
+}
+
+function zoomAt(factor, sx, sy) {
+  const next = Math.min(16, Math.max(.2, zoom * factor));
+  left = sx - (sx - left) * next / zoom;
+  top_ = sy - (sy - top_) * next / zoom;
+  zoom = next;
+  draw();
+}
+
+function zoomCentre(factor) {
+  const box = view.getBoundingClientRect();
+  zoomAt(factor, box.width / 2, box.height / 2);
+}
+
+function locate(event) {
+  const box = view.getBoundingClientRect();
+  return { x: (event.clientX - box.left - left) / zoom, y: (event.clientY - box.top - top_) / zoom };
+}
+
+function choose(value) {
+  tool = value;
+  document.querySelectorAll(".tool").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.class === tool)));
+}
+
+function setSize(value) {
+  $("size").value = value;
+  $("sizeText").textContent = `${$("size").value} pixels`;
+  draw();
+}
+
+function setHidden(value) {
+  hidden = value;
+  $("hide").setAttribute("aria-pressed", String(hidden));
+  $("hide").textContent = hidden ? "Show marks" : "Hide marks";
+  draw();
+}
+
+function showLarge(value) {
+  $("large").hidden = !value;
+}
+
+function undoLast() {
+  if (busy || !undo.length || action) return;
+  marks = undo.pop();
+  dirty = true;
+  recolour(0, 0, size, size);
+  draw(); updateButtons();
+}
+
+view.addEventListener("pointerdown", event => {
+  if (busy || !marks || action) return;
+  event.preventDefault();
+  view.setPointerCapture(event.pointerId);
+  if (spaceHeld || event.button === 1) {
+    action = "move"; last = { x: event.clientX, y: event.clientY };
+  } else if (event.button === 0) {
+    action = "paint";
+    if (hidden) setHidden(false);
+    undo.push(marks.slice());
+    if (undo.length > UNDO_LIMIT) undo.shift();
+    dirty = true;
+    last = pointer = locate(event);
+    stamp(last.x, last.y);
+    draw(); updateButtons();
+  }
+});
+view.addEventListener("pointermove", event => {
+  pointer = locate(event);
+  if (action === "move") {
+    left += event.clientX - last.x; top_ += event.clientY - last.y;
+    last = { x: event.clientX, y: event.clientY };
+  } else if (action === "paint") {
+    stroke(last, pointer);
+    last = pointer;
+  }
+  draw();
+});
+for (const name of ["pointerup", "pointercancel"]) view.addEventListener(name, () => { action = null; });
+view.addEventListener("pointerleave", () => { if (!action) { pointer = null; draw(); } });
+view.addEventListener("wheel", event => {
+  event.preventDefault();
+  const box = view.getBoundingClientRect();
+  zoomAt(Math.exp(-event.deltaY * (event.ctrlKey ? .01 : .002)), event.clientX - box.left, event.clientY - box.top);
+}, { passive: false });
+
+document.querySelectorAll(".tool").forEach(b => b.addEventListener("click", () => choose(+b.dataset.class)));
+$("size").addEventListener("input", () => setSize($("size").value));
+$("light").addEventListener("input", draw);
+$("undo").addEventListener("click", undoLast);
+$("hide").addEventListener("click", () => setHidden(!hidden));
+$("in").addEventListener("click", () => zoomCentre(1.5));
+$("out").addEventListener("click", () => zoomCentre(1 / 1.5));
+$("fit").addEventListener("click", fit);
+$("whole").addEventListener("click", () => showLarge($("large").hidden));
+$("large").addEventListener("click", () => showLarge(false));
+$("next").addEventListener("click", () => go(1, true));
+$("back").addEventListener("click", () => go(-1, false));
+
+window.addEventListener("keydown", event => {
+  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "z") { event.preventDefault(); undoLast(); return; }
+  if (event.metaKey || event.ctrlKey || event.altKey) return;
+  const onButton = event.target.tagName === "BUTTON";
+  const tools = { 1: 3, 2: 6, 3: 10, 4: 255, e: 0 };
+  const key = event.key.toLowerCase();
+  if (key in tools) choose(tools[key]);
+  else if (key === "[") setSize(+$("size").value - 3);
+  else if (key === "]") setSize(+$("size").value + 3);
+  else if (key === "escape") showLarge(false);
+  else if (key === "w") showLarge($("large").hidden);
+  else if (key === "h") setHidden(!hidden);
+  else if (key === "enter" && !onButton && !event.repeat) go(1, true);
+  else if (key === " " && !onButton) { event.preventDefault(); spaceHeld = true; view.style.cursor = "grab"; draw(); }
+});
+window.addEventListener("keyup", event => {
+  if (event.key === " ") { spaceHeld = false; view.style.cursor = "crosshair"; draw(); }
+});
+window.addEventListener("resize", () => { if (size) fit(); });
+window.addEventListener("beforeunload", event => { if (dirty) event.preventDefault(); });
+
+choose(3); setSize(12); updateButtons();
+request("/crops").then(r => r.json()).then(list => {
+  crops = list;
+  const first = crops.findIndex(c => !c.done);
+  return open(first < 0 ? 0 : first);
+}).catch(error => say(`Could not start: ${error.message}`));
+</script>
+</body>
+</html>
