@@ -2,7 +2,8 @@
 
 Finds damage in photographs of historical paintings, then repairs only what a person approves.
 
-**Status:** milestone 1 of 7, baselines. There is no trained model yet.
+**Status:** milestone 2 of 7. The first trained detector finds missing paint and cracks far better than the
+simple baselines, but can't find specks, dirt or stains yet.
 
 ## Set up
 
@@ -63,6 +64,21 @@ python -m restoration.baselines.evaluate     # about 15 minutes on a laptop-clas
 python -m restoration.baselines.failures     # pictures of the worst cases, in outputs/
 ```
 
+## The first trained detector
+
+A small network on top of DINOv2, trained on the ARTeFACT paintings. On paintings it never saw, it
+gets an F1 of 0.54 on missing paint and 0.35 on thin lines. See [docs/detector.md](docs/detector.md).
+
+```bash
+pip install -e ".[model]"
+python -m restoration.detector.train --network detail_net    # about 1 hour without a GPU
+python -m restoration.detector.train --network patch_head    # the simpler version, 15 minutes
+python -m restoration.detector.evaluate patch_head detail_net
+python -m restoration.detector.pictures detail_net           # saved in outputs/
+```
+
+Close other programs first: the largest paintings need about 8 GB of memory.
+
 ## Where things are
 
 ```
@@ -71,6 +87,7 @@ src/restoration/metrics.py           scores
 src/restoration/splits.py            the five folds
 src/restoration/review_sheet.py      paintings beside their labels
 src/restoration/baselines/           crack filter and unusualness map
+src/restoration/detector/            the trained detector
 src/restoration/data/artefact.py     dataset index and loading
 src/restoration/data/duplicates.py   same-artwork check
 tests/                               run on every push

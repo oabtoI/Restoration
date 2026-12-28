@@ -1,0 +1,68 @@
+"""Shrink the paintings to one size and save what DINOv2 sees in them.
+
+    python -m restoration.detector.prepare
+
+DINOv2 is not trained, so its output never changes and only has to be computed once.
+"""
+
+import argparse
+from dataclasses import dataclass
+from pathlib import Path
+
+import cv2
+import numpy as np
+
+from restoration.baselines.unusualness import PATCH, load_model, patch_features
+from restoration.data.artefact import Record, load, read_index
+
+CACHE_DIR = Path("outputs/detector/cache")
+FINE_SIDE, COARSE_SIDE = 2072, 1036  # a close look for detail, and a wider one for context
+
+
+@dataclass(frozen=True)
+class Prepared:
+    """One painting, `rows` x `cols` patches of 14 pixels."""
+
+    image: np.ndarray  # height x width x 3, 0 to 255
+    labels: np.ndarray  # height x width, ARTeFACT class numbers
+    features: np.ndarray  # rows x cols x 768, half close-up and half wide
+
+
+def prepare(model, image: np.ndarray, labels: np.ndarray) -> Prepared:
+    fine = patch_features(model, image, FINE_SIDE)
+    rows, cols = fine.shape[:2]
+    coarse = patch_features(model, image, COARSE_SIDE)
+    # OpenCV resizes at most a few channels at a time this way, so go through them in groups.
+    parts = np.array_split(coarse, coarse.shape[-1] // 4, axis=-1)
+    wide = np.concatenate([cv2.resize(p, (cols, rows)) for p in parts], axis=-1)
+    size = (cols * PATCH, rows * PATCH)
+    how = cv2.INTER_AREA if size[0] < image.shape[1] else cv2.INTER_CUBIC
+    return Prepared(
+        image=cv2.resize(image, size, interpolation=how),
+        labels=cv2.resize(labels, size, interpolation=cv2.INTER_NEAREST),
+        features=np.concatenate([fine, wide], axis=-1).astype(np.float16),
+    )
+
+
+def prepare_all(records: list[Record], folder: Path = CACHE_DIR) -> None:
+    """Prepare each painting once. Finished ones are skipped, so it can resume."""
+    folder.mkdir(parents=True, exist_ok=True)
+    todo = [r for r in records if not (folder / f"{r.id}.npz").exists()]
+    model = load_model() if todo else None
+    for done, record in enumerate(todo, start=1):
+        ready = prepare(model, *load(record))
+        partial = folder / f"{record.id}.partial.npz"
+        np.savez(partial, image=ready.image, labels=ready.labels, features=ready.features)
+        partial.rename(folder / f"{record.id}.npz")
+        print(f"{done}/{len(todo)} paintings prepared", flush=True)
+
+
+def read_prepared(painting: str, folder: Path = CACHE_DIR) -> Prepared:
+    with np.load(folder / f"{painting}.npz") as saved:
+        return Prepared(**saved)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Save DINOv2 features for every painting")
+    parser.parse_args()
+    prepare_all([r for r in read_index() if r.is_painting])
