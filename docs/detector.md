@@ -40,7 +40,7 @@ Both networks were built before their test scores were seen, and were not change
   information was there, but it takes labelled examples to pick it out.
 - **Fine detail matters, for both kinds of damage.** The detail net clearly beats the patch head.
 - **It can't find specks, dirt or stains.** Only 10 paintings have them, and its score is the same as
-  marking everything.
+  marking everything. A separate model now finds specks: see [specks.md](specks.md).
 
 ## Where it goes wrong
 
