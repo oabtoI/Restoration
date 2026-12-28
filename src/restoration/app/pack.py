@@ -2,8 +2,9 @@
 
     python -m restoration.app.pack detail_net_healthy
 
-The five detectors, one from each fold, are kept and their maps averaged. The cut-off for missing
-paint is the careful one: it is raised until healthy paintings are nearly silent.
+The five detectors, one from each fold, are kept and their maps averaged. There are two sets of
+cut-offs. The thorough ones are those that scored best on damaged paintings. The careful ones are
+raised until healthy paintings are nearly silent.
 """
 
 import argparse
@@ -22,7 +23,7 @@ from restoration.detector.train import predict
 from restoration.labels import BACKGROUND
 from restoration.varnish.model import RUN_DIR as VARNISH_DIR
 
-SPECK_CUTOFF = 0.5
+SPECK_CUTOFFS = {"careful": 0.5, "thorough": 0.3}
 
 
 def average_scores(models: list, painting) -> dict[str, np.ndarray]:
@@ -53,8 +54,12 @@ def main() -> None:
     usual = {
         o: float(np.mean(results[o]["cutoff_per_fold"])) for o in ("missing_paint", "thin_lines")
     }
-    cutoffs = {o: round(careful(detectors, o, cutoff), 3) for o, cutoff in usual.items()}
-    cutoffs["specks"] = SPECK_CUTOFF
+    cutoffs = {
+        "careful": {o: round(careful(detectors, o, cutoff), 3) for o, cutoff in usual.items()},
+        "thorough": {o: round(cutoff, 3) for o, cutoff in usual.items()},
+    }
+    for level, cutoff in SPECK_CUTOFFS.items():
+        cutoffs[level]["specks"] = cutoff
     (WEIGHTS_DIR / "cutoffs.json").write_text(json.dumps(cutoffs) + "\n")
     print(cutoffs)
 

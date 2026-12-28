@@ -12,7 +12,7 @@ from PIL import Image
 pytest.importorskip("torch", reason="needs the extra packages: pip install -e '.[model]'")
 
 from restoration.app import server as app  # noqa: E402
-from restoration.app.analyse import Analysis, separate_marks  # noqa: E402
+from restoration.app.analyse import LEVELS, Analysis, separate_marks  # noqa: E402
 from restoration.varnish.colour import Varnish, remove_varnish  # noqa: E402
 
 CUTOFFS = {"missing_paint": 0.5, "thin_lines": 0.5, "specks": 0.5}
@@ -30,7 +30,8 @@ def score_maps():
 
 
 def test_marks_are_separate_and_never_share_a_pixel():
-    marks, where = separate_marks(score_maps(), CUTOFFS)
+    found = separate_marks(score_maps(), CUTOFFS)
+    marks, where = found.marks, found.map
     assert [m.kind for m in marks] == ["missing_paint", "thin_lines", "thin_lines", "specks"]
     assert set(np.unique(where)) == {0, 1, 2, 3, 4}
     for mark in marks:
@@ -41,10 +42,9 @@ def test_marks_are_separate_and_never_share_a_pixel():
 
 
 def test_only_approved_marks_are_in_the_mask():
-    marks, where = separate_marks(score_maps(), CUTOFFS)
-    analysis = Analysis(marks, where, VARNISH)
-    assert not analysis.mask(set()).any()
-    assert np.array_equal(analysis.mask({1, 999}), where == 1)
+    found = separate_marks(score_maps(), CUTOFFS)
+    assert not found.mask(set()).any()
+    assert np.array_equal(found.mask({1, 999}), found.map == 1)
 
 
 def test_small_marks_survive_being_shrunk_for_the_screen():
@@ -59,7 +59,10 @@ def test_small_marks_survive_being_shrunk_for_the_screen():
 @pytest.fixture
 def client(monkeypatch):
     def pretend_analysis(photo, say):
-        return Analysis(*separate_marks(score_maps(), CUTOFFS), VARNISH)
+        fewer = {**CUTOFFS, "thin_lines": 0.8}
+        cutoffs = dict(zip(LEVELS, (fewer, CUTOFFS), strict=True))
+        levels = {name: separate_marks(score_maps(), c) for name, c in cutoffs.items()}
+        return Analysis(levels, VARNISH)
 
     def pretend_fill(image, mask, progress):
         result = image.copy()
@@ -97,16 +100,16 @@ def photo():
 
 def test_only_what_was_approved_changes_from_start_to_finish(client):
     client("/photo", png(photo()))
-    marks = json.loads(client("/marks"))["marks"]
-    assert len(marks) == 4
+    assert len(json.loads(client("/marks?level=careful"))["marks"]) == 2
+    assert len(json.loads(client("/marks?level=thorough"))["marks"]) == 4
     # Before anything is approved, the saved picture is the photo itself.
     assert np.array_equal(np.asarray(Image.open(io.BytesIO(client("/download")))), photo())
 
     painted = [190 * 240 + 100, 10]  # ten pixels in row 190, painted on by hand
-    client("/repair", json.dumps({"approved": [1], "added": painted}).encode())
+    client("/repair", json.dumps({"level": "thorough", "approved": [1], "added": painted}).encode())
     result = np.asarray(Image.open(io.BytesIO(client("/download?strength=0"))))
     changed = (result != photo()).any(axis=2)
-    expected = separate_marks(score_maps(), CUTOFFS)[1] == 1
+    expected = separate_marks(score_maps(), CUTOFFS).map == 1
     expected[190, 100:110] = True
     assert np.array_equal(changed, expected)
 

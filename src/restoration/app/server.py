@@ -20,7 +20,7 @@ import cv2
 import numpy as np
 from PIL import Image, ImageCms, ImageOps
 
-from restoration.app.analyse import Analysis, analyse
+from restoration.app.analyse import LEVELS, Analysis, analyse
 from restoration.repair.fill import fill
 from restoration.varnish.colour import remove_varnish
 
@@ -68,9 +68,9 @@ class Session:
         self.photo = read_photo(data)
         self.analysis = analyse(self.photo, say=self.say)
 
-    def repair(self, approved: set[int], added: np.ndarray | None) -> None:
+    def repair(self, level: str, approved: set[int], added: np.ndarray | None) -> None:
         self.say("Repairing")
-        mask = self.analysis.mask(approved)
+        mask = self.analysis.levels[level].mask(approved)
         if added is not None:
             size = mask.shape[::-1]
             mask |= cv2.resize(added.astype(np.uint8), size, interpolation=cv2.INTER_NEAREST) > 0
@@ -138,6 +138,7 @@ class Handler(BaseHTTPRequestHandler):
         if not self._is_local():
             return
         url, s = urlparse(self.path), self.session
+        level = parse_qs(url.query).get("level", [LEVELS[0]])[0]
         if url.path == "/":
             self._send(PAGE.read_bytes(), "text/html; charset=utf-8")
         elif url.path == "/status":
@@ -148,6 +149,8 @@ class Handler(BaseHTTPRequestHandler):
             self._send(for_screen(s.repaired), "image/jpeg")
         elif s.analysis is None:
             self.send_error(HTTPStatus.NOT_FOUND)
+        elif level not in LEVELS:
+            self.send_error(HTTPStatus.BAD_REQUEST, "There is no such level")
         elif url.path == "/marks":
             self._send_json(
                 {
@@ -155,13 +158,13 @@ class Handler(BaseHTTPRequestHandler):
                     "full_size": s.photo.shape[1::-1],
                     "marks": [
                         {"id": m.id, "kind": m.kind, "confidence": round(m.confidence, 3)}
-                        for m in s.analysis.marks
+                        for m in s.analysis.levels[level].marks
                     ],
                     "varnish": round(s.analysis.varnish.depth, 3),
                 }
             )
         elif url.path == "/map":
-            self._send(map_for_screen(s.analysis.map), "image/png")
+            self._send(map_for_screen(s.analysis.levels[level].map), "image/png")
         elif url.path in ("/curves", "/download"):
             strength = self._strength(url.query)
             if strength is None:
@@ -188,12 +191,15 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path == "/repair" and s.analysis is not None:
             try:
                 wanted = json.loads(body)
+                level = wanted["level"]
+                if level not in LEVELS:
+                    raise ValueError("unknown level")
                 approved = {int(i) for i in wanted["approved"]}
                 added = self._added(wanted.get("added", []))
             except (ValueError, KeyError, TypeError):
                 self.send_error(HTTPStatus.BAD_REQUEST, "Could not read what you approved")
                 return
-            started = s.start(s.repair, approved, added)
+            started = s.start(s.repair, level, approved, added)
         else:
             self.send_error(HTTPStatus.NOT_FOUND)
             return

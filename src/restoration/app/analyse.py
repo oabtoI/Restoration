@@ -21,6 +21,7 @@ from restoration.varnish.colour import NO_VARNISH, Varnish
 from restoration.varnish.model import VarnishNet, guess_varnish
 
 WEIGHTS_DIR = Path(__file__).with_name("weights")
+LEVELS = ("careful", "thorough")  # fewest false alarms, or fewest misses
 KINDS = ("missing_paint", "thin_lines", "specks")
 SMALLEST = {"missing_paint": 30, "thin_lines": 40, "specks": 3}  # pixels of the photo
 GROW = {"missing_paint": 3, "thin_lines": 2, "specks": 2}  # repairs need to cover soft edges too
@@ -39,14 +40,19 @@ class Mark:
 
 
 @dataclass(frozen=True)
-class Analysis:
+class Marks:
     marks: list[Mark]
     map: np.ndarray  # height x width, 0 where nothing was found
-    varnish: Varnish
 
     def mask(self, approved: set[int]) -> np.ndarray:
         """True only on the marks a person approved."""
         return np.isin(self.map, [m.id for m in self.marks if m.id in approved])
+
+
+@dataclass(frozen=True)
+class Analysis:
+    levels: dict[str, Marks]  # one set of marks for each of LEVELS
+    varnish: Varnish
 
 
 @dataclass(frozen=True)
@@ -55,7 +61,7 @@ class Models:
     detectors: list
     speck_models: list
     varnish_models: list
-    cutoffs: dict[str, float]
+    cutoffs: dict[str, dict[str, float]]  # for each of LEVELS
 
 
 @lru_cache(maxsize=1)
@@ -93,8 +99,8 @@ def analyse(image: np.ndarray, models: Models | None = None, say=lambda text: No
     scores["specks"] = np.mean([_specks(m, image) for m in models.speck_models], axis=0)
     say("Checking for yellowed varnish")
     varnish = guess_varnish(models.varnish_models, image) if models.varnish_models else NO_VARNISH
-    marks, where = separate_marks(scores, models.cutoffs)
-    return Analysis(marks, where, varnish)
+    levels = {level: separate_marks(scores, models.cutoffs[level]) for level in LEVELS}
+    return Analysis(levels, varnish)
 
 
 def _specks(model: SpeckNet, image: np.ndarray) -> np.ndarray:
@@ -109,9 +115,7 @@ def _specks(model: SpeckNet, image: np.ndarray) -> np.ndarray:
     return result
 
 
-def separate_marks(
-    scores: dict[str, np.ndarray], cutoffs: dict[str, float]
-) -> tuple[list[Mark], np.ndarray]:
+def separate_marks(scores: dict[str, np.ndarray], cutoffs: dict[str, float]) -> Marks:
     """Turn score maps into numbered marks. Where two kinds overlap, the first in KINDS wins."""
     shape = next(iter(scores.values())).shape
     where = np.zeros(shape, np.int32)
@@ -137,7 +141,7 @@ def separate_marks(
             marks.append(
                 Mark(int(new_id[old]), kind, float(best[old]), (0, 0, 0, 0), int(areas[old]))
             )
-    return _with_boxes(marks, where), where
+    return Marks(_with_boxes(marks, where), where)
 
 
 def _with_boxes(marks: list[Mark], where: np.ndarray) -> list[Mark]:

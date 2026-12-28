@@ -51,9 +51,11 @@
     <h2>Suspected damage</h2>
     <p class="quiet" style="margin-bottom:8px">Click a mark to approve it. Only approved marks, shown solid, will be repaired.</p>
     <div id="kinds"></div>
-    <label for="sure" style="display:block;margin-top:10px">How sure the model must be</label>
-    <input type="range" id="sure" min="0" max="0.99" step="0.01" value="0">
-    <div class="ends quiet"><span>Show more</span><span>Show fewer</span></div>
+    <div class="row" style="margin-top:10px">
+      <button id="careful" aria-pressed="true">Careful</button>
+      <button id="thorough" aria-pressed="false">Thorough</button>
+    </div>
+    <p class="quiet" id="levelText" style="margin-top:6px"></p>
     <h2 style="margin-top:16px">Anything missed?</h2>
     <div class="row">
       <button id="pick" aria-pressed="true">Click marks</button>
@@ -101,7 +103,7 @@ const KINDS = {
   specks: { name: "Specks", colour: [79, 195, 255], css: "--specks" },
 };
 let W = 0, H = 0, marks = [], byId = [], ids = null, added = null, approved = new Set();
-let before = null, after = null, curves = null, view = "marks", tool = "pick", split = 0.5, busy = false, hovered = 0;
+let before = null, after = null, curves = null, view = "marks", tool = "pick", split = 0.5, busy = false, hovered = 0, level = "careful";
 
 const say = text => { $("message").textContent = text; };
 async function get(url, options) {
@@ -141,30 +143,37 @@ $("file").onchange = () => {
     say("Opening the photo…");
     await get("/photo", { method: "POST", body: file });
     await finish();
-    const info = await (await get("/marks")).json();
-    [W, H] = info.size;
-    marks = info.marks; byId = []; for (const m of marks) byId[m.id] = m;
-    approved = new Set(); added = new Uint8Array(W * H); after = null; curves = null; hovered = 0;
+    const info = await loadMarks("careful");
+    added = new Uint8Array(W * H); after = null; curves = null; finalCache = null;
     before = await pixels("/before");
-    const map = (await pixels("/map")).data;
-    ids = new Int32Array(W * H);
-    for (let i = 0; i < ids.length; i++) ids[i] = map[4 * i] | map[4 * i + 1] << 8 | map[4 * i + 2] << 16;
     for (const c of [$("picture"), $("overlay")]) { c.width = W; c.height = H; }
     $("empty").hidden = true; $("stage").hidden = false;
-    $("sure").value = 0; $("varnish").value = 0; view = "marks"; setTool("pick");
+    $("varnish").value = 0; view = "marks"; setTool("pick");
     $("varnishText").textContent = info.varnish < 0.25
       ? "This photo doesn’t look very yellowed. Move the slider to try it anyway."
       : "The model suspects some yellowing. It can’t always tell old varnish from warm paint, so you decide.";
-    fit(); say(marks.length ? `Found ${marks.length} possible marks.` : "No damage found.");
+    fit(); countMarks();
   });
 };
+async function loadMarks(name) {
+  const info = await (await get("/marks?level=" + name)).json();
+  const map = (await pixels("/map?level=" + name)).data;
+  [W, H] = info.size; level = name; approved = new Set(); hovered = 0;
+  marks = info.marks; byId = []; for (const m of marks) byId[m.id] = m;
+  ids = new Int32Array(W * H);
+  for (let i = 0; i < ids.length; i++) ids[i] = map[4 * i] | map[4 * i + 1] << 8 | map[4 * i + 2] << 16;
+  return info;
+}
+function countMarks() { say(marks.length ? `Found ${marks.length} possible marks.` : "No damage found."); }
+for (const name of ["careful", "thorough"]) $(name).onclick = () => {
+  if (name !== level) work(async () => { await loadMarks(name); view = "marks"; countMarks(); });
+};
 
-const shown = m => m.confidence >= +$("sure").value;
 function refresh() {
   const ready = !!before && !busy;
   for (const id of ["damage", "repair", "varnishBox", "result"]) $(id).hidden = !before;
   $("kinds").replaceChildren(...Object.entries(KINDS).map(([kind, k]) => {
-    const all = marks.filter(m => m.kind === kind && shown(m)), chosen = all.filter(m => approved.has(m.id)).length;
+    const all = marks.filter(m => m.kind === kind), chosen = all.filter(m => approved.has(m.id)).length;
     const box = document.createElement("div"); box.className = "kind";
     const dot = document.createElement("i"); dot.style.background = `var(${k.css})`;
     const name = document.createElement("span"); name.textContent = k.name;
@@ -178,11 +187,14 @@ function refresh() {
     box.append(dot, name, toggle, count);
     return box;
   }));
-  const some = marks.some(m => approved.has(m.id) && shown(m)) || (added && added.includes(1));
+  const some = marks.some(m => approved.has(m.id)) || (added && added.includes(1));
   $("repair").disabled = !ready || !some;
   $("save").disabled = !ready;
+  $("levelText").textContent = level === "careful"
+    ? "Fewest false alarms. Best for a painting in good condition."
+    : "Finds more, with more false alarms. Best for a badly damaged painting. Switching clears what you approved.";
   $("showCompare").disabled = !after && !+$("varnish").value;
-  for (const [id, on] of [["showMarks", view === "marks"], ["showCompare", view === "compare"], ["pick", tool === "pick"], ["brush", tool === "brush"], ["erase", tool === "erase"]]) $(id).setAttribute("aria-pressed", on);
+  for (const [id, on] of [["showMarks", view === "marks"], ["showCompare", view === "compare"], ["careful", level === "careful"], ["thorough", level === "thorough"], ["pick", tool === "pick"], ["brush", tool === "brush"], ["erase", tool === "erase"]]) $(id).setAttribute("aria-pressed", on);
   for (const id of ["divider", "tagBefore", "tagAfter"]) $(id).hidden = view !== "compare";
   $("overlay").style.cursor = view === "compare" ? "ew-resize" : tool === "pick" ? "pointer" : "crosshair";
   draw();
@@ -214,7 +226,7 @@ function draw() {
     const m = byId[ids[i]];
     let colour = null, solid = 0;
     if (added[i]) { colour = [192, 139, 255]; solid = 190; }
-    else if (m && shown(m)) { colour = KINDS[m.kind].colour; solid = approved.has(m.id) ? 215 : 95; if (m.id === hovered) solid = Math.min(255, solid + 70); }
+    else if (m) { colour = KINDS[m.kind].colour; solid = approved.has(m.id) ? 215 : 95; if (m.id === hovered) solid = Math.min(255, solid + 70); }
     if (colour) { d[4 * i] = colour[0]; d[4 * i + 1] = colour[1]; d[4 * i + 2] = colour[2]; d[4 * i + 3] = solid; }
   }
   over.putImageData(layer, 0, 0);
@@ -231,7 +243,7 @@ function markAt(x, y) {
     const px = Math.floor(x) + dx, py = Math.floor(y) + dy;
     if (px < 0 || py < 0 || px >= W || py >= H) continue;
     const m = byId[ids[py * W + px]];
-    if (m && shown(m)) return m;
+    if (m) return m;
   }
   return null;
 }
@@ -265,15 +277,14 @@ $("overlay").onpointermove = event => {
 $("overlay").onpointerup = () => { if (last) { last = null; refresh(); } };
 function setTool(name) { tool = name; view = "marks"; $("sizeBox").hidden = name === "pick"; refresh(); }
 for (const name of ["pick", "brush", "erase"]) $(name).onclick = () => setTool(name);
-$("sure").oninput = refresh;
 $("showMarks").onclick = () => { view = "marks"; refresh(); };
 $("showCompare").onclick = () => { view = "compare"; refresh(); };
 
 $("repair").onclick = () => work(async () => {
   const runs = [];
   for (let i = 0; i < added.length; i++) if (added[i]) { const start = i; while (i < added.length && added[i]) i++; runs.push(start, i - start); }
-  const chosen = marks.filter(m => approved.has(m.id) && shown(m)).map(m => m.id);
-  await get("/repair", { method: "POST", body: JSON.stringify({ approved: chosen, added: runs }) });
+  const chosen = marks.filter(m => approved.has(m.id)).map(m => m.id);
+  await get("/repair", { method: "POST", body: JSON.stringify({ level, approved: chosen, added: runs }) });
   await finish();
   after = await pixels("/after"); finalCache = null; view = "compare"; split = 0.5;
   say("Repaired. Drag the line to compare.");

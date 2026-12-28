@@ -2,8 +2,8 @@
 
 Finds damage in photographs of historical paintings, then repairs only what a person approves.
 
-**Status:** milestone 2 of 7. The first trained detector finds missing paint and cracks far better than the
-simple baselines, and a separate small model finds specks. Dirt and stains are still to do.
+**Status:** a first version works from start to finish. It finds missing paint, cracks and specks, repairs
+what you approve, and can undo yellowed varnish. It can't find dirt or stains yet.
 
 ## Set up
 
@@ -17,6 +17,26 @@ pytest
 ```
 
 The tests use only files in this repository, so they run without downloading the dataset.
+
+## Try it
+
+```bash
+pip install -e ".[model]"
+python -m restoration.app.server
+```
+
+A page opens in your browser. Open a photo, click the marks that are really damage, and press Repair.
+Then drag the line to compare before and after. The trained models are included. The first photo also
+downloads DINOv2 and LaMa, about 180 MB. Without a GPU, each photo takes a minute or more to check, and
+a few minutes to repair if there is a lot to do. Photos stay on your computer.
+
+| What it does | How well | Details |
+| --- | --- | --- |
+| Finds missing paint and cracks | F1 of 0.55 and 0.36 on paintings it never saw | [detector.md](docs/detector.md) |
+| Leaves healthy paint alone | Wrongly flags 0.3% of it as missing paint | [false-alarms.md](docs/false-alarms.md) |
+| Finds specks | Ranks a real speck above a look-alike 87% of the time | [specks.md](docs/specks.md) |
+| Repairs approved damage | Keeps over 90% of the paint's texture | [repair.md](docs/repair.md) |
+| Undoes yellowed varnish | Removes about a third of the colour error, on made-up varnish only | [varnish.md](docs/varnish.md) |
 
 ## Data
 
@@ -120,6 +140,26 @@ python -m restoration.detector.specks --seed 1
 python -m restoration.detector.speck_test speck_net    # grades the average of the two
 ```
 
+## Train everything again
+
+After the detector and speck model above:
+
+```bash
+python -m restoration.detector.healthy       # well-kept paintings, about 30 minutes and 8 GB
+python -m restoration.detector.train --healthy --name detail_net_healthy --steps 1900
+python -m restoration.detector.evaluate patch_head detail_net detail_net_healthy
+python -m restoration.detector.false_alarms detail_net detail_net_healthy
+python -m restoration.varnish.paintings      # downloads about 3 GB
+python -m restoration.varnish.model --seed 0 --steps 2500
+python -m restoration.varnish.model --seed 1 --steps 2500
+python -m restoration.varnish.evaluate
+python -m restoration.repair.evaluate
+python -m restoration.app.pack detail_net_healthy    # puts the trained models into the app
+```
+
+Run `restoration.varnish.paintings` before `restoration.detector.healthy --choose`, if you rebuild the
+list of well-kept paintings.
+
 ## Where things are
 
 ```
@@ -132,6 +172,9 @@ src/restoration/detector/            the trained detector and the speck model
 src/restoration/data/artefact.py     dataset index and loading
 src/restoration/data/duplicates.py   same-artwork check
 src/restoration/marking/             the speck test page
+src/restoration/varnish/             the yellowed varnish model
+src/restoration/repair/              fills in approved damage
+src/restoration/app/                 the before-and-after app, with the trained models
 tests/                               run on every push
 ```
 
