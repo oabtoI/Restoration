@@ -50,8 +50,7 @@ speck.
 python -m restoration.marking.specks
 ```
 
-There are 129 marks, a few seconds each. The page stops after the first 15 so they can be checked
-before you do the rest. Answers are saved in `data/speck_answers.json` as you go:
+There are 129 marks, a few seconds each. Answers are saved in `data/speck_answers.json` as you go:
 
 ```bash
 git add data/speck_answers.json
