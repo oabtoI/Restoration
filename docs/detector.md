@@ -61,5 +61,5 @@ Seen in the best, middle and worst pictures for each group:
 
 ## Time
 
-On 4 CPU cores with no GPU: 4 minutes to prepare the paintings, then about 12 minutes to train the
+On 4 CPU cores with no GPU: about 6 minutes to prepare the paintings, then about 12 minutes to train the
 detail net for one fold on 2 cores, so about an hour for all five.
