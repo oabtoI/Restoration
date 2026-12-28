@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Is this a speck?</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; padding: 20px 24px; font: 16px/1.45 system-ui, sans-serif; background: #1b1b1d; color: #eee; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  header { width: 100%; max-width: 1080px; display: flex; align-items: center; gap: 16px; }
+  progress { flex: 1; accent-color: #6aa7ff; }
+  .quiet { color: #b5b5bb; font-size: 14px; margin: 0; }
+  h1 { font-size: 22px; margin: 0; }
+  .pictures { display: flex; gap: 16px; align-items: flex-start; justify-content: center; }
+  figure { margin: 0; }
+  figcaption { color: #b5b5bb; font-size: 14px; margin-top: 5px; }
+  #close { width: min(46vw, 58vh); height: min(46vw, 58vh); border-radius: 6px; background: #000; }
+  .side { display: flex; flex-direction: column; gap: 10px; }
+  #around, #whole { height: calc((min(46vw, 58vh) - 40px) / 2); border-radius: 6px; background: #000; }
+  .answers { display: flex; gap: 10px; }
+  button { font: inherit; color: inherit; background: #3a3a3f; border: 1px solid #55555d; border-radius: 9px; padding: 11px 20px; cursor: pointer; }
+  button:hover { background: #48484f; }
+  button:focus-visible, summary:focus-visible { outline: 2px solid #6aa7ff; outline-offset: 2px; }
+  button:disabled { opacity: .5; cursor: default; }
+  button[aria-pressed="true"] { border-color: #6aa7ff; box-shadow: 0 0 0 1px #6aa7ff; }
+  kbd { font: 13px ui-monospace, monospace; color: #c9c9cf; margin-left: 8px; }
+  .help { max-width: 1080px; display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; font-size: 14px; color: #d3d3d8; }
+  .help p { margin: 0; }
+  #message { min-height: 1.5em; font-weight: 600; margin: 0; text-align: center; }
+</style>
+</head>
+<body>
+<header>
+  <progress id="progress" value="0" max="1" aria-label="Spots answered"></progress>
+  <p class="quiet" id="count"></p>
+</header>
+<h1>Is the mark in the middle a speck?</h1>
+<div class="pictures">
+  <figure><canvas id="close" aria-label="Close-up of the mark"></canvas><figcaption>Close up</figcaption></figure>
+  <div class="side">
+    <figure><canvas id="around" aria-label="The area around the mark"></canvas><figcaption>Around it</figcaption></figure>
+    <figure><img id="whole" alt="The whole painting, with a box around the area"><figcaption id="title"></figcaption></figure>
+  </div>
+</div>
+<div class="answers">
+  <button data-answer="speck">Speck<kbd>1</kbd></button>
+  <button data-answer="not">Not a speck<kbd>2</kbd></button>
+  <button data-answer="unsure">Can’t tell<kbd>3</kbd></button>
+  <button id="back">Go back<kbd>←</kbd></button>
+</div>
+<p id="message" role="status"></p>
+<div class="help">
+  <p><b>Speck:</b> a small dot sitting on the painting, like dust or dirt. It doesn’t belong to the picture.</p>
+  <p><b>Not a speck:</b> part of a crack, the canvas weave, a chip where paint is gone, or something the artist painted.</p>
+</div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const buttons = [...document.querySelectorAll("[data-answer]")];
+const CLOSE = 72;  // painting pixels across the close-up
+let spots = [], total = 0, index = 0, picture = null, busy = true;
+
+function say(text) { $("message").textContent = text; }
+
+async function request(url, options) {
+  const response = await fetch(url, options);
+  if (!response.ok) throw new Error(response.statusText || `error ${response.status}`);
+  return response;
+}
+
+function fetchPicture(spot) {
+  spot.picture ??= (async () => {
+    const image = new Image();
+    image.src = URL.createObjectURL(await (await request("/image/" + spot.id)).blob());
+    await image.decode();
+    return image;
+  })();
+  spot.picture.catch(() => { spot.picture = null; });
+  return spot.picture;
+}
+
+async function open(i) {
+  busy = true; index = i; update();
+  const spot = spots[i];
+  try {
+    picture = await fetchPicture(spot);
+    $("whole").src = "/whole/" + spot.id;
+    $("title").textContent = spot.title;
+    say("");
+    draw();
+    busy = false;
+    if (spots[i + 1]) fetchPicture(spots[i + 1]).catch(() => {});  // so the next one is instant
+  } catch (error) {
+    say(`Could not open this one: ${error.message}. Check your internet connection and reload the page.`);
+  }
+  update();
+}
+
+function update() {
+  const done = spots.filter(s => s.answer).length;
+  $("progress").max = spots.length || 1;
+  $("progress").value = done;
+  $("count").textContent = spots.length ? `${done} of ${spots.length} answered` : "";
+  for (const b of buttons) {
+    b.disabled = busy;
+    b.setAttribute("aria-pressed", String(spots[index]?.answer === b.dataset.answer));
+  }
+  $("back").disabled = busy || index === 0;
+}
+
+async function choose(answer) {
+  if (busy) return;
+  busy = true; update();
+  try {
+    await request("/answer/" + spots[index].id, { method: "POST", body: answer });
+    spots[index].answer = answer;
+  } catch (error) {
+    say(`Not saved: ${error.message}. Is the program still running? Try again.`);
+    busy = false; update();
+    return;
+  }
+  if (index + 1 < spots.length) { await open(index + 1); return; }
+  busy = false; update();
+  const left = spots.findIndex(s => !s.answer);
+  if (left >= 0) await open(left);
+  else finished();
+}
+
+function finished() {
+  say(spots.length < total
+    ? `That’s the first ${spots.length} saved. Stop here and send them, so they can be checked before the other ${total - spots.length}.`
+    : "All done, thank you!");
+}
+
+function brightness() {
+  const small = document.createElement("canvas");
+  small.width = small.height = 32;
+  const context = small.getContext("2d");
+  context.drawImage(picture, 0, 0, 32, 32);
+  const data = context.getImageData(0, 0, 32, 32).data;
+  let sum = 0;
+  for (let i = 0; i < data.length; i += 4) sum += (data[i] + data[i + 1] + data[i + 2]) / 3;
+  return Math.min(4, Math.max(1, 70 / Math.max(1, sum / 1024)));
+}
+
+function paint(canvas, across, radius) {
+  const ratio = window.devicePixelRatio || 1, side = canvas.getBoundingClientRect().height;
+  canvas.style.width = side + "px";
+  canvas.width = canvas.height = Math.round(side * ratio);
+  const pen = canvas.getContext("2d"), start = (picture.width - across) / 2, zoom = canvas.width / across;
+  pen.imageSmoothingQuality = "high";
+  pen.filter = `brightness(${brightness()})`;
+  pen.drawImage(picture, start, start, across, across, 0, 0, canvas.width, canvas.width);
+  pen.filter = "none";
+  const middle = canvas.width / 2 + zoom / 2;
+  for (const [width, colour] of [[4, "#000a"], [2, "#ffd400"]]) {
+    pen.beginPath();
+    pen.arc(middle, middle, radius * zoom, 0, 2 * Math.PI);
+    pen.lineWidth = width * ratio; pen.strokeStyle = colour; pen.stroke();
+  }
+}
+
+function draw() {
+  if (!picture) return;
+  paint($("close"), CLOSE, 13);
+  paint($("around"), picture.width, 14);
+}
+
+for (const b of buttons) b.addEventListener("click", () => { b.blur(); choose(b.dataset.answer); });
+$("back").addEventListener("click", () => { $("back").blur(); if (!busy && index) open(index - 1); });
+window.addEventListener("keydown", event => {
+  if (event.metaKey || event.ctrlKey || event.altKey || event.repeat) return;
+  const answer = { 1: "speck", 2: "not", 3: "unsure" }[event.key];
+  if (answer) choose(answer);
+  else if (event.key === "ArrowLeft" && !busy && index) open(index - 1);
+});
+window.addEventListener("resize", draw);
+
+request("/spots").then(r => r.json()).then(async answer => {
+  spots = answer.spots; total = answer.total;
+  const first = spots.findIndex(s => !s.answer);
+  await open(first < 0 ? spots.length - 1 : first);
+  if (first < 0) finished();
+}).catch(error => say(`Could not start: ${error.message}`));
+</script>
+</body>
+</html>
