@@ -3,7 +3,7 @@
 Finds damage in photographs of historical paintings, then repairs only what a person approves.
 
 **Status:** milestone 2 of 7. The first trained detector finds missing paint and cracks far better than the
-simple baselines, but can't find specks, dirt or stains yet.
+simple baselines, and a separate small model finds specks. Dirt and stains are still to do.
 
 ## Set up
 
@@ -108,6 +108,18 @@ python -m restoration.detector.pictures detail_net           # saved in outputs/
 
 Close other programs first: the largest paintings need about 8 GB of memory.
 
+## The speck model
+
+The main detector shrinks paintings, which almost erases specks. A separate small model works at full
+size and learns from specks we draw ourselves. On the speck test it ranks a real speck above a
+look-alike 87% of the time, where guessing gets 50%. See [docs/specks.md](docs/specks.md).
+
+```bash
+python -m restoration.detector.specks --seed 0         # about 20 minutes without a GPU
+python -m restoration.detector.specks --seed 1
+python -m restoration.detector.speck_test speck_net    # grades the average of the two
+```
+
 ## Where things are
 
 ```
@@ -116,7 +128,7 @@ src/restoration/metrics.py           scores
 src/restoration/splits.py            the five folds
 src/restoration/review_sheet.py      paintings beside their labels
 src/restoration/baselines/           crack filter and unusualness map
-src/restoration/detector/            the trained detector
+src/restoration/detector/            the trained detector and the speck model
 src/restoration/data/artefact.py     dataset index and loading
 src/restoration/data/duplicates.py   same-artwork check
 src/restoration/marking/             the speck test page

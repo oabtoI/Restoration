@@ -16,15 +16,23 @@ import torch
 
 from restoration.baselines.evaluate import tally, to_bins
 from restoration.baselines.unusualness import MEAN, PATCH, STD
-from restoration.data.artefact import load, read_index
+from restoration.data.artefact import read_index
+from restoration.detector.fake_specks import add_specks
 from restoration.detector.model import NETWORKS, OUTPUTS, damage_loss
-from restoration.detector.prepare import CACHE_DIR, Prepared, prepare_all, read_prepared
-from restoration.labels import BACKGROUND, GROUPS, damage_mask, group_mask, group_scored_mask
+from restoration.detector.prepare import (
+    CACHE_DIR,
+    Prepared,
+    full_size_labels,
+    prepare_all,
+    read_prepared,
+)
+from restoration.labels import BACKGROUND, CLEAN, GROUPS, damage_mask, group_mask, group_scored_mask
 from restoration.splits import SPLIT_PATH
 
 RUNS_DIR = Path("outputs/detector/runs")
 CROP = 18  # patches along one side of a training crop, 252 pixels
 BATCH = 8
+DUST = 3  # ARTeFACT's class for specks
 STEPS = {"patch_head": 1500, "detail_net": 1200}
 LEARNING_RATE = {"patch_head": 1e-3, "detail_net": 2e-3}
 
@@ -47,7 +55,8 @@ def targets(labels: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
 class Crops:
     """Random training crops. Half are centred on damage, of a kind picked at random."""
 
-    def __init__(self, paintings: list[Prepared], seed: int) -> None:
+    def __init__(self, paintings: list[Prepared], seed: int, fake_specks: bool = False) -> None:
+        self.fake_specks = fake_specks
         self.paintings = paintings
         self.rng = np.random.default_rng(seed)
         # For every kind of damage, the paintings that have it and the patches where it is.
@@ -80,9 +89,13 @@ class Crops:
         top, left = np.clip(centre - CROP // 2 + shift, 0, limit)
         patches = np.s_[top : top + CROP, left : left + CROP]
         pixels = np.s_[top * PATCH : (top + CROP) * PATCH, left * PATCH : (left + CROP) * PATCH]
-        image = painting.image[pixels].astype(np.float32) / 255
+        image, labels = painting.image[pixels].astype(np.float32) / 255, painting.labels[pixels]
+        if self.fake_specks:
+            image, specks = add_specks(image, rng)
+            # Real damage keeps its own label, and the area around the artwork is never scored.
+            labels = np.where(specks & (labels == CLEAN), DUST, labels)
         image = (image - 0.5) * rng.uniform(0.8, 1.2) + 0.5 + rng.uniform(-0.1, 0.1)
-        parts = [image, painting.features[patches].astype(np.float32), painting.labels[pixels]]
+        parts = [image, painting.features[patches].astype(np.float32), labels]
         if rng.random() < 0.5:
             parts = [part[:, ::-1] for part in parts]
         if rng.random() < 0.5:
@@ -95,11 +108,13 @@ def channels_first(x: np.ndarray) -> np.ndarray:
     return np.ascontiguousarray(x.transpose(2, 0, 1), dtype=np.float32)
 
 
-def fit(network: str, paintings: list[Prepared], steps: int, seed: int) -> torch.nn.Module:
+def fit(
+    network: str, paintings: list[Prepared], steps: int, seed: int, fake_specks: bool = False
+) -> torch.nn.Module:
     torch.manual_seed(seed)
     # Storing the colours of a pixel side by side is faster on a CPU and changes no result.
     model = NETWORKS[network]().to(memory_format=torch.channels_last)
-    crops = Crops(paintings, seed)
+    crops = Crops(paintings, seed, fake_specks)
     optimiser = torch.optim.AdamW(model.parameters(), LEARNING_RATE[network], weight_decay=0.01)
     schedule = torch.optim.lr_scheduler.OneCycleLR(optimiser, LEARNING_RATE[network], steps)
     started, recent = time.time(), []
@@ -132,18 +147,20 @@ def predict(model: torch.nn.Module, painting: Prepared) -> dict[str, np.ndarray]
     return dict(zip(OUTPUTS, chance.numpy(), strict=True))
 
 
-def run_fold(network: str, fold: int, steps: int, seed: int, folder: Path) -> None:
+def run_fold(
+    network: str, fold: int, steps: int, seed: int, folder: Path, fake_specks: bool = False
+) -> None:
     """Train one model, then count its scores on the cut-off and test paintings at full size."""
     records = {r.id: r for r in read_index()}
     train, tune, test = roles(json.loads(SPLIT_PATH.read_text())["folds"], fold)
     folder.mkdir(parents=True, exist_ok=True)
     print(f"{network}, fold {fold}: training on {len(train)} paintings", flush=True)
-    model = fit(network, [read_prepared(i) for i in train], steps, seed)
+    model = fit(network, [read_prepared(i) for i in train], steps, seed, fake_specks)
     torch.save(model.state_dict(), folder / f"fold{fold}.pt")
     tables = {}
     for role, ids in (("tune", tune), ("test", test)):
         for painting in ids:
-            _, labels = load(records[painting])
+            labels = full_size_labels(records[painting])
             for output, scores in predict(model, read_prepared(painting)).items():
                 tables[f"{role}/{painting}/{output}"] = tally(to_bins(scores, labels.shape), labels)
     np.savez_compressed(folder / f"fold{fold}.npz", **tables)
@@ -155,12 +172,14 @@ def main() -> None:
     parser.add_argument("--folds", type=int, nargs="+", default=range(5))
     parser.add_argument("--steps", type=int, help="training steps, if not the usual number")
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--fake-specks", action="store_true", help="draw specks while training")
     parser.add_argument("--name", help="folder for this run, if not the network's name")
     args = parser.parse_args()
     prepare_all([r for r in read_index() if r.is_painting], CACHE_DIR)
     folder = RUNS_DIR / (args.name or args.network)
     for fold in args.folds:
-        run_fold(args.network, fold, args.steps or STEPS[args.network], args.seed, folder)
+        steps = args.steps or STEPS[args.network]
+        run_fold(args.network, fold, steps, args.seed, folder, args.fake_specks)
 
 
 if __name__ == "__main__":

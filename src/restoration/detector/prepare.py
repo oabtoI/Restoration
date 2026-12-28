@@ -55,6 +55,21 @@ def prepare_all(records: list[Record], folder: Path = CACHE_DIR) -> None:
         np.savez(partial, image=ready.image, labels=ready.labels, features=ready.features)
         partial.rename(folder / f"{record.id}.npz")
         print(f"{done}/{len(todo)} paintings prepared", flush=True)
+    for record in records:
+        full_size_labels(record, folder)
+
+
+def full_size_labels(record: Record, folder: Path = CACHE_DIR) -> np.ndarray:
+    """The labels at the painting's own size, saved once because loading them takes 6 GB."""
+    path = folder / "full_size_labels" / f"{record.id}.npz"
+    if not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        _, labels = load(record)
+        partial = path.with_suffix(".partial.npz")
+        np.savez_compressed(partial, labels=labels)
+        partial.rename(path)
+    with np.load(path) as saved:
+        return saved["labels"]
 
 
 def read_prepared(painting: str, folder: Path = CACHE_DIR) -> Prepared:

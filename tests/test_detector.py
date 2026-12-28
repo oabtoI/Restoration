@@ -12,6 +12,7 @@ from restoration.splits import SPLIT_PATH
 torch = pytest.importorskip("torch", reason="needs the extra packages: pip install -e '.[model]'")
 
 from restoration.detector.evaluate import choose_cutoff  # noqa: E402
+from restoration.detector.fake_specks import add_specks  # noqa: E402
 from restoration.detector.model import FEATURES, NETWORKS, OUTPUTS, damage_loss  # noqa: E402
 from restoration.detector.train import CROP, Crops, fit, predict, roles, targets  # noqa: E402
 
@@ -79,6 +80,26 @@ def test_crops_keep_picture_labels_and_features_lined_up():
     patches = damaged[:, ::PATCH, ::PATCH]
     signal = features[:, :20].mean(1)
     assert signal[patches].min() > signal[~patches].max()
+
+
+def test_fake_specks_change_only_marked_places_and_can_be_left_out():
+    image = np.full((252, 252, 3), 0.4, np.float32)
+    drawn, marked = add_specks(image, np.random.default_rng(0), chance=1)
+    assert 0 < marked.mean() < 0.2
+    change = np.abs(drawn - image).max(axis=2)
+    assert np.median(change[marked]) > 0.1
+    assert change[~marked].max() < 0.2  # only the soft edge of a speck
+    assert (image == 0.4).all()  # the original is not touched
+    same, nothing = add_specks(image, np.random.default_rng(0), chance=0)
+    assert (same == image).all() and not nothing.any()
+
+
+def test_crops_label_fake_specks_as_surface_marks_but_keep_real_damage():
+    clean = Crops([painting(0)], seed=0).batch(16)[2]
+    truth = Crops([painting(0)], seed=0, fake_specks=True).batch(16)[2]
+    assert clean[:, 3].sum() == 0
+    assert truth[:, 3].sum() > 0
+    assert not ((truth[:, 1] == 1) & (truth[:, 3] == 1)).any()
 
 
 @pytest.mark.parametrize("name", NETWORKS)
