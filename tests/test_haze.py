@@ -2,7 +2,8 @@ import numpy as np
 import pytest
 
 from restoration.haze.colour import add_cracks, add_haze, lift_haze, random_colour, random_haze
-from restoration.repair import restore as repair
+from restoration.repair import restore as restore_module
+from restoration.repair.record import GUESSED, RECOVERED
 from restoration.repair.restore import HIDDEN, SHOWS, Haze, restore
 
 
@@ -45,7 +46,7 @@ def filled(monkeypatch):
         result[mask] = 7
         return result
 
-    monkeypatch.setattr(repair, "fill", pretend_fill)
+    monkeypatch.setattr(restore_module, "fill", pretend_fill)
     return masks
 
 
@@ -58,11 +59,16 @@ def test_thin_haze_is_lifted_and_thick_haze_is_filled_only_where_approved(filled
     faded, damage = np.zeros((2, 200, 200), bool)
     faded[20:180, 20:180] = True
     damage[10:12, 10:90] = True
-    result = restore(seen, damage, faded, haze)
+    repair = restore(seen, damage, faded, haze)
+    result = repair.picture
     assert np.array_equal(result[~(faded | damage)], seen[~(faded | damage)])
     assert (result[90:110, 90:110] == 7).all() and (result[damage] == 7).all()
     thin = result[30:60, 30:170].astype(int)
     assert np.abs(thin - 90).max() <= 2 and np.abs(seen[30:60, 30:170].astype(int) - 90).min() > 20
+    certainty = repair.certainty()
+    assert (certainty[90:110, 90:110] == GUESSED).all() and (certainty[damage] == GUESSED).all()
+    assert (certainty[30:60, 30:170] == RECOVERED).all()
+    assert np.array_equal(certainty > 0, faded | damage)
     # The fill never copies from hazy paint, even haze that was thin enough to lift.
     assert filled[-1][faded].all() and filled[-1][damage].all()
 
@@ -78,5 +84,5 @@ def test_without_an_approved_patch_the_haze_stays(filled):
     damage = np.zeros((120, 100), bool)
     damage[5, 5] = True
     for faded in (None, np.zeros_like(damage)):
-        result = restore(painting(), damage, faded, haze)
+        result = restore(painting(), damage, faded, haze).picture
         assert np.array_equal(result[~damage], painting()[~damage])
