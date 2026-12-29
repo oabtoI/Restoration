@@ -96,6 +96,7 @@ class Analysis:
     varnish: Varnish
     haze: Haze | None = None
     wear: Wear | None = None
+    areas: np.ndarray | None = None  # which large area each pixel is on, from `find_areas`
 
 
 @dataclass(frozen=True)
@@ -147,7 +148,7 @@ def analyse(image: np.ndarray, models: Models | None = None, say=lambda text: No
     say("Checking for yellowed varnish")
     varnish = guess_varnish(models.varnish_models, image) if models.varnish_models else NO_VARNISH
     levels = {level: separate_marks(scores, models.cutoffs[level]) for level in LEVELS}
-    haze = wear = None
+    haze = wear = areas = None
     if models.wear_models:
         say("Looking for worn paint")
         strength = guess_wear(models.wear_models, models.backbone, image)
@@ -167,7 +168,7 @@ def analyse(image: np.ndarray, models: Models | None = None, say=lambda text: No
         if wear:
             marks = add_worn(marks, wear.strength, areas, models.cutoffs[level][WORN], behind)
         levels[level] = marks
-    return Analysis(levels, varnish, haze, wear)
+    return Analysis(levels, varnish, haze, wear, areas)
 
 
 def add_faded(found: Marks, strength: np.ndarray, cutoff: float) -> Marks:

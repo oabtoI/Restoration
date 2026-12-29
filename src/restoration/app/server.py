@@ -21,15 +21,18 @@ import numpy as np
 from PIL import Image, ImageCms, ImageOps, UnidentifiedImageError
 
 from restoration.app.analyse import LEVELS, Analysis, analyse
+from restoration.app.groups import group_marks
 from restoration.app.pictures import encode, for_screen, map_for_screen, shown_size
 from restoration.app.report import Decision, Original, change_map, report, shares
 from restoration.repair.restore import restore
 from restoration.repair.rubbed import repair_worn
+from restoration.select.outline import Outliner, load_sam
 from restoration.varnish.colour import remove_varnish
 
 PAGE = Path(__file__).with_name("page.html")
 LONGEST_SIDE = 4000  # bigger photos are shrunk to this, to keep the wait reasonable
 BIGGEST_UPLOAD = 200_000_000
+SOFT_EDGE = 3  # an outline grows by this many pixels on screen, to cover the soft edge of damage
 
 
 class Session:
@@ -37,15 +40,41 @@ class Session:
 
     def __init__(self) -> None:
         self.lock = threading.Lock()
+        self.outlining = threading.Lock()  # one click at a time
         self.clear()
 
     def clear(self) -> None:
+        self.outliner: Outliner | None = None
         self.photo: np.ndarray | None = None
         self.analysis: Analysis | None = None
         self.original: Original | None = None
         self.repaired: Decision | None = None  # the last repair, and what was approved for it
         self.busy = False
         self.status, self.error = "", ""
+
+    def outline(self, clicks: list[tuple[float, float, bool]]) -> dict | None:
+        """Outline what was clicked, at the size used on screen. None if the photo has changed.
+
+        With no clicks, this only gets ready, so that the first click is quick.
+        """
+        photo = self.photo
+        with self.outlining:
+            if self.outliner is None or self.outliner.image is not photo:
+                self.outliner = Outliner(load_sam(), photo)
+            if not clicks:
+                return {}
+            width, height = shown_size(photo)
+            scale = photo.shape[1] / width, photo.shape[0] / height
+            spots = [(x * scale[0], y * scale[1], keep) for x, y, keep in clicks]
+            masks, best = self.outliner.outline(spots, (width, height))
+        if self.photo is not photo:
+            return None
+        brush = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * SOFT_EDGE + 1,) * 2)
+        masks = [cv2.dilate(m.astype(np.uint8), brush) > 0 if m.any() else m for m in masks]
+        return {
+            "choices": [{"runs": to_runs(m), "share": float(m.mean())} for m in masks],
+            "best": best,
+        }
 
     def start(self, job, *args) -> bool:
         with self.lock:
@@ -125,6 +154,13 @@ def read_photo(data: bytes) -> np.ndarray:
     return np.asarray(photo)
 
 
+def to_runs(mask: np.ndarray) -> list[int]:
+    """A mask as [start, length, start, length, ...], reading along the rows."""
+    edges = np.flatnonzero(np.diff(np.pad(mask.ravel().astype(np.int8), 1)))
+    starts, ends = edges[::2], edges[1::2]
+    return np.column_stack([starts, ends - starts]).ravel().tolist()
+
+
 def varnish_curves(analysis: Analysis, strength: float) -> list[list[int]]:
     """What each brightness of red, green and blue turns into at this varnish strength."""
     greys = np.repeat(np.arange(256, dtype=np.uint8)[None, :, None], 3, axis=2)
@@ -159,6 +195,7 @@ class Handler(BaseHTTPRequestHandler):
         elif level not in LEVELS:
             self.send_error(HTTPStatus.BAD_REQUEST, "There is no such level")
         elif url.path == "/marks":
+            found = s.analysis.levels[level]
             self._send_json(
                 {
                     "size": shown_size(s.photo),
@@ -170,7 +207,11 @@ class Handler(BaseHTTPRequestHandler):
                             "confidence": round(m.confidence, 3),
                             "note": m.note,
                         }
-                        for m in s.analysis.levels[level].marks
+                        for m in found.marks
+                    ],
+                    "groups": [
+                        {"kind": g.kind, "place": g.place, "marks": g.marks}
+                        for g in group_marks(found, s.analysis.areas)
                     ],
                     "varnish": round(s.analysis.varnish.depth, 3),
                 }
@@ -206,6 +247,9 @@ class Handler(BaseHTTPRequestHandler):
         body, s = self.rfile.read(length), self.session
         if self.path == "/photo":
             started = s.start(s.open_photo, body, unquote(self.headers.get("X-File-Name", "")))
+        elif self.path == "/outline" and s.photo is not None:
+            self._outline(body)
+            return
         elif self.path == "/repair" and s.analysis is not None:
             try:
                 wanted = json.loads(body)
@@ -213,7 +257,7 @@ class Handler(BaseHTTPRequestHandler):
                 if level not in LEVELS:
                     raise ValueError("unknown level")
                 approved = {int(i) for i in wanted["approved"]}
-                added = self._added(wanted.get("added", []))
+                added = self._added(wanted.get("added", []), wanted.get("areas", []))
                 amount = float(wanted.get("amount", 1))
                 if not 0 <= amount <= 2:
                     raise ValueError("the amount must be from 0 to 2")
@@ -229,12 +273,49 @@ class Handler(BaseHTTPRequestHandler):
         else:
             self.send_error(HTTPStatus.CONFLICT, "Still working on the last step")
 
-    def _added(self, runs: list[int]) -> np.ndarray | None:
-        """Damage painted on by hand, sent as [start, length, start, length, ...]."""
+    def _outline(self, body: bytes) -> None:
+        s = self.session
+        width, height = shown_size(s.photo)
+        try:
+            clicks = [(float(x), float(y), bool(keep)) for x, y, keep in json.loads(body)["clicks"]]
+            if not all(0 <= x < width and 0 <= y < height for x, y, _ in clicks):
+                raise ValueError("a click is outside the painting")
+        except (ValueError, KeyError, TypeError):
+            self.send_error(HTTPStatus.BAD_REQUEST, "Could not read where you clicked")
+            return
+        if s.busy:
+            self.send_error(HTTPStatus.CONFLICT, "Still working on the last step")
+            return
+        try:
+            found = s.outline(clicks)
+        except Exception:  # noqa: BLE001 - the rest of the app still works without outlining
+            traceback.print_exc()
+            self.send_error(
+                HTTPStatus.INTERNAL_SERVER_ERROR,
+                "Outlining is not available. It needs the internet the first time",
+            )
+            return
+        if found is None:
+            self.send_error(HTTPStatus.CONFLICT, "Another photo was opened")
+        else:
+            self._send_json(found)
+
+    def _added(self, runs: list[int], areas: list[dict]) -> np.ndarray | None:
+        """Damage a person painted on or outlined, at the size used on screen.
+
+        `runs` is [start, length, start, length, ...]. Each of `areas` has its own runs, and
+        says how to repair it. "fill" is the only way so far, and works like painted-on damage.
+        """
         width, height = shown_size(self.session.photo)
         flat = np.zeros(width * height, bool)
-        for start, length in zip(runs[::2], runs[1::2], strict=True):
-            flat[int(start) : int(start) + int(length)] = True
+        for area in areas:
+            if area["repair"] != "fill":
+                raise ValueError("unknown repair")
+        for some in (runs, *(area["runs"] for area in areas)):
+            for start, length in zip(some[::2], some[1::2], strict=True):
+                if not (0 <= start and 0 < length and start + length <= flat.size):
+                    raise ValueError("damage outside the painting")
+                flat[int(start) : int(start) + int(length)] = True
         return flat.reshape(height, width) if flat.any() else None
 
     def _strength(self, query: str) -> float | None:
