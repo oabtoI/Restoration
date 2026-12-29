@@ -13,6 +13,9 @@ app could understand the picture before repairing it. Now each suspected mark ge
 - **Long slanted lines.** Wood and canvas mostly split straight up or straight across. A long, straight line at a
   slant that also looks like brushwork may be a painted spear, so the app asks about it.
 
+- **Holding Thorough back.** A repair is copied from the paint around it. If Thorough would repair more than 60% of
+  a photo, there is too little left to copy, so it shows Careful's marks instead and says so.
+
 ## Test
 
 We used the 49 paintings from ARTeFACT, with hand-drawn damage labels. Each was searched by the one damage
@@ -30,6 +33,10 @@ The app asks about 1% of the marked area on Careful and 3% on Thorough. These nu
 "Visible" means labelled damage that is clearly lighter or darker than the paint around it. The labels are drawn
 wider than most cracks. Counting every labelled pixel, repairs cover less than before (63% instead of 68% on
 Careful, and 79% instead of 84% on Thorough). Full results are in `results/second_look.json`.
+
+The table leaves out the last check, holding Thorough back. That happens on 2 of the 49 paintings. On those two,
+repairs before the other checks covered 90% and 86% of the visible damage instead of 98%, and repainted 24% and 7% of
+the healthy paint instead of 46% and 25%. The 60% limit was chosen after seeing Anthony, one of the 20 real paintings.
 
 ## The first version was too cautious
 
