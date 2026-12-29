@@ -33,7 +33,7 @@ SMALLEST = {"missing_paint": 30, "thin_lines": 40, "specks": 3}  # pixels of the
 GROW = {"missing_paint": 3, "thin_lines": 2, "specks": 2}  # repairs need to cover soft edges too
 WORN_EDGE = 0.1  # wear fainter than this is left out of a mark
 WORN_SMALLEST = 0.004  # share of the photo
-MOSTLY = 0.5  # with this share of the background worn, suggest repairing all of it
+VERY_WORN = 0.4  # with this share of the background worn, suggest repairing all of it
 LOOK = 700  # pixels on the longest side when DINOv2 describes the parts of a painting
 STRIP, MARGIN = 1024, 32  # the speck model reads a big photo in pieces that overlap
 
@@ -214,7 +214,7 @@ def add_worn(
         share = here.sum() / (areas == area).sum()
         name = "the background" if area == behind else "this part of the painting"
         note = f"{share:.0%} of {name} looks worn."
-        if area == behind and share >= MOSTLY:
+        if area == behind and share >= VERY_WORN:
             note += " Suggestion: repair the whole background in one go."
         marks.append(Mark(new_id, WORN, confidence, (0, 0, 0, 0), int(here.sum()), note))
     where = np.where(found.map > 0, found.map, layer)

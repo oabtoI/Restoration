@@ -179,7 +179,7 @@ def main() -> None:
         unseen = prepare_set(backbone, list(read_group("choose").values()), 320, 99)
         torch.save((train, unseen), saved)
         print(f"{args.examples} practice pictures in {time.time() - started:.0f} s", flush=True)
-    train, unseen = torch.load(saved)
+    train, unseen = torch.load(saved, mmap=True)  # read as needed, since it is about 3 GB
 
     def check(model: WearNet) -> float:
         with torch.inference_mode():

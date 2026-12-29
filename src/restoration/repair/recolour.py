@@ -40,7 +40,8 @@ def recolour(
     """Repair the pixels where `where` is True.
 
     `wear` is how worn each pixel is, `features` is rows x columns x numbers from DINOv2, and
-    nothing is learned from the pixels in `avoid`.
+    nothing is learned from the pixels in `avoid`. An `amount` below 1 repairs less. Above 1, the
+    paint is treated as that many times more worn than it looked.
     """
     if not where.any() or amount <= 0:
         return recorded(image, image, np.zeros(where.shape, np.uint8))
@@ -56,7 +57,7 @@ def recolour(
     light, colour, rough, trust = _borrow(broad, surface, clean, features)
 
     # Fade in with the wear, and at the edge of the approved area so that it leaves no outline.
-    share = _ramp(wear, CLEAR / 2, FULL) * amount
+    share = _ramp(wear * max(1, amount), CLEAR / 2, FULL) * min(1, amount)
     inside = cv2.distanceTransform(where.astype(np.uint8), cv2.DIST_L2, 5)
     share = share * np.clip(inside / max(2.0, longest * 0.006), 0, 1)
 

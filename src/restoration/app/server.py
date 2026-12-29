@@ -215,8 +215,8 @@ class Handler(BaseHTTPRequestHandler):
                 approved = {int(i) for i in wanted["approved"]}
                 added = self._added(wanted.get("added", []))
                 amount = float(wanted.get("amount", 1))
-                if not 0 <= amount <= 1:
-                    raise ValueError("the amount must be from 0 to 1")
+                if not 0 <= amount <= 2:
+                    raise ValueError("the amount must be from 0 to 2")
             except (ValueError, KeyError, TypeError):
                 self.send_error(HTTPStatus.BAD_REQUEST, "Could not read what you approved")
                 return

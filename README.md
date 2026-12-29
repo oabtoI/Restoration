@@ -2,8 +2,8 @@
 
 Finds damage in photographs of historical paintings, then repairs only what a person approves.
 
-**Status:** a first version works from start to finish. It finds missing paint, cracks, specks and faded
-patches, repairs what you approve, and can undo yellowed varnish. It can't find dirt or stains yet.
+**Status:** a first version works from start to finish. It finds missing paint, cracks, specks, faded
+patches and worn paint, repairs what you approve, and can undo yellowed varnish. It can't find dirt or stains yet.
 
 ## Set up
 
@@ -45,6 +45,7 @@ Photos stay on your computer.
 | Finds specks | Ranks a real speck above a look-alike 87% of the time | [specks.md](docs/specks.md) |
 | Repairs approved damage | Keeps over 90% of the paint's texture | [repair.md](docs/repair.md) |
 | Repairs faded patches | Halves the colour error of the old repair, on made-up haze only | [haze.md](docs/haze.md) |
+| Repairs worn paint | Finds 86% of it and removes about a quarter of the colour error, on made-up wear only | [wear.md](docs/wear.md) |
 | Undoes yellowed varnish | Removes about a third of the colour error, on made-up varnish only | [varnish.md](docs/varnish.md) |
 
 ## Data
@@ -167,6 +168,9 @@ python -m restoration.repair.evaluate
 python -m restoration.haze.model --seed 0    # about 15 minutes each
 python -m restoration.haze.model --seed 1
 python -m restoration.haze.evaluate --group test
+python -m restoration.wear.model --seed 0    # about 15 minutes each and 4 GB
+python -m restoration.wear.model --seed 1
+python -m restoration.wear.evaluate --group test
 python -m restoration.app.pack detail_net_healthy    # puts the trained models into the app
 ```
 
@@ -187,7 +191,8 @@ src/restoration/data/duplicates.py   same-artwork check
 src/restoration/marking/             the speck test page
 src/restoration/varnish/             the yellowed varnish model
 src/restoration/haze/                the faded patch model
-src/restoration/repair/              lifts haze and fills in approved damage
+src/restoration/wear/                the worn paint model, and the areas of a painting
+src/restoration/repair/              lifts haze, recolours worn paint and fills in approved damage
 src/restoration/app/                 the before-and-after app, with the trained models
 tests/                               run on every push
 ```

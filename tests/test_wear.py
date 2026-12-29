@@ -94,3 +94,13 @@ def test_the_background_becomes_one_area_only_when_there_is_a_subject():
     landscape = np.repeat([0, 1, 1], [80, 60, 60])[:, None].repeat(200, axis=1)
     same, none = join_background(landscape)
     assert none is None and np.array_equal(same, landscape)
+
+
+def test_a_higher_amount_repairs_thin_wear_more():
+    _, seen, strength, features = worn_scene()
+    thin = strength * 0.4
+    moved = [
+        np.abs(recolour(seen, thin > 0.05, thin, features, amount=a).picture.astype(int) - seen)
+        for a in (0.5, 1, 2)
+    ]
+    assert moved[0].mean() < moved[1].mean() < moved[2].mean()

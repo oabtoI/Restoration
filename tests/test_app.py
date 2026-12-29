@@ -183,7 +183,7 @@ def test_only_what_was_approved_changes_from_start_to_finish(client):
 
 def test_worn_paint_changes_only_where_it_was_approved(client):
     client("/photo", png(photo()))
-    wanted = {"level": "thorough", "approved": [1, 5], "amount": 0.7}
+    wanted = {"level": "thorough", "approved": [1, 5], "amount": 1.5}
     client("/repair", json.dumps(wanted).encode())
     assert json.loads(client("/status"))["error"] == ""
     result = np.asarray(Image.open(io.BytesIO(client("/download?strength=0"))))
@@ -207,10 +207,12 @@ def test_other_websites_and_bad_requests_are_refused(client):
         ("/status", None, {"Origin": "https://example.com"}),
         ("/marks", None, {}),  # no photo yet
         ("/repair", b"{}", {}),
-        ("/repair", b'{"level": "careful", "approved": [], "amount": 9}', {}),
     ]:
         with pytest.raises(urllib.error.HTTPError):
             client(path, body, **headers)
+    client("/photo", png(photo()))
+    with pytest.raises(urllib.error.HTTPError, match="400"):
+        client("/repair", b'{"level": "careful", "approved": [1], "amount": 9}')
 
 
 def test_a_file_that_is_not_a_photo_leaves_the_open_painting_alone(client):
