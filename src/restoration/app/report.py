@@ -204,7 +204,9 @@ def _photo_facts(photo: np.ndarray, original: Original) -> str:
         rows.append(["Worked on", f"A copy shrunk to {width} x {height} pixels"])
     return (
         "<h2>The original photo</h2><p>The app never changes the original file. The fingerprint "
-        "shows whether a file is exactly the one that was opened.</p>" + _table(["", ""], rows)
+        "shows whether a file is exactly the one that was opened.</p><div class=facts>"
+        + _table(["", ""], rows)
+        + "</div>"
     )
 
 
@@ -228,10 +230,18 @@ def _decisions(decision: Decision) -> str:
         yes = sum(m.id in decision.approved for m in marks)
         rows.append([_kind(kind)[0], str(len(marks)), str(yes), str(len(marks) - yes)])
     by_hand = decision.by_hand.mean()
+    shown = [_kind(kind) for kind in dict.fromkeys(m.kind for m in decision.marks.marks)]
+    if by_hand:
+        shown.append(("Added by hand", OTHER_COLOUR))
+    key = "".join(
+        f'<span><i style="background:rgb{colour}"></i>{escape(name)}</span>'
+        for name, colour in shown
+    )
     return (
         "<h2>What was suggested and approved</h2>"
         f"<p>The app looked for damage on its {escape(decision.level.capitalize())} setting. "
-        "A person chose what to repair.</p>"
+        "A person chose what to repair. In the picture of what was suggested, the colours are:</p>"
+        f"<p class=key>{key}</p>"
         + _table(["Kind of damage", "Suggested", "Approved", "Not approved"], rows)
         + (f"<p>Added by hand: {percent(by_hand)} of the photo.</p>" if by_hand else "")
     )
@@ -305,14 +315,18 @@ body { font: 16px/1.5 system-ui, sans-serif; color: #1d1d20; background: #fff; m
 h1 { margin: 0; } h2 { font-size: 20px; margin: 32px 0 8px; }
 table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
 th, td { text-align: left; vertical-align: top; padding: 6px 12px 6px 0;
-  border-bottom: 1px solid #ddd; overflow-wrap: anywhere; }
+  border-bottom: 1px solid #ddd; }
+.facts td { overflow-wrap: anywhere; } details { overflow-x: auto; }
 thead:not(:has(th:not(:empty))) { display: none; }
 .shares { list-style: none; padding: 0; } .shares li { padding: 2px 0 2px 12px; margin: 6px 0;
   border-left: 6px solid #bbb; }
 .shares .recovered { border-color: rgb(0, 114, 178); }
 .shares .guessed { border-color: rgb(230, 97, 0); }
 .pictures { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
-figure { margin: 0; break-inside: avoid; } img { width: 100%; } figcaption { font-size: 14px; }
+figure { margin: 0; break-inside: avoid; } img { width: 100%; }
+figcaption, .key { font-size: 14px; }
+.key span { margin-right: 18px; } .key i { display: inline-block; width: 12px; height: 12px;
+  border-radius: 3px; margin-right: 6px; }
 summary { cursor: pointer; font-size: 20px; font-weight: 600; margin-top: 32px; }
 @media print { * { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
 </style></head><body>
