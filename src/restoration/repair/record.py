@@ -39,7 +39,7 @@ METHODS = {
     How.FILLED: Method(
         "Painted in",
         "The look of the paint around it. The app can't know what was really there. It uses LaMa, "
-        "a general model for filling holes in pictures, which hasn't seen this painting before.",
+        "a general model for filling holes in pictures, which wasn't trained for paintings.",
         guessed=True,
     ),
 }
