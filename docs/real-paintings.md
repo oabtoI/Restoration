@@ -14,24 +14,30 @@ Version tested: `1aa049c`, the before-and-after app with pull requests 9 and 10.
 
 | Rating | Paintings |
 | --- | --- |
-| Would keep | 10 |
-| Needs work | 8 |
-| Worse than before | 2 |
+| Would keep | 8 |
+| Needs work | 9 |
+| Worse than before | 3 |
 
-The ratings are Claude's own view from looking at the pictures. No conservator has checked them. Both settings
-were run, and the better one was rated. That was Careful on 19 of the 20.
+Claude rated all 20 by eye. Arianna then checked 12 of them and lowered two, *Our Lady of Guadalupe* and *Portrait of
+a Youth*, because painted design was lost. The other 8 are still Claude's view. No conservator has checked them. Both
+settings were run, and the better one was rated. That was Careful on 19 of the 20.
 
 ## What goes wrong, worst first
 
 | Problem | Careful | Thorough |
 | --- | --- | --- |
-| Erases painted detail, such as a lance, a gold wreath or a face | 4 | 11 |
+| Erases painted detail, such as a lance, a gold wreath or a face | 5 | 11 |
 | Fills big holes with a blurry smudge | 6 | 10 |
 | Spills past the painting's edge into the wall or frame | 2 | 9 |
 | Misses worn or hazy paint | 4 | 1 |
 | Leaves fine cracks and specks behind | 12 | 1 |
 
 The numbers are paintings out of 20.
+
+Arianna's notes point to the same two problems. The app paints over things the artist meant to be there, such as a
+border pattern, white strokes on a hill, or the light in an eye. And it finds too little: worn skirts, stained
+faces and cracks are left behind. Part of what is left on faces comes from this test, which turns down marks on
+healthy faces. On *Portrait of the Artist* that was 102 of the 104 marks on the face.
 
 ## All 20
 
@@ -51,11 +57,11 @@ The numbers are paintings out of 20.
 | [Moonlight Marine](https://www.metmuseum.org/art/collection/search/11979) | Would keep | Careful | leaves damage behind |
 | [The Presentation in the Temple](https://www.metmuseum.org/art/collection/search/435828) | Needs work | Careful | blurry fill |
 | [Saint Louis of Toulouse](https://www.metmuseum.org/art/collection/search/437850) | Would keep | Careful | blurry fill |
-| [Our Lady of Guadalupe](https://americanart.si.edu/collections/search/artwork/?id=8646) | Would keep | Careful | erases painted detail |
+| [Our Lady of Guadalupe](https://americanart.si.edu/collections/search/artwork/?id=8646) | Worse than before | Careful | erases painted detail |
 | [Saint George](https://www.metmuseum.org/art/collection/search/437558) | Worse than before | Careful | erases painted detail |
 | [The Archangel Raphael and Tobias](https://www.metmuseum.org/art/collection/search/459014) | Needs work | Careful | leaves damage behind, misses worn or hazy paint |
 | [The Entombment](https://www.metmuseum.org/art/collection/search/459022) | Needs work | Careful | leaves damage behind, blurry fill, spills past the edge |
-| [Portrait of a Youth with a Surgical Cut in one Eye](https://www.metmuseum.org/art/collection/search/547768) | Would keep | Careful | leaves damage behind |
+| [Portrait of a Youth with a Surgical Cut in one Eye](https://www.metmuseum.org/art/collection/search/547768) | Needs work | Careful | leaves damage behind, erases painted detail |
 | [Portrait of an elderly lady with a gold wreath](https://www.metmuseum.org/art/collection/search/547859) | Needs work | Careful | erases painted detail, blurry fill, leaves damage behind |
 
 The reasons are in [results/real_damage_ratings.json](../results/real_damage_ratings.json).

@@ -1,10 +1,12 @@
 {
  "app": "1aa049c",
- "judged_by": "Claude, by eye. Arianna's own ratings on the review page count for more.",
+ "judged_by": "Arianna, who checked 12 of the 20 and changed 2. The other 8 are Claude's ratings, by eye.",
  "paintings": {
   "doctor": {
    "setting": "careful",
    "rating": "would keep",
+   "claude_rating": "would keep",
+   "checked_by_arianna": true,
    "why": "The chipped edges, nail holes and scratches are gone, and the face is untouched. Fine cracks and small dark dots remain on the face and shirt.",
    "problems": {
     "careful": [
@@ -16,6 +18,8 @@
   "boy": {
    "setting": "careful",
    "rating": "would keep",
+   "claude_rating": "would keep",
+   "checked_by_arianna": true,
    "why": "Nearly every crack in the background and coat is gone, and the brushwork still looks real. A few faint cracks remain on the face. Thorough wipes out part of the signature, so use Careful here.",
    "problems": {
     "careful": [
@@ -29,6 +33,8 @@
   "oval-man": {
    "setting": "careful",
    "rating": "would keep",
+   "claude_rating": "would keep",
+   "checked_by_arianna": true,
    "why": "Most cracks in the coat and hair are gone. The scraped rim is only partly repaired. Thorough smears the rim into the wall behind it.",
    "problems": {
     "careful": [
@@ -42,6 +48,8 @@
   "young-artist": {
    "setting": "careful",
    "rating": "needs work",
+   "claude_rating": "needs work",
+   "checked_by_arianna": true,
    "why": "Careful fixes only parts of the worn paint, so the streaks still show. Thorough fills more, but leaves soft grey clouds on the coat and moves its edge.",
    "problems": {
     "careful": [
@@ -55,6 +63,8 @@
   "green-shirt": {
    "setting": "thorough",
    "rating": "would keep",
+   "claude_rating": "would keep",
+   "checked_by_arianna": true,
    "why": "The crease lines and most of the cracks are gone, and the face and clothes are unchanged. The yellow varnish was left alone in this test.",
    "problems": {
     "careful": [
@@ -66,6 +76,8 @@
   "warrior": {
    "setting": "careful",
    "rating": "needs work",
+   "claude_rating": "needs work",
+   "checked_by_arianna": true,
    "why": "Many of the small flakes are gone, but the white bloom on the dark paint is still there. Thorough melts the beads and the ornament on the necklace.",
    "problems": {
     "careful": [
@@ -80,6 +92,8 @@
   "walter": {
    "setting": "careful",
    "rating": "would keep",
+   "claude_rating": "would keep",
+   "checked_by_arianna": false,
    "why": "The worst cracks and scratches are gone, and the bottom edge is cleaner. The face is unchanged. Some fine cracks remain.",
    "problems": {
     "careful": [
@@ -91,6 +105,8 @@
   "stable": {
    "setting": "careful",
    "rating": "would keep",
+   "claude_rating": "would keep",
+   "checked_by_arianna": false,
    "why": "Cracks covered the whole picture and are almost all gone. The white chips along the edge are filled, and the thick brushwork survived. This is one of the best results.",
    "problems": {
     "careful": [],
@@ -100,7 +116,9 @@
   "anthony": {
    "setting": "careful",
    "rating": "worse than before",
-   "why": "The app called most of the healthy pale ground missing paint and painted over it. Lines on the right side, the hem and part of the hand are lost, and dark smudges appear. Thorough destroys the top of the saint's head.",
+   "claude_rating": "worse than before",
+   "checked_by_arianna": true,
+   "why": "The app called most of the healthy pale ground missing paint and painted over it. The line design in the background, the hem and part of the hand are lost, and dark smudges appear. Thorough destroys the top of the saint's head.",
    "problems": {
     "careful": [
      "erases painted detail",
@@ -115,6 +133,8 @@
   "angels": {
    "setting": "careful",
    "rating": "needs work",
+   "claude_rating": "needs work",
+   "checked_by_arianna": false,
    "why": "The torn edges look much better, but many scratches and rubbed threads across the figures are still there. Thorough removes more of them, but wipes out the trailing hem of a robe and blurs the canvas edge.",
    "problems": {
     "careful": [
@@ -130,6 +150,8 @@
   "lucy": {
    "setting": "careful",
    "rating": "needs work",
+   "claude_rating": "needs work",
+   "checked_by_arianna": false,
    "why": "The white hole beside the hem is filled neatly. The dark damaged corner of the sky turned into a soft purple smudge, and the chipped edges remain. Thorough blurs the picture's edges into the wall.",
    "problems": {
     "careful": [
@@ -146,6 +168,8 @@
   "moonlight": {
    "setting": "careful",
    "rating": "would keep",
+   "claude_rating": "would keep",
+   "checked_by_arianna": false,
    "why": "Wide cracks ran across the whole sky and both boats, and nearly all are gone. The brushwork still looks real. The best result in the set. A few cracks remain in the water.",
    "problems": {
     "careful": [
@@ -157,6 +181,8 @@
   "temple": {
    "setting": "careful",
    "rating": "needs work",
+   "claude_rating": "needs work",
+   "checked_by_arianna": false,
    "why": "The long scratches and gold-ground cracks are mostly gone and the figures are intact. The lost paint along the bottom became a blurry patch. Thorough turns the bottom into soft dark shapes and paints over the frame.",
    "problems": {
     "careful": [
@@ -172,6 +198,8 @@
   "bishop": {
    "setting": "careful",
    "rating": "would keep",
+   "claude_rating": "would keep",
+   "checked_by_arianna": false,
    "why": "The lost blue around the figure is filled and reads as sky again. The figure is untouched. Up close the new sky is soft and grainy, without real brushwork.",
    "problems": {
     "careful": [
@@ -185,8 +213,10 @@
   },
   "guadalupe": {
    "setting": "careful",
-   "rating": "would keep",
-   "why": "The long split in the wood is mended and the figure is intact. Two small painted details were lost: a dark squiggle above the left flower and part of the chain along the bottom border. Thorough wipes out the angel's face, so don't use it here.",
+   "rating": "worse than before",
+   "claude_rating": "would keep",
+   "checked_by_arianna": true,
+   "why": "The long split in the wood is mended and the figure is intact. But painted design is gone: most of the chain on the lower left border, a dark squiggle above the left flower, and a border dot beside the split. Thorough also wipes out a red flower and the angel's face.",
    "problems": {
     "careful": [
      "erases painted detail"
@@ -201,7 +231,9 @@
   "george": {
    "setting": "careful",
    "rating": "worse than before",
-   "why": "The app took the painted lance for a crack and erased it, along with the horse's face, reins and outline. The fine cracks in the white are gone, but the picture lost its story. The photo is only 700 pixels tall, which makes thin painted lines look like cracks.",
+   "claude_rating": "worse than before",
+   "checked_by_arianna": true,
+   "why": "The app took the painted lance for a crack and erased it, along with the horse's face, reins and outline. It also removed the white strokes on the green hill. The fine cracks in the white are gone, but the picture lost its story. The photo is only 700 pixels tall, which makes thin painted lines look like cracks.",
    "problems": {
     "careful": [
      "erases painted detail"
@@ -215,6 +247,8 @@
   "tobias": {
    "setting": "careful",
    "rating": "needs work",
+   "claude_rating": "needs work",
+   "checked_by_arianna": true,
    "why": "Nothing was harmed, but almost nothing changed. The worn sky and ground, the dark grime and the cracks in the fish are all still there. Thorough finds little more and softens the gold box in the angel's hand.",
    "problems": {
     "careful": [
@@ -231,6 +265,8 @@
   "entombment": {
    "setting": "careful",
    "rating": "needs work",
+   "claude_rating": "needs work",
+   "checked_by_arianna": true,
    "why": "The big pale losses are hidden and the picture is far easier to read. But the fills on the tomb are smudgy, many small losses remain, and the bottom edge is smeared onto the wall. Thorough goes further and looks better from a distance, but it blurs the hands at the left.",
    "problems": {
     "careful": [
@@ -247,11 +283,14 @@
   },
   "youth": {
    "setting": "careful",
-   "rating": "would keep",
-   "why": "The splits through the face are gone, the lashes and brows survived, and the broken edges are tidy. Some small losses remain in the white clothing. Thorough reshapes the edges of the panel and wipes out a painted purple stripe.",
+   "rating": "needs work",
+   "claude_rating": "would keep",
+   "checked_by_arianna": true,
+   "why": "The splits through the face are gone and the broken edges are tidy. But the light spot in the eye on the right was wiped out with the split beside it, so the eye lost its shine. Thorough also blurs the eye, reshapes the panel and wipes out a painted purple stripe.",
    "problems": {
     "careful": [
-     "leaves damage behind"
+     "leaves damage behind",
+     "erases painted detail"
     ],
     "thorough": [
      "erases painted detail",
@@ -262,6 +301,8 @@
   "elderly-lady": {
    "setting": "careful",
    "rating": "needs work",
+   "claude_rating": "needs work",
+   "checked_by_arianna": false,
    "why": "The splits through the face are gone and the wreath and earrings are mostly there. But the app took gold for damage: some of the gold behind the head and a few gold leaves are gone. The brown stain became a smudge. Thorough removes the whole wreath and both earrings.",
    "problems": {
     "careful": [
