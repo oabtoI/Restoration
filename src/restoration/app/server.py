@@ -164,7 +164,12 @@ class Handler(BaseHTTPRequestHandler):
                     "size": shown_size(s.photo),
                     "full_size": s.photo.shape[1::-1],
                     "marks": [
-                        {"id": m.id, "kind": m.kind, "confidence": round(m.confidence, 3)}
+                        {
+                            "id": m.id,
+                            "kind": m.kind,
+                            "confidence": round(m.confidence, 3),
+                            "note": m.note,
+                        }
                         for m in s.analysis.levels[level].marks
                     ],
                     "varnish": round(s.analysis.varnish.depth, 3),

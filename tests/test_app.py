@@ -105,6 +105,10 @@ def test_scattered_wear_in_one_area_is_one_mark_under_the_others():
     assert left[90:140, 50:100].all() and left[90:140, 130:150].all() and left.sum() == 3500
     assert not found.mask({6, 7}).any() and not found.faded({6, 7}).any()
     assert found.map[101, 80] not in (0, 6) and found.map[130, 140] == 6
+    assert "Suggestion" not in found.marks[-2].note
+    strength[60:, :160] = 0.6
+    note = add_worn(with_patch(), strength, areas, 0.4, behind=0).marks[-2].note
+    assert "the background" in note and "Suggestion" in note
     assert found.background()[130, 140] and not found.background()[101, 80]
 
 

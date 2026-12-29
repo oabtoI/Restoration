@@ -4,7 +4,7 @@ import pytest
 
 from restoration.repair.recolour import recolour
 from restoration.varnish.colour import to_lab
-from restoration.wear.areas import find_areas
+from restoration.wear.areas import find_areas, join_background
 from restoration.wear.colour import add_wear, random_grey, random_wear
 
 SKIN, WALL = (205, 165, 125), (45, 42, 34)
@@ -82,3 +82,15 @@ def test_areas_follow_what_is_alike_and_repeat_exactly():
     assert len(np.unique(areas[:, :150])) == 1 and len(np.unique(areas[:, 170:])) == 1
     assert areas[0, 0] != areas[0, -1]
     assert np.array_equal(areas, find_areas(features, (240, 320), count=2))
+
+
+def test_the_background_becomes_one_area_only_when_there_is_a_subject():
+    areas = np.zeros((200, 200), np.int32)
+    areas[:, 100:] = 1
+    areas[60:, 50:150] = 2
+    joined, behind = join_background(areas)
+    assert behind == 0 and set(np.unique(joined)) == {0, 2}
+    assert (joined[areas == 1] == 0).all() and (joined[areas == 2] == 2).all()
+    landscape = np.repeat([0, 1, 1], [80, 60, 60])[:, None].repeat(200, axis=1)
+    same, none = join_background(landscape)
+    assert none is None and np.array_equal(same, landscape)
