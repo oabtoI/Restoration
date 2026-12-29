@@ -51,12 +51,13 @@ def rebuild(
     seed: int = 0,
     side: int = 1024,
     light: float = 0.5,
-    use_reference: bool = True,
+    use_reference: bool = False,
 ) -> Rebuilt:
     """Repaint where `mask` is True. `healthy` marks good paint in the same photo.
 
     `side` is the longest side of the picture the model works on. `use_reference` also shows it
-    the largest clean square of this painting, to copy the brushwork from.
+    the largest clean square of this painting, to copy the brushwork from. It is off because it
+    didn't help in our test.
     """
     for name, area in (("mask", mask), ("healthy", healthy)):
         if area.dtype != bool or area.shape != photo.shape[:2]:
