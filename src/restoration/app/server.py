@@ -14,19 +14,20 @@ import webbrowser
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 
 import cv2
 import numpy as np
 from PIL import Image, ImageCms, ImageOps, UnidentifiedImageError
 
 from restoration.app.analyse import LEVELS, Analysis, analyse
+from restoration.app.pictures import encode, for_screen, map_for_screen, shown_size
+from restoration.app.report import Decision, Original, change_map, report, shares
 from restoration.repair.restore import restore
 from restoration.varnish.colour import remove_varnish
 
 PAGE = Path(__file__).with_name("page.html")
 LONGEST_SIDE = 4000  # bigger photos are shrunk to this, to keep the wait reasonable
-SHOWN_SIDE = 1600  # the size used on screen. Downloads use the full size
 BIGGEST_UPLOAD = 200_000_000
 
 
@@ -40,7 +41,8 @@ class Session:
     def clear(self) -> None:
         self.photo: np.ndarray | None = None
         self.analysis: Analysis | None = None
-        self.repaired: np.ndarray | None = None
+        self.original: Original | None = None
+        self.repaired: Decision | None = None  # the last repair, and what was approved for it
         self.busy = False
         self.status, self.error = "", ""
 
@@ -62,26 +64,31 @@ class Session:
         threading.Thread(target=run, daemon=True).start()
         return True
 
-    def open_photo(self, data: bytes) -> None:
+    def open_photo(self, data: bytes, name: str) -> None:
         self.status = "Opening the photo"
         photo = read_photo(data)  # if this fails, the painting already open stays open
-        self.photo, self.analysis, self.repaired = photo, None, None
+        original = Original.of(data, name)
+        self.analysis = self.repaired = None
+        self.photo, self.original = photo, original
         self.analysis = analyse(self.photo, say=self.say)
 
     def repair(self, level: str, approved: set[int], added: np.ndarray | None) -> None:
         self.say("Repairing")
         marks = self.analysis.levels[level]
         mask, faded = marks.mask(approved), marks.faded(approved)
+        by_hand = np.zeros(mask.shape, bool)
         if added is not None:
             size = mask.shape[::-1]
-            mask |= cv2.resize(added.astype(np.uint8), size, interpolation=cv2.INTER_NEAREST) > 0
-        self.repaired = restore(
+            by_hand = cv2.resize(added.astype(np.uint8), size, interpolation=cv2.INTER_NEAREST) > 0
+            mask |= by_hand
+        repair = restore(
             self.photo,
             mask,
             faded,
             self.analysis.haze,
             lambda done, total: self.say(f"Repairing, part {done} of {total}"),
-        ).picture
+        )
+        self.repaired = Decision(level, marks, frozenset(approved), by_hand, repair)
 
     def say(self, text: str) -> None:
         self.status = text
@@ -106,38 +113,6 @@ def read_photo(data: bytes) -> np.ndarray:
     return np.asarray(photo)
 
 
-def shown_size(image: np.ndarray) -> tuple[int, int]:
-    height, width = image.shape[:2]
-    scale = min(1.0, SHOWN_SIDE / max(height, width))
-    return round(width * scale), round(height * scale)
-
-
-def for_screen(image: np.ndarray) -> bytes:
-    return encode(cv2.resize(image, shown_size(image), interpolation=cv2.INTER_AREA), ".jpg")
-
-
-def map_for_screen(where: np.ndarray, patches: np.ndarray | None = None) -> bytes:
-    """The numbered marks as a picture: the number is red + 256 * green + 65536 * blue."""
-    width, height = shown_size(where)
-    # Take the largest number in each block, so that thin cracks and specks don't disappear.
-    tall, wide = where.shape
-    faded = np.zeros(where.shape, bool) if patches is None else (where == patches) & (where > 0)
-    blocks = np.zeros((height, width), np.int32)
-    # Faded patches go first, so that a thin crack on top of one still shows.
-    for layer in (np.where(faded, where, 0), np.where(faded, 0, where)):
-        found = np.zeros_like(blocks)
-        rows, cols = np.nonzero(layer)
-        np.maximum.at(found, (rows * height // tall, cols * width // wide), layer[rows, cols])
-        blocks = np.where(found > 0, found, blocks)
-    colours = np.stack([blocks & 255, blocks >> 8 & 255, blocks >> 16 & 255], axis=-1)
-    return encode(colours.astype(np.uint8), ".png")
-
-
-def encode(image: np.ndarray, kind: str) -> bytes:
-    options = [cv2.IMWRITE_JPEG_QUALITY, 92] if kind == ".jpg" else []
-    return cv2.imencode(kind, image[..., ::-1], options)[1].tobytes()
-
-
 def varnish_curves(analysis: Analysis, strength: float) -> list[list[int]]:
     """What each brightness of red, green and blue turns into at this varnish strength."""
     greys = np.repeat(np.arange(256, dtype=np.uint8)[None, :, None], 3, axis=2)
@@ -159,7 +134,14 @@ class Handler(BaseHTTPRequestHandler):
         elif s.photo is not None and url.path == "/before":
             self._send(for_screen(s.photo), "image/jpeg")
         elif s.repaired is not None and url.path == "/after":
-            self._send(for_screen(s.repaired), "image/jpeg")
+            self._send(for_screen(s.repaired.repair.picture), "image/jpeg")
+        elif s.repaired is not None and url.path == "/changes":
+            self._send(map_for_screen(s.repaired.repair.certainty().astype(np.int32)), "image/png")
+        elif s.repaired is not None and url.path == "/shares":
+            self._send_json(shares(s.repaired.repair))
+        elif s.repaired is not None and url.path == "/change-map":
+            picture = encode(change_map(s.photo, s.repaired.repair), ".png")
+            self._send(picture, "image/png", download="change-map.png")
         elif s.analysis is None:
             self.send_error(HTTPStatus.NOT_FOUND)
         elif level not in LEVELS:
@@ -179,14 +161,19 @@ class Handler(BaseHTTPRequestHandler):
         elif url.path == "/map":
             marks = s.analysis.levels[level]
             self._send(map_for_screen(marks.map, marks.patches), "image/png")
-        elif url.path in ("/curves", "/download"):
+        elif url.path in ("/curves", "/download", "/report"):
             strength = self._strength(url.query)
             if strength is None:
                 self.send_error(HTTPStatus.BAD_REQUEST, "Strength must be from 0 to 1")
             elif url.path == "/curves":
                 self._send_json(varnish_curves(s.analysis, strength))
+            elif url.path == "/report":
+                page = report(s.photo, s.original, s.repaired, s.analysis.varnish, strength)
+                self._send(
+                    page.encode(), "text/html; charset=utf-8", download="restoration-report.html"
+                )
             else:
-                result = s.photo if s.repaired is None else s.repaired
+                result = s.photo if s.repaired is None else s.repaired.repair.picture
                 picture = encode(remove_varnish(result, s.analysis.varnish, strength), ".png")
                 self._send(picture, "image/png", download="restored.png")
         else:
@@ -201,7 +188,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         body, s = self.rfile.read(length), self.session
         if self.path == "/photo":
-            started = s.start(s.open_photo, body)
+            started = s.start(s.open_photo, body, unquote(self.headers.get("X-File-Name", "")))
         elif self.path == "/repair" and s.analysis is not None:
             try:
                 wanted = json.loads(body)

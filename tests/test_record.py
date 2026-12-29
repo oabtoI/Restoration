@@ -31,3 +31,12 @@ def test_an_undescribed_method_is_refused():
     photo = np.zeros((2, 2, 3), np.uint8)
     with pytest.raises(ValueError, match="99"):
         recorded(photo, photo, np.full((2, 2), 99))
+
+
+def test_two_repairs_in_a_row_keep_every_guess():
+    photo = np.full((1, 4, 3), 100, np.uint8)
+    first = recorded(photo, photo + np.uint8(5), np.array([[0, 1, 2, 2]]))
+    second = recorded(first.picture, first.picture + np.uint8(5), np.array([[1, 2, 1, 0]]))
+    both = first.then(second)
+    assert both.certainty().tolist() == [[RECOVERED, GUESSED, GUESSED, GUESSED]]
+    assert np.array_equal(both.picture, second.picture)

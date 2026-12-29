@@ -1,11 +1,11 @@
 """Say how every repaired pixel got its new colour, and whether that colour is a guess.
 
-A repair returns its picture together with `how`, a map holding one `How` for each pixel. To add a new
-kind of repair, add its methods to `How` and `METHODS`, and write them into the map as you change
-pixels. The app's change map and report then include it without further work.
+A repair returns its picture together with `how`, a map holding one `How` for each pixel. To add a
+new kind of repair, add its methods to `How` and `METHODS`, and write them into the map as you
+change pixels. The app's change map and report then include it without further work.
 
-Recovered means worked out from paint that still shows in the photo at that very spot. Everything else
-is guessed. If a pixel mixes the two, however slightly, record it as guessed.
+Recovered means worked out from paint that still shows in the photo at that very spot. Everything
+else is guessed. If a pixel mixes the two, however slightly, record it as guessed.
 """
 
 from dataclasses import dataclass
@@ -38,8 +38,8 @@ METHODS = {
     ),
     How.FILLED: Method(
         "Painted in",
-        "The look of the paint around it. The app can't know what was really there. It uses LaMa, a "
-        "general model for filling holes in pictures, which wasn't trained for this artist or period.",
+        "The look of the paint around it. The app can't know what was really there. It uses LaMa, "
+        "a general model for filling holes in pictures, which hasn't seen this painting before.",
         guessed=True,
     ),
 }
@@ -57,9 +57,15 @@ class Repair:
             table[how] = GUESSED if method.guessed else RECOVERED
         return table[self.how]
 
+    def then(self, later: "Repair") -> "Repair":
+        """Add a repair that started from this one's picture. Guesses stay guesses."""
+        guess = (self.certainty() == GUESSED) & (later.certainty() == RECOVERED)
+        keep = guess | (later.how == How.UNTOUCHED)
+        return Repair(later.picture, np.where(keep, self.how, later.how))
+
 
 def recorded(photo: np.ndarray, picture: np.ndarray, how: np.ndarray) -> Repair:
-    """Finish a repair. A change that nobody recorded is undone, so the record is always complete."""
+    """Finish a repair. Any change without a record is undone, so the record is always complete."""
     unknown = set(np.unique(how).tolist()) - {How.UNTOUCHED, *METHODS}
     if unknown:
         raise ValueError(f"these repair methods are not described in METHODS: {sorted(unknown)}")
