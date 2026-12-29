@@ -50,6 +50,7 @@ check, and a few minutes to repair if there is a lot to do. Photos stay on your 
 | Repairs approved damage | Keeps over 90% of the paint's texture | [repair.md](docs/repair.md) |
 | Repairs faded patches | Halves the colour error of the old repair, on made-up haze only | [haze.md](docs/haze.md) |
 | Works on real damaged paintings | 8 of 20 repairs worth keeping, judged by eye | [real-paintings.md](docs/real-paintings.md) |
+| Asks before repainting brushwork | Thorough repaints 7% of healthy paint, down from 11%, and asks about marks that might be painted | [second-look.md](docs/second-look.md) |
 | Repairs worn paint | Finds 90% of grey wear and 82% of rubbed threads, set to Thorough, on made-up wear. Still misses some real wear | [wear.md](docs/wear.md) |
 | Shows what changed | Labels every repaired pixel as recovered or guessed | [changes.md](docs/changes.md) |
 | Undoes yellowed varnish | Removes about a third of the colour error, on made-up varnish only | [varnish.md](docs/varnish.md) |
@@ -183,6 +184,7 @@ python -m restoration.wear.model --seed 0    # about 15 minutes each and 4 GB
 python -m restoration.wear.model --seed 1
 python -m restoration.wear.evaluate --group test
 python -m restoration.app.pack detail_net_healthy    # puts the trained models into the app
+python -m restoration.second_look.train      # needs the packed detector
 ```
 
 Run `restoration.varnish.paintings` before `restoration.detector.healthy --choose`, if you rebuild the
@@ -202,6 +204,7 @@ src/restoration/data/duplicates.py   same-artwork check
 src/restoration/marking/             the speck test page
 src/restoration/varnish/             the yellowed varnish model
 src/restoration/haze/                the faded patch model
+src/restoration/second_look/         tells brushwork from damage, and finds thin splits
 src/restoration/wear/                the worn paint model, and the areas of a painting
 src/restoration/repair/              lifts haze, recolours worn paint and fills in approved damage
 src/restoration/select/              outlines what you click, with SAM 2
