@@ -2,6 +2,9 @@
 
 White haze (see `restoration.haze`) is pale and smooth. Wear is a middle grey, so it makes skin
 darker and dark backgrounds lighter, and it breaks up into grain, canvas threads and pale cracks.
+
+Rubbing can also take the paint right off the raised threads of the canvas. The layer below then
+shows in hard-edged streaks and cross-hatching, with sound paint left in between.
 """
 
 import cv2
@@ -55,6 +58,35 @@ def add_wear(
     thick = (strength * (1 + rng.uniform(0.15, 0.6) * grain)).clip(0, 0.97)[..., None]
     layer = grey + (rng.uniform(5, 28) * grain)[..., None]
     return (image * (1 - thick) + layer * thick).clip(0, 255).round().astype(np.uint8)
+
+
+def rub_through(image: np.ndarray, strength: np.ndarray, rng: np.random.Generator) -> np.ndarray:
+    """Bare the layer under the paint along the canvas threads.
+
+    `strength` is the share of the paint that is gone around each point.
+    """
+    shape = strength.shape
+    wide, long = rng.uniform(0.7, 1.8), rng.uniform(6, 30)
+    blobs = _noise(shape, rng.uniform(1.5, 5), rng)
+    pattern = rng.uniform(0.1, 0.45) * blobs / blobs.std()
+    across, down = rng.uniform(0.2, 1, 2)
+    for share, (x, y) in ((across, (long, wide)), (down, (wide, long))):
+        streaks = rng.normal(0, 1, shape).astype(np.float32)
+        streaks = cv2.GaussianBlur(streaks, (0, 0), sigmaX=x, sigmaY=y)
+        pattern += share * streaks / streaks.std()
+    # The value that this share of the pattern lies above, for every share from 0 to 1.
+    limits = np.quantile(pattern[::3, ::3], np.linspace(1, 0, 101))
+    limit = np.interp(strength, np.linspace(0, 1, 101), limits).astype(np.float32)
+    bare = (0.5 + (pattern - limit) / rng.uniform(0.2, 0.8)).clip(0, 1) * (strength > 0)
+    here = strength > 0.2
+    paint = image[here].mean(0) if here.any() else image.mean((0, 1))
+    for _ in range(20):  # a layer that looks just like the paint would not show
+        below = rng.uniform(35, 205) + np.array([1, 0, -1]) * rng.uniform(-6, 32)
+        if abs(below.mean() - paint.mean()) > 22:
+            break
+    below = below + (rng.uniform(2, 9) * _noise(shape, rng.uniform(0.8, 2.5), rng))[..., None]
+    bare = (bare * rng.uniform(0.6, 1))[..., None]
+    return (image * (1 - bare) + below * bare).clip(0, 255).round().astype(np.uint8)
 
 
 def _threads(shape: tuple[int, int], rng: np.random.Generator) -> np.ndarray:
