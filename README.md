@@ -2,8 +2,8 @@
 
 Finds damage in photographs of historical paintings, then repairs only what a person approves.
 
-**Status:** a first version works from start to finish. It finds missing paint, cracks and specks, repairs
-what you approve, and can undo yellowed varnish. It can't find dirt or stains yet.
+**Status:** a first version works from start to finish. It finds missing paint, cracks, specks and faded
+patches, repairs what you approve, and can undo yellowed varnish. It can't find dirt or stains yet.
 
 ## Set up
 
@@ -44,6 +44,7 @@ Photos stay on your computer.
 | Leaves healthy paint alone | Wrongly flags 0.3% of it as missing paint, set to Careful | [false-alarms.md](docs/false-alarms.md) |
 | Finds specks | Ranks a real speck above a look-alike 87% of the time | [specks.md](docs/specks.md) |
 | Repairs approved damage | Keeps over 90% of the paint's texture | [repair.md](docs/repair.md) |
+| Repairs faded patches | Halves the colour error of the old repair, on made-up haze only | [haze.md](docs/haze.md) |
 | Undoes yellowed varnish | Removes about a third of the colour error, on made-up varnish only | [varnish.md](docs/varnish.md) |
 
 ## Data
@@ -163,6 +164,9 @@ python -m restoration.varnish.model --seed 0 --steps 2500
 python -m restoration.varnish.model --seed 1 --steps 2500
 python -m restoration.varnish.evaluate
 python -m restoration.repair.evaluate
+python -m restoration.haze.model --seed 0    # about 15 minutes each
+python -m restoration.haze.model --seed 1
+python -m restoration.haze.evaluate --group test
 python -m restoration.app.pack detail_net_healthy    # puts the trained models into the app
 ```
 
@@ -182,7 +186,8 @@ src/restoration/data/artefact.py     dataset index and loading
 src/restoration/data/duplicates.py   same-artwork check
 src/restoration/marking/             the speck test page
 src/restoration/varnish/             the yellowed varnish model
-src/restoration/repair/              fills in approved damage
+src/restoration/haze/                the faded patch model
+src/restoration/repair/              lifts haze and fills in approved damage
 src/restoration/app/                 the before-and-after app, with the trained models
 tests/                               run on every push
 ```

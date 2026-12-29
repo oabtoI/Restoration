@@ -1,1 +1,1 @@
-{"careful": {"missing_paint": 0.566, "thin_lines": 0.178, "specks": 0.5}, "thorough": {"missing_paint": 0.285, "thin_lines": 0.178, "specks": 0.3}}
+{"careful": {"missing_paint": 0.566, "thin_lines": 0.178, "specks": 0.5, "faded_patches": 0.4}, "thorough": {"missing_paint": 0.285, "thin_lines": 0.178, "specks": 0.3, "faded_patches": 0.25}}
