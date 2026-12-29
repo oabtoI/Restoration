@@ -12,6 +12,7 @@ import numpy as np
 
 from restoration.haze.colour import lift_haze
 from restoration.repair.fill import fill
+from restoration.repair.record import How, Repair, recorded
 
 EDGE = 0.1  # haze fainter than this is left alone
 SHOWS, HIDDEN = 0.2, 0.4  # lift haze weaker than the first, fill past the second, blend between
@@ -30,12 +31,14 @@ def restore(
     faded: np.ndarray | None = None,
     haze: Haze | None = None,
     progress=None,
-) -> np.ndarray:
+) -> Repair:
     """Only pixels in `damage` or `faded` can change."""
+    how = np.where(damage, How.FILLED, How.UNTOUCHED)
     if faded is None or haze is None or not faded.any():
-        return fill(image, damage, progress)
+        return recorded(image, fill(image, damage, progress), how)
     # Fade in from the edge, so that the repair has no visible outline.
     strength = np.where(faded, haze.strength * _ramp(haze.strength, EDGE, 2 * EDGE), 0)
+    how[faded & ~damage] = How.HAZE_LIFTED
     result = lift_haze(image, strength.astype(np.float32), haze.colour)
     if damage.any():
         result = fill(result, damage, progress)
@@ -44,6 +47,7 @@ def restore(
     brush = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (side, side))
     thickest = cv2.GaussianBlur(cv2.dilate(strength.astype(np.float32), brush), (0, 0), side / 6)
     guess = np.where(faded, _ramp(thickest, SHOWS, HIDDEN), 0)[..., None]
+    how[guess[..., 0] > 0] = How.FILLED
     if guess.any():
         # Learn only from clear paint. Any haze left at the edge of a hole would spread into it.
         unsure = damage | (cv2.dilate(faded.astype(np.uint8), brush) > 0)
@@ -53,9 +57,7 @@ def restore(
             )
         result = (result * (1 - guess) + fill(image, unsure, progress) * guess).round()
         result = result.astype(np.uint8)
-    keep = ~(damage | faded)
-    result[keep] = image[keep]
-    return result
+    return recorded(image, result, how)
 
 
 def _ramp(value: np.ndarray, low: float, high: float) -> np.ndarray:

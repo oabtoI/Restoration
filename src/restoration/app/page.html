@@ -6,7 +6,7 @@
 <title>Restoration</title>
 <link rel="icon" href="data:,">
 <style>
-  :root { color-scheme: dark; --missing: #ff5a4f; --lines: #ffc247; --specks: #4fc3ff; --faded: #5fe0a0; --added: #c08bff; }
+  :root { color-scheme: dark; --missing: #ff5a4f; --lines: #ffc247; --specks: #4fc3ff; --faded: #5fe0a0; --worn: #ff9ad5; --added: #c08bff; --recovered: #3fa0e8; --guessed: #ff8a2b; }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   body { margin: 0; height: 100vh; display: grid; grid-template-columns: 310px 1fr; font: 15px/1.45 system-ui, sans-serif; background: #19191b; color: #ededf0; }
@@ -26,6 +26,15 @@
   .kind i { width: 14px; height: 14px; border-radius: 4px; }
   .kind button { padding: 3px 10px; font-size: 13.5px; }
   .kind .quiet { grid-column: 2 / 4; }
+  .kind details { grid-column: 2 / 4; font-size: 13.5px; }
+  .kind summary { cursor: pointer; color: #b4b4bc; }
+  .item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 6px; margin: 0 -6px; border-radius: 6px; font-size: 13.5px; }
+  .item:hover, .item:focus-within { background: #33333a; }
+  .item button { padding: 2px 10px; font-size: 13.5px; }
+  .row.pair { flex-wrap: nowrap; align-items: center; }
+  .row.pair button { padding: 4px 9px; font-size: 13px; white-space: nowrap; }
+  .card { margin-top: 10px; padding: 12px; background: #2b2b30; border: 1px solid #45454d; border-radius: 10px; display: flex; flex-direction: column; gap: 10px; }
+  .card > div > button { font-size: 13.5px; padding: 6px 12px; }
   input[type=range] { width: 100%; accent-color: #6aa7ff; margin: 6px 0 2px; }
   .ends { display: flex; justify-content: space-between; }
   .row { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -41,7 +50,7 @@
   #empty:disabled { opacity: 1; cursor: progress; }
   #empty strong { font-size: 22px; }
   #dropCover { position: fixed; inset: 0; z-index: 1; display: grid; place-items: center; padding: 20px; background: #131a29f7; border: 4px dashed #8bb8ff; font-size: 26px; font-weight: 600; text-align: center; pointer-events: none; }
-  #message { min-height: 1.45em; font-weight: 600; }
+  #message { min-height: 1.45em; flex-shrink: 0; font-weight: 600; }
   @media (max-width: 760px) { body { grid-template-columns: 1fr; height: auto; } }
 </style>
 </head>
@@ -53,7 +62,12 @@
 
   <section id="damage" hidden>
     <h2>Suspected damage</h2>
-    <p class="quiet" style="margin-bottom:8px">Click a mark to approve it. Only approved marks, shown solid, will be repaired.</p>
+    <p class="quiet" style="margin-bottom:8px">Click a mark to approve it. Only what you approve, shown solid, will be repaired.</p>
+    <div class="row pair" style="margin-bottom:10px" role="group" aria-label="What a click approves">
+      <span class="quiet">A click picks</span>
+      <button id="byGroup" aria-pressed="true">A group</button>
+      <button id="byMark" aria-pressed="false">One mark</button>
+    </div>
     <div id="kinds"></div>
     <div class="row" style="margin-top:10px">
       <button id="careful" aria-pressed="true">Careful</button>
@@ -63,11 +77,37 @@
     <h2 style="margin-top:16px">Anything missed?</h2>
     <div class="row">
       <button id="pick" aria-pressed="true">Click marks</button>
+      <button id="outline" aria-pressed="false">Outline an area</button>
       <button id="brush" aria-pressed="false">Paint damage</button>
       <button id="erase" aria-pressed="false">Erase paint</button>
     </div>
     <div id="sizeBox" hidden><label for="size">Brush size</label><input type="range" id="size" min="2" max="60" value="12"></div>
+    <div id="outlineBox" class="card" hidden>
+      <p id="outlineText" class="quiet"></p>
+      <div id="outlineChoices" style="display:none">
+        <div class="row pair" role="group" aria-label="Size of the outline">
+          <button id="smaller">Smaller</button>
+          <button id="larger">Larger</button>
+          <button id="cancelOutline">Cancel</button>
+        </div>
+        <div class="row pair" role="group" aria-label="What the next click does">
+          <span class="quiet">Next click</span>
+          <button id="clickAdds" aria-pressed="true">Adds</button>
+          <button id="clickLeaves" aria-pressed="false">Leaves out</button>
+        </div>
+        <button id="approveInside"></button>
+        <button id="approveArea">Repaint the whole area</button>
+        <p class="quiet" id="areaWarning"></p>
+      </div>
+    </div>
+    <div id="areas" style="margin-top:8px"></div>
   </section>
+
+  <div id="amountBox" hidden>
+    <label for="amount">How strongly to repair worn paint</label>
+    <input type="range" id="amount" min="0.2" max="2" step="0.1" value="1">
+    <div class="ends quiet"><span>A little</span><span>Extra strong</span></div>
+  </div>
 
   <button class="main" id="repair" hidden disabled>Repair</button>
 
@@ -83,9 +123,20 @@
     <div class="row">
       <button id="showMarks" aria-pressed="true">Marks</button>
       <button id="showCompare" aria-pressed="false">Before and after</button>
+      <button id="showChanges" aria-pressed="false">What changed</button>
     </div>
-    <p style="margin-top:12px"><button id="save">Save full-size picture</button></p>
-    <p class="quiet" style="margin-top:8px">Repairs are a believable guess at what was there, not the artist’s original paint.</p>
+    <div id="changes" style="margin-top:10px" hidden>
+      <div class="kind"><i style="background:var(--recovered)"></i><span>Recovered</span><span id="recoveredShare"></span><span class="quiet">Worked out from paint that still shows. The colours are an estimate.</span></div>
+      <div class="kind"><i style="background:var(--guessed)"></i><span>Guessed</span><span id="guessedShare"></span><span class="quiet">Painted in to match the paint around it. The app can’t know what was there.</span></div>
+      <p class="quiet">Everything else is the photo, unrepaired.<span id="varnishNote"> Removing yellowing shifts the colours of the whole picture, which isn’t shown here.</span></p>
+    </div>
+    <h2 style="margin-top:16px">Save</h2>
+    <div class="row">
+      <button id="save">Picture</button>
+      <button id="saveMap">Change map</button>
+      <button id="saveReport">Report</button>
+    </div>
+    <p class="quiet" style="margin-top:8px">The report lists what was suggested, approved and changed. Guessed areas are believable, but they aren’t the artist’s original paint.</p>
   </section>
 </aside>
 <main>
@@ -111,9 +162,13 @@ const KINDS = {
   thin_lines: { name: "Cracks and scratches", colour: [255, 194, 71], css: "--lines" },
   specks: { name: "Specks", colour: [79, 195, 255], css: "--specks" },
   faded_patches: { name: "Faded patches", colour: [95, 224, 160], css: "--faded" },
+  worn_paint: { name: "Worn paint", colour: [255, 154, 213], css: "--worn" },
 };
 let W = 0, H = 0, marks = [], byId = [], ids = null, added = null, approved = new Set();
-let before = null, after = null, curves = null, view = "marks", tool = "pick", split = 0.5, busy = false, hovered = 0, level = "careful";
+let groups = [], groupOf = [], byGroup = true, shownGroup = null;
+// What a person approved with an outline. `repair` says how to repair one, and "fill" (repaint all of it) is the only way so far.
+let areas = [], areaMap = null, nextArea = 1, pending = null, leaveOut = false, outlining = false, clicked = 0;
+let before = null, after = null, changes = null, curves = null, view = "marks", tool = "pick", split = 0.5, busy = false, hovered = 0, level = "careful";
 
 const say = text => { $("message").textContent = text; if (busy) $("dropTitle").textContent = text; };
 async function get(url, options) {
@@ -155,10 +210,10 @@ $("empty").onclick = () => $("file").click();
 function openPhoto(file) {
   work(async () => {
     say("Opening the photo…");
-    await get("/photo", { method: "POST", body: file });
+    await get("/photo", { method: "POST", body: file, headers: { "X-File-Name": encodeURIComponent(file.name) } });
     await finish();
     const info = await loadMarks("careful");
-    added = new Uint8Array(W * H); after = null; curves = null; finalCache = null;
+    added = new Uint8Array(W * H); areaMap = new Uint8Array(W * H); areas = []; nextArea = 1; pending = null; after = changes = null; curves = null; finalCache = null;
     before = await pixels("/before");
     for (const c of [$("picture"), $("overlay")]) { c.width = W; c.height = H; }
     $("empty").hidden = true; $("stage").hidden = false;
@@ -205,14 +260,45 @@ async function loadMarks(name) {
   const map = (await pixels("/map?level=" + name)).data;
   [W, H] = info.size; level = name; approved = new Set(); hovered = 0;
   marks = info.marks; byId = []; for (const m of marks) byId[m.id] = m;
+  groups = info.groups; groupOf = []; shownGroup = null; for (const g of groups) for (const id of g.marks) groupOf[id] = g;
   ids = new Int32Array(W * H);
   for (let i = 0; i < ids.length; i++) ids[i] = map[4 * i] | map[4 * i + 1] << 8 | map[4 * i + 2] << 16;
   return info;
 }
-function countMarks() { say(marks.length ? `Found ${marks.length} possible marks.` : "No damage found."); }
+const plural = (n, thing) => `${n} ${thing}${n === 1 ? "" : "s"}`;
+function countMarks() { say(marks.length ? `Found ${plural(marks.length, "possible mark")}` + (groups.length < marks.length ? `, in ${plural(groups.length, "group")}.` : ".") : "No damage found."); }
 for (const name of ["careful", "thorough"]) $(name).onclick = () => {
   if (name !== level) work(async () => { await loadMarks(name); view = "marks"; countMarks(); });
 };
+
+function toggleMarks(list) {
+  const every = list.every(id => approved.has(id));
+  for (const id of list) every ? approved.delete(id) : approved.add(id);
+  changed();
+}
+function groupList(kind, ready) {
+  const mine = groups.filter(g => g.kind === kind), list = document.createElement("details");
+  const title = document.createElement("summary"); title.textContent = plural(mine.length, "group");
+  list.append(title); list.open = openLists.has(kind);
+  list.ontoggle = () => { list.open ? openLists.add(kind) : openLists.delete(kind); };
+  for (const g of mine) {
+    const row = document.createElement("div"); row.className = "item";
+    const chosen = g.marks.filter(id => approved.has(id)).length;
+    const name = document.createElement("span");
+    name.textContent = `${g.place[0].toUpperCase() + g.place.slice(1)}, ${chosen ? `${chosen} of ` : ""}${plural(g.marks.length, "mark")}`;
+    if (byId[g.marks[0]].note) name.textContent += `. ${byId[g.marks[0]].note}`;
+    const button = document.createElement("button");
+    button.textContent = chosen === g.marks.length ? "Reject" : "Approve"; button.disabled = !ready;
+    button.setAttribute("aria-label", `${button.textContent} ${KINDS[kind].name.toLowerCase()}, ${name.textContent}`);
+    button.onclick = () => { focusAfter = [kind, mine.indexOf(g)]; toggleMarks(g.marks); };
+    const show = on => () => { const next = on ? g : null; if (shownGroup !== next) { shownGroup = next; draw(); } };
+    row.onpointerenter = row.onfocusin = show(true); row.onpointerleave = row.onfocusout = show(false);
+    row.append(name, button); list.append(row);
+  }
+  return list;
+}
+const openLists = new Set();
+let focusAfter = null;  // the lists are rebuilt after each click, so the keyboard has to be put back
 
 function refresh() {
   const ready = !!before && !busy;
@@ -234,22 +320,107 @@ function refresh() {
     const count = document.createElement("span"); count.className = "quiet";
     count.textContent = all.length ? `${chosen} of ${all.length} approved` : "None";
     if (kind === "faded_patches" && all.length) count.textContent += ". Clears thin white haze, and rebuilds the paint where the haze is thick. Approve the cracks on it too.";
+    if (kind === "worn_paint" && all.length) count.textContent += ". Keeps the light and dark, and replaces the grey with colour from similar clean paint. " + all.filter(m => m.note.includes("Suggestion")).map(m => m.note).join(" ");
     box.append(dot, name, toggle, count);
+    if (groups.filter(g => g.kind === kind).length > 1) box.append(groupList(kind, ready));
+    box.dataset.kind = kind;
     return box;
   }));
-  const some = marks.some(m => approved.has(m.id)) || (added && added.includes(1));
+  if (focusAfter) {
+    const [kind, n] = focusAfter; focusAfter = null;
+    $("kinds").querySelectorAll(`[data-kind=${kind}] .item button`)[n]?.focus();
+  }
+  refreshAreas(ready);
+  const some = areas.length || marks.some(m => approved.has(m.id)) || (added && added.includes(1));
   $("repair").disabled = !ready || !some;
+  $("amountBox").hidden = !marks.some(m => m.kind === "worn_paint" && approved.has(m.id));
+  $("amount").disabled = !ready;
   $("save").disabled = !ready;
   $("levelText").textContent = level === "careful"
     ? "Fewest false alarms. Best for a painting in good condition."
     : "Finds more, with more false alarms. Best for a badly damaged painting. Switching clears what you approved.";
   $("showCompare").disabled = !after && !+$("varnish").value;
-  for (const [id, on] of [["showMarks", view === "marks"], ["showCompare", view === "compare"], ["careful", level === "careful"], ["thorough", level === "thorough"], ["pick", tool === "pick"], ["brush", tool === "brush"], ["erase", tool === "erase"]]) $(id).setAttribute("aria-pressed", on);
+  $("showChanges").disabled = !changes;
+  $("saveMap").disabled = !ready || !changes;
+  $("saveReport").disabled = !ready || $("showCompare").disabled;
+  $("changes").hidden = view !== "changes";
+  $("varnishNote").hidden = !+$("varnish").value;
+  for (const [id, on] of [["showMarks", view === "marks"], ["showCompare", view === "compare"], ["showChanges", view === "changes"], ["careful", level === "careful"], ["thorough", level === "thorough"], ["byGroup", byGroup], ["byMark", !byGroup], ["pick", tool === "pick"], ["outline", tool === "outline"], ["brush", tool === "brush"], ["erase", tool === "erase"]]) $(id).setAttribute("aria-pressed", on);
   for (const id of ["divider", "tagBefore", "tagAfter"]) $(id).hidden = view !== "compare";
-  $("overlay").style.cursor = view === "compare" ? "ew-resize" : tool === "pick" ? "pointer" : "crosshair";
+  $("overlay").style.cursor = view === "compare" ? "ew-resize" : view === "changes" ? "default" : tool === "pick" ? "pointer" : "crosshair";
   draw();
 }
 function changed() { refresh(); }
+
+function refreshAreas(ready) {
+  $("outlineBox").hidden = tool !== "outline";
+  $("outlineChoices").style.display = pending ? "contents" : "none";
+  $("outlineText").textContent = outlining ? "Working on it…" : pending
+    ? `This outline covers ${percent(pending.choices[pending.pick].share)} of the painting. Click again to change it, or choose what to do.`
+    : "Click something on the painting to outline it.";
+  if (pending) {
+    const free = ready && !outlining, marked = markedInside().share, share = pending.choices[pending.pick].share;
+    $("smaller").disabled = !free || pending.pick === 0;
+    $("larger").disabled = !free || pending.pick === pending.choices.length - 1;
+    $("approveInside").disabled = !free || !marked;
+    $("approveInside").textContent = marked ? "Repair only the marks inside" : "No marks inside";
+    $("approveArea").disabled = !free || !share;
+    $("areaWarning").textContent = "Repainting replaces everything inside the outline with a guess made from the paint around it."
+      + (share > 0.03 ? " This area is large, so any good paint in it would be lost too." : "");
+    $("clickAdds").setAttribute("aria-pressed", !leaveOut); $("clickLeaves").setAttribute("aria-pressed", leaveOut);
+  }
+  $("areas").replaceChildren(...areas.map(area => {
+    const row = document.createElement("div"); row.className = "item";
+    const name = document.createElement("span"); name.textContent = `${area.name}: ${area.what}, ${percent(area.share)}`;
+    const remove = document.createElement("button"); remove.textContent = "Remove"; remove.disabled = !ready;
+    remove.setAttribute("aria-label", `Remove ${area.name}`);
+    remove.onclick = () => { areas = areas.filter(a => a !== area); paintAreas(); refresh(); };
+    row.append(name, remove);
+    return row;
+  }));
+}
+function fromRuns(runs, into = new Uint8Array(W * H)) {
+  for (let i = 0; i < runs.length; i += 2) into.fill(1, runs[i], runs[i] + runs[i + 1]);
+  return into;
+}
+function paintAreas() { areaMap = new Uint8Array(W * H); for (const a of areas) fromRuns(a.runs, areaMap); }
+// Only the marked damage inside the outline, cut off at its edge. Faded patches need a repair of their own.
+const FILLED = ["missing_paint", "thin_lines", "specks"];
+function markedInside() {
+  const runs = [], mask = pending.mask;
+  const wanted = i => mask[i] && FILLED.includes(byId[ids[i]]?.kind);
+  let count = 0;
+  for (let i = 0; i < ids.length; i++) if (wanted(i)) { const start = i; while (i < ids.length && wanted(i)) i++; runs.push(start, i - start); count += i - start; }
+  return { runs, share: count / ids.length };
+}
+function addArea({ runs, share }, what) {
+  areas.push({ name: `Area ${nextArea++}`, what, runs, share, repair: "fill" });
+  dropOutline(); paintAreas(); say("Approved."); refresh();
+}
+async function askOutline(clicks) {
+  // Sends every click so far. An answer to an older click, or for another photo, is thrown away.
+  const turn = ++clicked, photo = before;
+  outlining = true; refresh();
+  try {
+    const found = await (await get("/outline", { method: "POST", body: JSON.stringify({ clicks }) })).json();
+    if (turn !== clicked || photo !== before) return;
+    if (clicks.length) { pending = { ...found, clicks }; choose(found.best); say(""); }
+  } catch (error) {
+    if (turn === clicked) say("Couldn’t outline that: " + error.message);
+  } finally {
+    if (turn === clicked) { outlining = false; refresh(); }
+  }
+}
+function choose(n) { pending.pick = n; pending.mask = fromRuns(pending.choices[n].runs); }
+function dropOutline() { clicked++; outlining = false; pending = null; leaveOut = false; }
+$("smaller").onclick = () => { choose(pending.pick - 1); refresh(); };
+$("larger").onclick = () => { choose(pending.pick + 1); refresh(); };
+$("cancelOutline").onclick = () => { dropOutline(); refresh(); };
+$("clickAdds").onclick = () => { leaveOut = false; refresh(); };
+$("clickLeaves").onclick = () => { leaveOut = true; refresh(); };
+$("approveInside").onclick = () => addArea(markedInside(), "marks only");
+$("approveArea").onclick = () => addArea(pending.choices[pending.pick], "repaint all");
+addEventListener("keydown", event => { if (event.key === "Escape" && pending && !busy) { dropOutline(); refresh(); } });
 
 function finalPixels() {
   const source = after || before;
@@ -271,15 +442,34 @@ function draw() {
     $("divider").style.left = `calc(${split * 100}% - 1px)`;
     return;
   }
+  const lit = new Set(shownGroup ? shownGroup.marks : hovered ? under(hovered) : []), outlined = pending?.mask;
   const layer = over.createImageData(W, H), d = layer.data;
+  if (view === "changes") {
+    const colours = [null, [63, 160, 232], [255, 138, 43]];  // recovered, guessed
+    for (let i = 0; i < changes.length; i += 4) {
+      const [r, g, b] = colours[changes[i]] || [0, 0, 0];
+      d[i] = r; d[i + 1] = g; d[i + 2] = b; d[i + 3] = changes[i] ? 215 : 110;
+    }
+    over.putImageData(layer, 0, 0);
+    return;
+  }
   for (let i = 0; i < ids.length; i++) {
     const m = byId[ids[i]];
     let colour = null, solid = 0;
-    if (added[i]) { colour = [192, 139, 255]; solid = 190; }
-    else if (m) { colour = KINDS[m.kind].colour; solid = approved.has(m.id) ? 215 : 95; if (m.id === hovered) solid = Math.min(255, solid + 70); }
+    if (added[i] || areaMap[i]) { colour = [192, 139, 255]; solid = 190; }
+    else if (m) { colour = KINDS[m.kind].colour; solid = approved.has(m.id) ? 215 : 95; if (lit.has(m.id)) solid = Math.min(255, solid + 70); }
+    if (outlined?.[i]) {
+      const x = i % W, edge = x < 2 || x > W - 3 || !outlined[i - 1] || !outlined[i + 1] || !outlined[i - 2] || !outlined[i + 2] || !outlined[i - W] || !outlined[i + W] || !outlined[i - 2 * W] || !outlined[i + 2 * W];
+      if (edge) { colour = [255, 255, 255]; solid = 255; }
+      else if (!colour) { colour = [255, 255, 255]; solid = 60; }
+    }
     if (colour) { d[4 * i] = colour[0]; d[4 * i + 1] = colour[1]; d[4 * i + 2] = colour[2]; d[4 * i + 3] = solid; }
   }
   over.putImageData(layer, 0, 0);
+  if (pending) for (const [x, y, keep] of pending.clicks) {
+    over.beginPath(); over.arc(x, y, Math.max(5, W / 220), 0, 2 * Math.PI);
+    over.fillStyle = keep ? "#2f6fe0" : "#d33a2f"; over.fill(); over.lineWidth = 2; over.strokeStyle = "#fff"; over.stroke();
+  }
 }
 
 function place(event) {
@@ -297,6 +487,7 @@ function markAt(x, y) {
   }
   return null;
 }
+const under = id => byGroup && groupOf[id] ? groupOf[id].marks : [id];
 let last = null;
 function stroke(x, y) {
   const r = +$("size").value, value = tool === "brush" ? 1 : 0, [fx, fy] = last || [x, y];
@@ -310,11 +501,14 @@ function stroke(x, y) {
   last = [x, y];
 }
 $("overlay").onpointerdown = event => {
-  if (busy) return;
+  if (busy || view === "changes") return;
   $("overlay").setPointerCapture(event.pointerId);
   const [x, y] = place(event);
   if (view === "compare") { split = Math.min(1, Math.max(0, x / W)); last = [x, y]; draw(); }
-  else if (tool === "pick") { const m = markAt(x, y); if (m) { approved.has(m.id) ? approved.delete(m.id) : approved.add(m.id); changed(); } }
+  else if (tool === "pick") { const m = markAt(x, y); if (m) toggleMarks(under(m.id)); }
+  else if (tool === "outline") {
+    if (!outlining && x >= 0 && y >= 0 && x < W && y < H) askOutline([...(pending?.clicks || []), [x, y, !(leaveOut || event.altKey)]]);
+  }
   else { last = null; stroke(x, y); draw(); }
 };
 $("overlay").onpointermove = event => {
@@ -325,18 +519,27 @@ $("overlay").onpointermove = event => {
   else if (view === "marks" && tool === "pick") { const id = markAt(x, y)?.id || 0; if (id !== hovered) { hovered = id; draw(); } }
 };
 $("overlay").onpointerup = () => { if (last) { last = null; refresh(); } };
-function setTool(name) { tool = name; view = "marks"; $("sizeBox").hidden = name === "pick"; refresh(); }
-for (const name of ["pick", "brush", "erase"]) $(name).onclick = () => setTool(name);
+function setTool(name) {
+  if (tool === "outline" && name !== tool) dropOutline();
+  const getReady = name === "outline" && tool !== name;
+  tool = name; view = "marks"; hovered = 0; $("sizeBox").hidden = name !== "brush" && name !== "erase"; refresh();
+  if (getReady) askOutline([]);
+}
+for (const [id, on] of [["byGroup", true], ["byMark", false]]) $(id).onclick = () => { byGroup = on; if (tool !== "pick") setTool("pick"); else refresh(); };
+for (const name of ["pick", "outline", "brush", "erase"]) $(name).onclick = () => setTool(name);
 $("showMarks").onclick = () => { view = "marks"; refresh(); };
 $("showCompare").onclick = () => { view = "compare"; refresh(); };
+$("showChanges").onclick = () => { view = "changes"; refresh(); };
 
 $("repair").onclick = () => work(async () => {
   const runs = [];
   for (let i = 0; i < added.length; i++) if (added[i]) { const start = i; while (i < added.length && added[i]) i++; runs.push(start, i - start); }
   const chosen = marks.filter(m => approved.has(m.id)).map(m => m.id);
-  await get("/repair", { method: "POST", body: JSON.stringify({ level, approved: chosen, added: runs }) });
+  await get("/repair", { method: "POST", body: JSON.stringify({ level, approved: chosen, added: runs, areas: areas.map(({ runs, repair }) => ({ runs, repair })), amount: +$("amount").value }) });
   await finish();
-  after = await pixels("/after"); finalCache = null; view = "compare"; split = 0.5;
+  const share = await (await get("/shares")).json();
+  for (const name of ["recovered", "guessed"]) $(name + "Share").textContent = percent(share[name]);
+  after = await pixels("/after"); changes = (await pixels("/changes")).data; finalCache = null; view = "compare"; split = 0.5;
   say("Repaired. Drag the line to compare.");
 });
 let asked = 0;
@@ -348,7 +551,11 @@ $("varnish").oninput = async () => {
     curves = answer; finalCache = null; view = strength || after ? "compare" : "marks"; refresh();
   } catch (error) { say("Something went wrong: " + error.message); }
 };
-$("save").onclick = () => { const a = document.createElement("a"); a.href = "/download?strength=" + $("varnish").value; a.download = "restored.png"; a.click(); };
+const percent = share => share === 0 ? "None" : share < 0.001 ? "under 0.1%" : (100 * share).toFixed(1) + "%";
+function download(url, name) { const a = document.createElement("a"); a.href = url; a.download = name; a.click(); }
+$("save").onclick = () => download("/download?strength=" + $("varnish").value, "restored.png");
+$("saveMap").onclick = () => download("/change-map", "change-map.png");
+$("saveReport").onclick = () => download("/report?strength=" + $("varnish").value, "restoration-report.html");
 
 function fit() {
   if (!W) return;

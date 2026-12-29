@@ -12,12 +12,23 @@ from PIL import Image
 pytest.importorskip("torch", reason="needs the extra packages: pip install -e '.[model]'")
 
 from restoration.app import server as app  # noqa: E402
-from restoration.app.analyse import LEVELS, Analysis, add_faded, separate_marks  # noqa: E402
+from restoration.app.analyse import (  # noqa: E402
+    LEVELS,
+    Analysis,
+    Wear,
+    add_faded,
+    add_worn,
+    separate_marks,
+)
+from restoration.app.groups import group_marks  # noqa: E402
 from restoration.repair import restore  # noqa: E402
+from restoration.repair.record import GUESSED  # noqa: E402
 from restoration.varnish.colour import Varnish, remove_varnish  # noqa: E402
 
 CUTOFFS = {"missing_paint": 0.5, "thin_lines": 0.5, "specks": 0.5}
 VARNISH = Varnish(0.8, haze=0.01)
+WORN = np.zeros((200, 240), np.float32)
+WORN[110:145, 60:200] = 0.6
 
 
 def score_maps():
@@ -78,8 +89,28 @@ def test_a_thin_crack_on_a_faded_patch_still_shows_on_screen():
     patches[1000:1100, 700:900] = 9
     where[:] = patches
     where[1001, 777] = 3
-    colours = np.asarray(Image.open(io.BytesIO(app.map_for_screen(where, patches))))
+    colours = np.asarray(Image.open(io.BytesIO(app.map_for_screen(where, where == patches))))
     assert colours[500, 388, 0] == 3 and colours[510, 388, 0] == 9
+
+
+def test_scattered_wear_in_one_area_is_one_mark_under_the_others():
+    strength = np.zeros((200, 240), np.float32)
+    strength[90:140, 50:100] = strength[90:140, 130:150] = 0.6  # two pieces of the left area
+    strength[90:140, 170:200] = 0.6  # the right area
+    strength[5:8, 200:203] = 0.9  # too small to offer
+    areas = np.zeros((200, 240), np.int32)
+    areas[:, 160:], areas[:20] = 1, 2
+    found = add_worn(with_patch(), strength, areas, 0.4)
+    assert [m.kind for m in found.marks][-2:] == ["worn_paint"] * 2 and len(found.marks) == 7
+    left = found.worn_paint({6})
+    assert left[90:140, 50:100].all() and left[90:140, 130:150].all() and left.sum() == 3500
+    assert not found.mask({6, 7}).any() and not found.faded({6, 7}).any()
+    assert found.map[101, 80] not in (0, 6) and found.map[130, 140] == 6
+    assert "Suggestion" not in found.marks[-2].note
+    strength[60:, :160] = 0.6
+    note = add_worn(with_patch(), strength, areas, 0.4, behind=0).marks[-2].note
+    assert "the background" in note and "Suggestion" in note
+    assert found.background()[130, 140] and not found.background()[101, 80]
 
 
 @pytest.fixture
@@ -88,13 +119,26 @@ def client(monkeypatch):
         fewer = {**CUTOFFS, "thin_lines": 0.8}
         cutoffs = dict(zip(LEVELS, (fewer, CUTOFFS), strict=True))
         levels = {name: separate_marks(score_maps(), c) for name, c in cutoffs.items()}
-        return Analysis(levels, VARNISH)
+        levels["thorough"] = add_worn(levels["thorough"], WORN, np.zeros((200, 240)), 0.4)
+        return Analysis(levels, VARNISH, wear=Wear(WORN, np.ones((20, 24, 8), np.float32)))
 
     def pretend_fill(image, mask, progress):
         result = image.copy()
         result[mask] = 7
         return result
 
+    class PretendOutliner:
+        def __init__(self, model, image):
+            self.image = image
+
+        def outline(self, clicks, size):
+            """Squares of three sizes around the first click."""
+            y, x = np.mgrid[: size[1], : size[0]]
+            away = np.maximum(abs(x - clicks[0][0]), abs(y - clicks[0][1]))
+            return [away <= 5, away <= 10, away <= 20], 1
+
+    monkeypatch.setattr(app, "load_sam", lambda: None)
+    monkeypatch.setattr(app, "Outliner", PretendOutliner)
     monkeypatch.setattr(app, "analyse", pretend_analysis)
     monkeypatch.setattr(restore, "fill", pretend_fill)
     server = app.make_server(0)
@@ -125,9 +169,9 @@ def photo():
 
 
 def test_only_what_was_approved_changes_from_start_to_finish(client):
-    client("/photo", png(photo()))
+    client("/photo", png(photo()), **{"X-File-Name": "grandma%20%C3%A9.png"})
     assert len(json.loads(client("/marks?level=careful"))["marks"]) == 2
-    assert len(json.loads(client("/marks?level=thorough"))["marks"]) == 4
+    assert len(json.loads(client("/marks?level=thorough"))["marks"]) == 5
     # Before anything is approved, the saved picture is the photo itself.
     assert np.array_equal(np.asarray(Image.open(io.BytesIO(client("/download")))), photo())
 
@@ -138,6 +182,28 @@ def test_only_what_was_approved_changes_from_start_to_finish(client):
     expected = separate_marks(score_maps(), CUTOFFS).map == 1
     expected[190, 100:110] = True
     assert np.array_equal(changed, expected)
+
+    changes = np.asarray(Image.open(io.BytesIO(client("/changes"))))[..., 0]
+    assert np.array_equal(changes == GUESSED, expected) and set(np.unique(changes)) == {0, GUESSED}
+    assert json.loads(client("/shares"))["guessed"] == pytest.approx(expected.mean())
+    assert Image.open(io.BytesIO(client("/change-map"))).width == 240
+    assert "grandma é.png" in client("/report").decode()
+    # Opening another photo clears the last repair, so its report can't be saved by mistake.
+    client("/photo", png(photo()))
+    with pytest.raises(urllib.error.HTTPError):
+        client("/change-map")
+
+
+def test_worn_paint_changes_only_where_it_was_approved(client):
+    client("/photo", png(photo()))
+    wanted = {"level": "thorough", "approved": [1, 5], "amount": 1.5}
+    client("/repair", json.dumps(wanted).encode())
+    assert json.loads(client("/status"))["error"] == ""
+    result = np.asarray(Image.open(io.BytesIO(client("/download?strength=0"))))
+    changed = (result != photo()).any(axis=2)
+    hole = separate_marks(score_maps(), CUTOFFS).map == 1
+    assert changed[hole].all() and changed[WORN > 0].mean() > 0.8
+    assert not changed[~hole & (WORN == 0)].any()
 
 
 def test_varnish_on_screen_matches_the_saved_picture(client):
@@ -157,6 +223,9 @@ def test_other_websites_and_bad_requests_are_refused(client):
     ]:
         with pytest.raises(urllib.error.HTTPError):
             client(path, body, **headers)
+    client("/photo", png(photo()))
+    with pytest.raises(urllib.error.HTTPError, match="400"):
+        client("/repair", b'{"level": "careful", "approved": [1], "amount": 9}')
 
 
 def test_a_file_that_is_not_a_photo_leaves_the_open_painting_alone(client):
@@ -164,3 +233,74 @@ def test_a_file_that_is_not_a_photo_leaves_the_open_painting_alone(client):
     client("/photo", b"this is not a picture")
     assert "isn't a photo" in json.loads(client("/status"))["error"]
     assert np.array_equal(np.asarray(Image.open(io.BytesIO(client("/download")))), photo())
+
+
+def test_every_mark_is_in_one_group_and_far_marks_are_apart():
+    scores = {kind: np.zeros((400, 400), np.float32) for kind in CUTOFFS}
+    for left in (10, 40, 350):
+        scores["missing_paint"][20:40, left : left + 15] = 0.9
+    scores["thin_lines"][60:64, 10:60] = 0.9
+    found = separate_marks(scores, CUTOFFS)
+    groups = group_marks(found)
+    assert sorted(i for g in groups for i in g.marks) == [m.id for m in found.marks]
+    assert [(g.kind, g.place, len(g.marks)) for g in groups] == [
+        ("missing_paint", "top left", 2),
+        ("missing_paint", "top right", 1),
+        ("thin_lines", "top left", 1),
+    ]
+    # Neighbours on different parts of the painting, such as a face and the wall, stay apart.
+    areas = np.zeros((400, 400), np.int32)
+    areas[:, 33:] = 1
+    assert [len(g.marks) for g in group_marks(found, areas)] == [1, 1, 1, 1]
+    assert group_marks(separate_marks({k: v * 0 for k, v in scores.items()}, CUTOFFS)) == []
+
+
+def test_a_faded_patch_is_never_grouped():
+    assert [len(g.marks) for g in group_marks(with_patch()) if g.kind == "faded_patches"] == [1]
+
+
+def test_only_the_outline_that_was_approved_changes(client):
+    client("/photo", png(photo()))
+    assert json.loads(client("/outline", json.dumps({"clicks": []}).encode())) == {}
+    clicks = {"clicks": [[120, 170, True]]}
+    found = json.loads(client("/outline", json.dumps(clicks).encode()))
+    assert found["best"] == 1 and len(found["choices"]) == 3
+    # Outlining alone changes nothing.
+    assert np.array_equal(np.asarray(Image.open(io.BytesIO(client("/download")))), photo())
+
+    runs = found["choices"][0]["runs"]
+    shown = np.zeros(200 * 240, bool)
+    for start, length in zip(runs[::2], runs[1::2], strict=True):
+        shown[start : start + length] = True
+    assert found["choices"][0]["share"] == pytest.approx(shown.mean())
+    wanted = {"level": "careful", "approved": [], "areas": [{"runs": runs, "repair": "fill"}]}
+    client("/repair", json.dumps(wanted).encode())
+    result = np.asarray(Image.open(io.BytesIO(client("/download"))))
+    assert np.array_equal((result != photo()).any(axis=2), shown.reshape(200, 240))
+
+
+@pytest.mark.parametrize(
+    "path, body",
+    [
+        ("/outline", {"clicks": [[500, 10, True]]}),
+        ("/outline", {"clicks": [[float("nan"), 10, True]]}),
+        ("/repair", {"level": "careful", "approved": [], "areas": [{"runs": [0, 9]}]}),
+        (
+            "/repair",
+            {"level": "careful", "approved": [], "areas": [{"runs": [0, 9], "repair": "x"}]},
+        ),
+        ("/repair", {"level": "careful", "approved": [], "added": [-5, 10]}),
+        ("/repair", {"level": "careful", "approved": [], "added": [47_999, 10]}),
+    ],
+)
+def test_outlines_that_make_no_sense_are_refused(client, path, body):
+    client("/photo", png(photo()))
+    with pytest.raises(urllib.error.HTTPError, match="400"):
+        client(path, json.dumps(body).encode())
+
+
+def test_runs_describe_a_mask_exactly():
+    mask = np.zeros((4, 5), bool)
+    mask[0, 3:] = mask[1, :2] = mask[3, 4] = True
+    assert app.to_runs(mask) == [3, 4, 19, 1]
+    assert app.to_runs(np.zeros((4, 5), bool)) == []
