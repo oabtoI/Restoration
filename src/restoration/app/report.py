@@ -14,7 +14,7 @@ import cv2
 import numpy as np
 from PIL import Image
 
-from restoration.app.analyse import FADED, Mark, Marks
+from restoration.app.analyse import FADED, WORN, Mark, Marks
 from restoration.app.pictures import encode, for_screen, shown_size, shrink_map
 from restoration.repair.record import GUESSED, METHODS, RECOVERED, Repair
 from restoration.varnish.colour import Varnish, remove_varnish
@@ -26,6 +26,7 @@ KINDS = {
     "thin_lines": ("Cracks and scratches", (255, 194, 71)),
     "specks": ("Specks", (79, 195, 255)),
     FADED: ("Faded patches", (95, 224, 160)),
+    WORN: ("Worn paint", (255, 154, 213)),
 }
 OTHER_COLOUR = (192, 139, 255)
 
@@ -138,7 +139,7 @@ def _changes(photo: np.ndarray, decision: Decision) -> bytes:
 def _marks(photo: np.ndarray, decision: Decision) -> bytes:
     small = cv2.resize(photo, shown_size(photo), interpolation=cv2.INTER_AREA).astype(np.float32)
     marks = decision.marks
-    where = shrink_map(marks.map, marks.patches)
+    where = shrink_map(marks.map, marks.background())
     size = max((m.id for m in marks.marks), default=0) + 1
     colours, solid = np.zeros((size, 3), np.float32), np.zeros((size, 1), np.float32)
     for m in marks.marks:
@@ -266,10 +267,12 @@ def _every_mark(decision: Decision) -> str:
         return np.bincount(numbers, minlength=size * 3).reshape(-1, 3)
 
     top = counted(marks.map)
-    under = top if marks.patches is None else counted(marks.patches)
+    # Large marks are counted whole, including the parts that lie under other marks.
+    layers = {FADED: marks.patches, WORN: marks.worn}
+    whole = {kind: counted(layer) for kind, layer in layers.items() if layer is not None}
 
     def row(m: Mark) -> list[str]:
-        count = (under if m.kind == FADED else top)[m.id]
+        count = whole.get(m.kind, top)[m.id]
         decided = "Approved" if m.id in decision.approved else "Not approved"
         if m.id not in decision.approved and count[1:].any():
             decided += ", but part of it lies in another approved area"

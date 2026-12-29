@@ -9,13 +9,13 @@ from dataclasses import dataclass
 import numpy as np
 from scipy.cluster.hierarchy import fcluster, linkage
 
-from restoration.app.analyse import FADED, Marks
+from restoration.app.analyse import FADED, WORN, Marks
 
 # How far apart two marks in a group may be, as a share of the longest side. Specks are tiny and lie
 # all over a painting, so their groups can be wider.
 SPREAD = {"missing_paint": 0.28, "thin_lines": 0.28, "specks": 0.6}
 GRID = 40  # marks are sorted by which square of this grid they are in, to stay quick
-ALONE = (FADED, "worn_paint")  # each of these already covers a whole area
+ALONE = (FADED, WORN)  # each of these already covers a whole area
 ROWS, COLS = ("top", "middle", "bottom"), ("left", "centre", "right")
 
 

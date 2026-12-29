@@ -4,7 +4,7 @@ Nothing is changed here. The result is a list of separate marks for a person to 
 """
 
 import json
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import lru_cache
 from pathlib import Path
 
@@ -12,7 +12,7 @@ import cv2
 import numpy as np
 import torch
 
-from restoration.baselines.unusualness import load_model
+from restoration.baselines.unusualness import load_model, patch_features
 from restoration.detector.model import DetailNet
 from restoration.detector.prepare import prepare
 from restoration.detector.specks import SpeckNet, find_specks
@@ -21,16 +21,21 @@ from restoration.haze.model import HazeNet, guess_haze
 from restoration.repair.restore import EDGE, Haze
 from restoration.varnish.colour import NO_VARNISH, Varnish
 from restoration.varnish.model import VarnishNet, guess_varnish
-from restoration.wear.areas import find_areas
+from restoration.wear.areas import find_areas, join_background
+from restoration.wear.model import WearNet, guess_wear
 
 WEIGHTS_DIR = Path(__file__).with_name("weights")
 LEVELS = ("careful", "thorough")  # fewest false alarms, or fewest misses
 KINDS = ("missing_paint", "thin_lines", "specks")
 FADED = "faded_patches"  # found by its own model, and allowed to lie under the other kinds
+WORN = "worn_paint"  # the same, and split by area, such as the head and the background
 SMALLEST = {"missing_paint": 30, "thin_lines": 40, "specks": 3}  # pixels of the photo
 GROW = {"missing_paint": 3, "thin_lines": 2, "specks": 2}  # repairs need to cover soft edges too
+WORN_EDGE = 0.1  # wear fainter than this is left out of a mark
+WORN_SMALLEST = 0.004  # share of the photo
+VERY_WORN = 0.4  # with this share of the background worn, suggest repairing all of it
+LOOK = 700  # pixels on the longest side when DINOv2 describes the parts of a painting
 STRIP, MARGIN = 1024, 32  # the speck model reads a big photo in pieces that overlap
-CLOSE_UP = 384  # the first half of the features, which is enough to tell areas apart
 
 
 @dataclass(frozen=True)
@@ -42,6 +47,7 @@ class Mark:
     confidence: float  # the model's score, from 0 to 1. It is not a probability.
     box: tuple[int, int, int, int]  # left, top, width, height
     area: int
+    note: str = ""  # why this is suggested, in words for the person
 
 
 @dataclass(frozen=True)
@@ -49,18 +55,39 @@ class Marks:
     marks: list[Mark]
     map: np.ndarray  # height x width, 0 where nothing was found
     patches: np.ndarray | None = None  # the same for faded patches, including under other marks
+    worn: np.ndarray | None = None  # the same for worn paint
 
     def mask(self, approved: set[int]) -> np.ndarray:
         """True only on the damage a person approved. Faded patches are kept apart."""
-        ids = [m.id for m in self.marks if m.id in approved and m.kind != FADED]
+        ids = [m.id for m in self.marks if m.id in approved and m.kind not in (FADED, WORN)]
         return np.isin(self.map, ids)
 
     def faded(self, approved: set[int]) -> np.ndarray:
         """True on the whole of each faded patch a person approved, cracks inside it included."""
-        if self.patches is None:
+        return self._whole(self.patches, FADED, approved)
+
+    def worn_paint(self, approved: set[int]) -> np.ndarray:
+        """True on the whole of each worn area a person approved, other damage on it included."""
+        return self._whole(self.worn, WORN, approved)
+
+    def _whole(self, layer: np.ndarray | None, kind: str, approved: set[int]) -> np.ndarray:
+        if layer is None:
             return np.zeros(self.map.shape, bool)
-        ids = [m.id for m in self.marks if m.id in approved and m.kind == FADED]
-        return np.isin(self.patches, ids)
+        return np.isin(layer, [m.id for m in self.marks if m.id in approved and m.kind == kind])
+
+    def background(self) -> np.ndarray:
+        """True where the map shows a faded patch or worn paint, with no other mark on top."""
+        shown = np.zeros(self.map.shape, bool)
+        for layer in (self.patches, self.worn):
+            if layer is not None:
+                shown |= (self.map == layer) & (self.map > 0)
+        return shown
+
+
+@dataclass(frozen=True)
+class Wear:
+    strength: np.ndarray  # height x width, 0 for sound paint and 1 where nothing shows through
+    features: np.ndarray  # DINOv2's description of each part, to find similar clean paint
 
 
 @dataclass(frozen=True)
@@ -68,6 +95,7 @@ class Analysis:
     levels: dict[str, Marks]  # one set of marks for each of LEVELS
     varnish: Varnish
     haze: Haze | None = None
+    wear: Wear | None = None
     areas: np.ndarray | None = None  # which large area each pixel is on, from `find_areas`
 
 
@@ -79,6 +107,7 @@ class Models:
     varnish_models: list
     cutoffs: dict[str, dict[str, float]]  # for each of LEVELS
     haze_models: list = field(default_factory=list)
+    wear_models: list = field(default_factory=list)
 
 
 @lru_cache(maxsize=1)
@@ -90,6 +119,7 @@ def load_models() -> Models:
         varnish_models=_load("varnish", VarnishNet),
         cutoffs=json.loads((WEIGHTS_DIR / "cutoffs.json").read_text()),
         haze_models=_load("haze", HazeNet),
+        wear_models=_load("wear", WearNet),
     )
 
 
@@ -118,17 +148,27 @@ def analyse(image: np.ndarray, models: Models | None = None, say=lambda text: No
     say("Checking for yellowed varnish")
     varnish = guess_varnish(models.varnish_models, image) if models.varnish_models else NO_VARNISH
     levels = {level: separate_marks(scores, models.cutoffs[level]) for level in LEVELS}
-    areas = find_areas(ready.features[..., :CLOSE_UP], (height, width))
-    if not models.haze_models:
-        return Analysis(levels, varnish, areas=areas)
-    say("Looking for faded patches")
-    guesses = [guess_haze(m, models.backbone, image) for m in models.haze_models]
-    haze = Haze(*(np.mean(side, axis=0) for side in zip(*guesses, strict=True)))
-    levels = {
-        level: add_faded(marks, haze.strength, models.cutoffs[level][FADED])
-        for level, marks in levels.items()
-    }
-    return Analysis(levels, varnish, haze, areas)
+    haze = wear = areas = None
+    if models.wear_models:
+        say("Looking for worn paint")
+        strength = guess_wear(models.wear_models, models.backbone, image)
+        wear = Wear(strength, patch_features(models.backbone, image, LOOK))
+        areas, behind = join_background(find_areas(wear.features, strength.shape))
+    if models.haze_models:
+        say("Looking for faded patches")
+        guesses = [guess_haze(m, models.backbone, image) for m in models.haze_models]
+        haze = Haze(*(np.mean(side, axis=0) for side in zip(*guesses, strict=True)))
+    for level, marks in levels.items():
+        if haze:
+            # Wear can look a little like haze. Where wear is the stronger of the two, it wins.
+            pale = (
+                haze.strength if wear is None else haze.strength * (haze.strength > wear.strength)
+            )
+            marks = add_faded(marks, pale, models.cutoffs[level][FADED])
+        if wear:
+            marks = add_worn(marks, wear.strength, areas, models.cutoffs[level][WORN], behind)
+        levels[level] = marks
+    return Analysis(levels, varnish, haze, wear, areas)
 
 
 def add_faded(found: Marks, strength: np.ndarray, cutoff: float) -> Marks:
@@ -149,6 +189,37 @@ def add_faded(found: Marks, strength: np.ndarray, cutoff: float) -> Marks:
         for n in np.flatnonzero(keep)
     ]
     return Marks(found.marks + _with_boxes(marks, patches), where, patches)
+
+
+def add_worn(
+    found: Marks,
+    strength: np.ndarray,
+    areas: np.ndarray,
+    cutoff: float,
+    behind: int | None = None,
+) -> Marks:
+    """Add one mark for each area of the painting with enough wear stronger than `cutoff`.
+
+    However scattered the wear in an area is, it is one mark, so a worn background is one choice.
+    `behind` is the number of the area that is the background, if that is known.
+    """
+    layer, marks = np.zeros(strength.shape, np.int32), []
+    for area in np.unique(areas):
+        here = (areas == area) & (strength >= WORN_EDGE)
+        clearly = here & (strength >= cutoff)
+        if clearly.mean() < WORN_SMALLEST:
+            continue
+        new_id = len(found.marks) + len(marks) + 1
+        layer[here] = new_id
+        confidence = float(np.percentile(strength[clearly], 90))
+        share = here.sum() / (areas == area).sum()
+        name = "the background" if area == behind else "this part of the painting"
+        note = f"{share:.0%} of {name} looks worn."
+        if area == behind and share >= VERY_WORN:
+            note += " Suggestion: repair the whole background in one go."
+        marks.append(Mark(new_id, WORN, confidence, (0, 0, 0, 0), int(here.sum()), note))
+    where = np.where(found.map > 0, found.map, layer)
+    return Marks(found.marks + _with_boxes(marks, layer), where, found.patches, layer)
 
 
 def _specks(model: SpeckNet, image: np.ndarray) -> np.ndarray:
@@ -196,7 +267,7 @@ def _with_boxes(marks: list[Mark], where: np.ndarray) -> list[Mark]:
     from scipy.ndimage import find_objects
 
     boxes = find_objects(where, max_label=max((m.id for m in marks), default=0))
-    return [Mark(m.id, m.kind, m.confidence, _box(boxes[m.id - 1]), m.area) for m in marks]
+    return [replace(m, box=_box(boxes[m.id - 1])) for m in marks]
 
 
 def _box(slices: tuple[slice, slice]) -> tuple[int, int, int, int]:

@@ -11,6 +11,8 @@ import numpy as np
 AREAS = 4
 CLOSENESS = 0.6  # how much being near each other counts
 KEPT = 12  # the strongest patterns in DINOv2's description
+RIM = 0.04  # share of the photo along the top and the two sides
+TOUCHES = 0.2  # an area that fills this share of the rim is probably background
 
 
 def find_areas(features: np.ndarray, shape: tuple[int, int], count: int = AREAS) -> np.ndarray:
@@ -35,3 +37,22 @@ def find_areas(features: np.ndarray, shape: tuple[int, int], count: int = AREAS)
         for n in range(count)
     ]
     return np.argmax(votes, axis=0).astype(np.int32)
+
+
+def join_background(areas: np.ndarray) -> tuple[np.ndarray, int | None]:
+    """Make the areas behind the subject into one. Returns the areas, and which is the background.
+
+    A background runs along the top and sides of the picture, and a sitter mostly does not. The
+    bottom edge is left out, because portraits are cut off there. If every area reaches the rim, as
+    in a landscape, there is no telling, so nothing is joined and the answer is None.
+    """
+    height, width = areas.shape
+    edge = max(1, round(RIM * max(height, width)))
+    rim = np.zeros(areas.shape, bool)
+    rim[:edge] = rim[: round(0.75 * height), :edge] = rim[: round(0.75 * height), -edge:] = True
+    share = np.bincount(areas[rim], minlength=areas.max() + 1) / rim.sum()
+    behind = [n for n in np.unique(areas) if share[n] >= TOUCHES]
+    others = [n for n in np.unique(areas) if share[n] < TOUCHES]
+    if not behind or np.isin(areas, others).mean() < 0.1:
+        return areas, None
+    return np.where(np.isin(areas, behind), behind[0], areas), int(behind[0])

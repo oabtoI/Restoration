@@ -13,7 +13,8 @@ nothing is repaired until a person approves the outline.
 - Only pieces that were clicked are kept. SAM 2 likes to add things that look alike, such as the hands
   after a click on the face.
 - *Repair only the marks inside* repairs the missing paint, cracks and specks that lie within the outline,
-  and cuts them off at its edge. Faded patches are left out, because they need a different repair.
+  and cuts them off at its edge. Faded patches and worn paint are left out, because they need a
+  different repair.
 - *Repaint the whole area* replaces everything inside, good paint included. The app warns about this when
   the area covers more than 3% of the painting.
 
@@ -50,8 +51,8 @@ under 2 seconds, and later clicks near it about 0.1 seconds. It has not been tim
 ## Groups of marks
 
 Marks are put in one group when they are the same kind, on the same part of the painting (from
-`restoration.wear.areas`) and near each other. On a worn portrait set to Thorough, 252 marks became 32
-groups. A faded patch is always its own group. Grouping has not been tested on many paintings, and the
+`restoration.wear.areas`) and near each other. On a worn portrait set to Thorough, 255 marks became 34
+groups. Each faded patch and each worn area is always its own group. Grouping has not been tested on many paintings, and the
 parts are found without training, so a group can sometimes cross from one thing to another.
 
 ## Limits

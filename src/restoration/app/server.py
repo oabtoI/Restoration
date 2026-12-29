@@ -24,6 +24,7 @@ from restoration.app.analyse import LEVELS, Analysis, analyse
 from restoration.app.groups import group_marks
 from restoration.app.pictures import encode, for_screen, map_for_screen, shown_size
 from restoration.app.report import Decision, Original, change_map, report, shares
+from restoration.repair.recolour import recolour
 from restoration.repair.restore import restore
 from restoration.select.outline import Outliner, load_sam
 from restoration.varnish.colour import remove_varnish
@@ -101,7 +102,9 @@ class Session:
         self.photo, self.original = photo, original
         self.analysis = analyse(self.photo, say=self.say)
 
-    def repair(self, level: str, approved: set[int], added: np.ndarray | None) -> None:
+    def repair(
+        self, level: str, approved: set[int], added: np.ndarray | None, amount: float = 1.0
+    ) -> None:
         self.say("Repairing")
         marks = self.analysis.levels[level]
         mask, faded = marks.mask(approved), marks.faded(approved)
@@ -110,13 +113,22 @@ class Session:
             size = mask.shape[::-1]
             by_hand = cv2.resize(added.astype(np.uint8), size, interpolation=cv2.INTER_NEAREST) > 0
             mask |= by_hand
+        photo, worn, wear = self.photo, marks.worn_paint(approved), self.analysis.wear
+        first = None
+        if wear is not None and worn.any():
+            # Worn paint comes first, so that holes in it are filled from repaired paint.
+            self.say("Repairing worn paint")
+            avoid = mask | faded
+            first = recolour(photo, worn, wear.strength, wear.features, avoid, amount)
+            photo = first.picture
         repair = restore(
-            self.photo,
+            photo,
             mask,
             faded,
             self.analysis.haze,
             lambda done, total: self.say(f"Repairing, part {done} of {total}"),
         )
+        repair = first.then(repair) if first else repair
         self.repaired = Decision(level, marks, frozenset(approved), by_hand, repair)
 
     def say(self, text: str) -> None:
@@ -189,7 +201,12 @@ class Handler(BaseHTTPRequestHandler):
                     "size": shown_size(s.photo),
                     "full_size": s.photo.shape[1::-1],
                     "marks": [
-                        {"id": m.id, "kind": m.kind, "confidence": round(m.confidence, 3)}
+                        {
+                            "id": m.id,
+                            "kind": m.kind,
+                            "confidence": round(m.confidence, 3),
+                            "note": m.note,
+                        }
                         for m in found.marks
                     ],
                     "groups": [
@@ -201,7 +218,7 @@ class Handler(BaseHTTPRequestHandler):
             )
         elif url.path == "/map":
             marks = s.analysis.levels[level]
-            self._send(map_for_screen(marks.map, marks.patches), "image/png")
+            self._send(map_for_screen(marks.map, marks.background()), "image/png")
         elif url.path in ("/curves", "/download", "/report"):
             strength = self._strength(url.query)
             if strength is None:
@@ -241,10 +258,13 @@ class Handler(BaseHTTPRequestHandler):
                     raise ValueError("unknown level")
                 approved = {int(i) for i in wanted["approved"]}
                 added = self._added(wanted.get("added", []), wanted.get("areas", []))
+                amount = float(wanted.get("amount", 1))
+                if not 0 <= amount <= 2:
+                    raise ValueError("the amount must be from 0 to 2")
             except (ValueError, KeyError, TypeError):
                 self.send_error(HTTPStatus.BAD_REQUEST, "Could not read what you approved")
                 return
-            started = s.start(s.repair, level, approved, added)
+            started = s.start(s.repair, level, approved, added, amount)
         else:
             self.send_error(HTTPStatus.NOT_FOUND)
             return

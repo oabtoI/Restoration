@@ -6,7 +6,7 @@
 <title>Restoration</title>
 <link rel="icon" href="data:,">
 <style>
-  :root { color-scheme: dark; --missing: #ff5a4f; --lines: #ffc247; --specks: #4fc3ff; --faded: #5fe0a0; --added: #c08bff; --recovered: #3fa0e8; --guessed: #ff8a2b; }
+  :root { color-scheme: dark; --missing: #ff5a4f; --lines: #ffc247; --specks: #4fc3ff; --faded: #5fe0a0; --worn: #ff9ad5; --added: #c08bff; --recovered: #3fa0e8; --guessed: #ff8a2b; }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   body { margin: 0; height: 100vh; display: grid; grid-template-columns: 310px 1fr; font: 15px/1.45 system-ui, sans-serif; background: #19191b; color: #ededf0; }
@@ -103,6 +103,12 @@
     <div id="areas" style="margin-top:8px"></div>
   </section>
 
+  <div id="amountBox" hidden>
+    <label for="amount">How strongly to repair worn paint</label>
+    <input type="range" id="amount" min="0.2" max="2" step="0.1" value="1">
+    <div class="ends quiet"><span>A little</span><span>Extra strong</span></div>
+  </div>
+
   <button class="main" id="repair" hidden disabled>Repair</button>
 
   <section id="varnishBox" hidden>
@@ -156,6 +162,7 @@ const KINDS = {
   thin_lines: { name: "Cracks and scratches", colour: [255, 194, 71], css: "--lines" },
   specks: { name: "Specks", colour: [79, 195, 255], css: "--specks" },
   faded_patches: { name: "Faded patches", colour: [95, 224, 160], css: "--faded" },
+  worn_paint: { name: "Worn paint", colour: [255, 154, 213], css: "--worn" },
 };
 let W = 0, H = 0, marks = [], byId = [], ids = null, added = null, approved = new Set();
 let groups = [], groupOf = [], byGroup = true, shownGroup = null;
@@ -279,6 +286,7 @@ function groupList(kind, ready) {
     const chosen = g.marks.filter(id => approved.has(id)).length;
     const name = document.createElement("span");
     name.textContent = `${g.place[0].toUpperCase() + g.place.slice(1)}, ${chosen ? `${chosen} of ` : ""}${plural(g.marks.length, "mark")}`;
+    if (byId[g.marks[0]].note) name.textContent += `. ${byId[g.marks[0]].note}`;
     const button = document.createElement("button");
     button.textContent = chosen === g.marks.length ? "Reject" : "Approve"; button.disabled = !ready;
     button.setAttribute("aria-label", `${button.textContent} ${KINDS[kind].name.toLowerCase()}, ${name.textContent}`);
@@ -312,6 +320,7 @@ function refresh() {
     const count = document.createElement("span"); count.className = "quiet";
     count.textContent = all.length ? `${chosen} of ${all.length} approved` : "None";
     if (kind === "faded_patches" && all.length) count.textContent += ". Clears thin white haze, and rebuilds the paint where the haze is thick. Approve the cracks on it too.";
+    if (kind === "worn_paint" && all.length) count.textContent += ". Keeps the light and dark, and replaces the grey with colour from similar clean paint. " + all.filter(m => m.note.includes("Suggestion")).map(m => m.note).join(" ");
     box.append(dot, name, toggle, count);
     if (groups.filter(g => g.kind === kind).length > 1) box.append(groupList(kind, ready));
     box.dataset.kind = kind;
@@ -324,6 +333,8 @@ function refresh() {
   refreshAreas(ready);
   const some = areas.length || marks.some(m => approved.has(m.id)) || (added && added.includes(1));
   $("repair").disabled = !ready || !some;
+  $("amountBox").hidden = !marks.some(m => m.kind === "worn_paint" && approved.has(m.id));
+  $("amount").disabled = !ready;
   $("save").disabled = !ready;
   $("levelText").textContent = level === "careful"
     ? "Fewest false alarms. Best for a painting in good condition."
@@ -524,7 +535,7 @@ $("repair").onclick = () => work(async () => {
   const runs = [];
   for (let i = 0; i < added.length; i++) if (added[i]) { const start = i; while (i < added.length && added[i]) i++; runs.push(start, i - start); }
   const chosen = marks.filter(m => approved.has(m.id)).map(m => m.id);
-  await get("/repair", { method: "POST", body: JSON.stringify({ level, approved: chosen, added: runs, areas: areas.map(({ runs, repair }) => ({ runs, repair })) }) });
+  await get("/repair", { method: "POST", body: JSON.stringify({ level, approved: chosen, added: runs, areas: areas.map(({ runs, repair }) => ({ runs, repair })), amount: +$("amount").value }) });
   await finish();
   const share = await (await get("/shares")).json();
   for (const name of ["recovered", "guessed"]) $(name + "Share").textContent = percent(share[name]);
