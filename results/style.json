@@ -1,21 +1,65 @@
 {
-  "left_as_it_is": {
-    "colour_error": 21.18,
-    "average_colour_error": 20.11,
-    "light_kept": 0.69,
-    "texture": 4.35
+  "cpu_with_clean_patch": {
+    "left_as_it_is": {
+      "colour_error": 21.18,
+      "average_colour_error": 20.11,
+      "light_kept": 0.69,
+      "texture": 4.35
+    },
+    "lama": {
+      "colour_error": 10.69,
+      "average_colour_error": 8.43,
+      "light_kept": 0.77,
+      "texture": 0.7
+    },
+    "style": {
+      "colour_error": 8.66,
+      "average_colour_error": 5.15,
+      "light_kept": 0.82,
+      "texture": 0.9
+    },
+    "portraits": 8
   },
-  "lama": {
-    "colour_error": 10.69,
-    "average_colour_error": 8.43,
-    "light_kept": 0.77,
-    "texture": 0.7
+  "kaggle_t4_with_clean_patch": {
+    "left_as_it_is": {
+      "colour_error": 21.18,
+      "average_colour_error": 20.11,
+      "light_kept": 0.69,
+      "texture": 4.35
+    },
+    "lama": {
+      "colour_error": 10.69,
+      "average_colour_error": 8.43,
+      "light_kept": 0.77,
+      "texture": 0.7
+    },
+    "style": {
+      "colour_error": 9.17,
+      "average_colour_error": 5.82,
+      "light_kept": 0.79,
+      "texture": 0.9
+    },
+    "portraits": 8
   },
-  "style": {
-    "colour_error": 8.66,
-    "average_colour_error": 5.15,
-    "light_kept": 0.82,
-    "texture": 0.9
-  },
-  "portraits": 8
+  "kaggle_t4_without_clean_patch": {
+    "left_as_it_is": {
+      "colour_error": 21.18,
+      "average_colour_error": 20.11,
+      "light_kept": 0.69,
+      "texture": 4.35
+    },
+    "lama": {
+      "colour_error": 10.69,
+      "average_colour_error": 8.43,
+      "light_kept": 0.77,
+      "texture": 0.7
+    },
+    "style": {
+      "colour_error": 9.09,
+      "average_colour_error": 5.68,
+      "light_kept": 0.8,
+      "texture": 0.9
+    },
+    "portraits": 8
+  }
 }
