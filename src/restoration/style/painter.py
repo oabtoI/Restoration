@@ -5,11 +5,13 @@ four steps. Nobody has trained it on this painting, so what it paints is a belie
 """
 
 import gc
+from contextlib import nullcontext
 from functools import lru_cache
 
 import numpy as np
 import torch
 from PIL import Image
+from torch.overrides import TorchFunctionMode
 
 MODEL = {
     "pretrained_model_name_or_path": "black-forest-labs/FLUX.2-klein-4B",
@@ -33,6 +35,32 @@ def _number_type() -> torch.dtype:
     except RuntimeError:
         return torch.float16
     return torch.bfloat16
+
+
+class _RoomyAttention(TorchFunctionMode):
+    """Run attention in float32, which older GPUs such as Kaggle's T4 can do without a huge table.
+
+    They have no memory-saving attention for the model's own number type, so a large picture would
+    run out of memory. The answer is the same, only slower.
+    """
+
+    def __torch_function__(self, function, types, args=(), kwargs=None):
+        kwargs = kwargs or {}
+        if function is not torch.nn.functional.scaled_dot_product_attention:
+            return function(*args, **kwargs)
+        kind = (args[0] if args else kwargs["query"]).dtype
+
+        def widen(x):
+            floating = isinstance(x, torch.Tensor) and x.is_floating_point()
+            return x.float() if floating else x
+
+        wide = {name: widen(x) for name, x in kwargs.items()}
+        return function(*map(widen, args), **wide).to(kind)
+
+
+def _attention():
+    old = torch.cuda.is_available() and not torch.cuda.is_bf16_supported(including_emulation=False)
+    return _RoomyAttention() if old else nullcontext()
 
 
 def _forget() -> None:
@@ -76,18 +104,33 @@ def paint(
     height, width = mask.shape
     if height % MULTIPLE or width % MULTIPLE:
         raise ValueError(f"both sides must divide by {MULTIPLE}")
-    numbers = _read(sentence)
-    result = _painter()(
-        prompt_embeds=numbers,
-        image=Image.fromarray(image),
-        mask_image=Image.fromarray(mask.astype(np.uint8) * 255),
-        image_reference=None if reference is None else Image.fromarray(reference),
-        strength=1.0,
-        num_inference_steps=STEPS,
-        guidance_scale=1.0,
-        generator=torch.Generator().manual_seed(seed),
-    ).images[0]
-    painted = np.asarray(result)
-    if painted.shape != image.shape or painted.std() == 0:
+    numbers = _read(sentence).to(_device())
+    for scale in (1, 0.75, 0.5):
+        size = tuple(max(1, round(n * scale / MULTIPLE)) * MULTIPLE for n in (width, height))
+        try:
+            painted = _run(image, mask, numbers, reference, seed, size)
+            break
+        except torch.OutOfMemoryError:
+            if scale == 0.5:
+                raise
+            print(f"Not enough GPU memory at {size}, trying a smaller picture", flush=True)
+        _forget()  # outside the except, which would keep the failed attempt in memory
+    if painted.std() == 0:
         raise RuntimeError("the model returned an empty picture")
     return painted
+
+
+def _run(image, mask, numbers, reference, seed, size) -> np.ndarray:
+    full = image.shape[1::-1]
+    with _attention():
+        result = _painter()(
+            prompt_embeds=numbers,
+            image=Image.fromarray(image).resize(size, Image.Resampling.LANCZOS),
+            mask_image=Image.fromarray(mask.astype(np.uint8) * 255).resize(size, 0),
+            image_reference=None if reference is None else Image.fromarray(reference),
+            strength=1.0,
+            num_inference_steps=STEPS,
+            guidance_scale=1.0,
+            generator=torch.Generator().manual_seed(seed),
+        ).images[0]
+    return np.asarray(result.resize(full, Image.Resampling.LANCZOS))
