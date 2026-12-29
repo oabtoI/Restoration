@@ -1,0 +1,93 @@
+"""The ready-made model that paints: FLUX.2 [klein] 4B, by Black Forest Labs (Apache 2.0).
+
+It looks at the damaged area, a mask, a sentence and a reference picture, and repaints the mask in
+four steps. Nobody has trained it on this painting, so what it paints is a believable guess.
+"""
+
+import gc
+from functools import lru_cache
+
+import numpy as np
+import torch
+from PIL import Image
+
+MODEL = {
+    "pretrained_model_name_or_path": "black-forest-labs/FLUX.2-klein-4B",
+    "revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+}
+STEPS = 4  # the number this version of the model was made for
+MULTIPLE = 16  # the model only works on sides that divide by this
+
+
+def _device() -> str:
+    return "cuda" if torch.cuda.is_available() else "cpu"
+
+
+@lru_cache(maxsize=1)
+def _number_type() -> torch.dtype:
+    """The model's own number type, or an older one if the GPU can't work with it."""
+    try:
+        test = torch.ones(1, 4, 8, 8, dtype=torch.bfloat16, device=_device())
+        torch.nn.functional.conv2d(test, test[:, :, :3, :3])
+        torch.nn.functional.scaled_dot_product_attention(test, test, test)
+    except RuntimeError:
+        return torch.float16
+    return torch.bfloat16
+
+
+def _forget() -> None:
+    gc.collect()
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
+
+
+@lru_cache(maxsize=8)
+def _read(sentence: str) -> torch.Tensor:
+    """Turn the sentence into numbers, then drop the 8 GB language model that did it."""
+    from diffusers import Flux2KleinInpaintPipeline
+
+    _painter.cache_clear()  # both big models together don't fit in 16 GB
+    _forget()
+    reader = Flux2KleinInpaintPipeline.from_pretrained(
+        **MODEL, transformer=None, vae=None, torch_dtype=_number_type()
+    ).to(_device())
+    with torch.no_grad():
+        numbers = reader.encode_prompt(prompt=sentence)[0].cpu()
+    del reader
+    _forget()
+    return numbers
+
+
+@lru_cache(maxsize=1)
+def _painter():
+    from diffusers import Flux2KleinInpaintPipeline
+
+    painter = Flux2KleinInpaintPipeline.from_pretrained(
+        **MODEL, text_encoder=None, tokenizer=None, torch_dtype=_number_type()
+    ).to(_device())
+    painter.set_progress_bar_config(disable=True)
+    return painter
+
+
+def paint(
+    image: np.ndarray, mask: np.ndarray, sentence: str, reference: np.ndarray | None, seed: int
+) -> np.ndarray:
+    """Repaint where `mask` is True. Sides must divide by 16. Expect small changes elsewhere."""
+    height, width = mask.shape
+    if height % MULTIPLE or width % MULTIPLE:
+        raise ValueError(f"both sides must divide by {MULTIPLE}")
+    numbers = _read(sentence)
+    result = _painter()(
+        prompt_embeds=numbers,
+        image=Image.fromarray(image),
+        mask_image=Image.fromarray(mask.astype(np.uint8) * 255),
+        image_reference=None if reference is None else Image.fromarray(reference),
+        strength=1.0,
+        num_inference_steps=STEPS,
+        guidance_scale=1.0,
+        generator=torch.Generator().manual_seed(seed),
+    ).images[0]
+    painted = np.asarray(result)
+    if painted.shape != image.shape or painted.std() == 0:
+        raise RuntimeError("the model returned an empty picture")
+    return painted

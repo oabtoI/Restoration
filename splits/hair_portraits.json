@@ -1,0 +1,76 @@
+{
+ "choose": [
+  {
+   "object_id": 10795,
+   "artist": "Asher Brown Durand",
+   "top": 27,
+   "left": 662,
+   "side": 1023
+  },
+  {
+   "object_id": 12696,
+   "artist": "Thomas Sully",
+   "top": 0,
+   "left": 537,
+   "side": 2078
+  }
+ ],
+ "test": [
+  {
+   "object_id": 10093,
+   "artist": "George Augustus Baker Jr.",
+   "top": 84,
+   "left": 371,
+   "side": 1038
+  },
+  {
+   "object_id": 11058,
+   "artist": "George P. A. Healy",
+   "top": 0,
+   "left": 232,
+   "side": 1322
+  },
+  {
+   "object_id": 11082,
+   "artist": "Thomas Hicks",
+   "top": 96,
+   "left": 720,
+   "side": 894
+  },
+  {
+   "object_id": 11239,
+   "artist": "Charles Wesley Jarvis",
+   "top": 298,
+   "left": 464,
+   "side": 1004
+  },
+  {
+   "object_id": 12978,
+   "artist": "Thomas Hicks",
+   "top": 0,
+   "left": 19,
+   "side": 1722
+  },
+  {
+   "object_id": 436703,
+   "artist": "Jean Auguste Dominique Ingres",
+   "top": 369,
+   "left": 628,
+   "side": 1259
+  },
+  {
+   "object_id": 437439,
+   "artist": "Auguste Renoir",
+   "top": 0,
+   "left": 323,
+   "side": 2021
+  },
+  {
+   "object_id": 438389,
+   "artist": "Anne Louis Girodet-Trioson",
+   "top": 0,
+   "left": 262,
+   "side": 2420
+  }
+ ]
+}

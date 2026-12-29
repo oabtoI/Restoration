@@ -19,6 +19,7 @@ dependencies = [
 
 [project.optional-dependencies]
 model = ["torch>=2.4", "transformers>=4.45"]
+style = ["accelerate>=1.1", "diffusers>=0.44", "torch>=2.6", "transformers>=5"]
 dev = ["pytest>=8", "ruff>=0.6"]
 
 [tool.setuptools.packages.find]
