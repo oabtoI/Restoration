@@ -25,15 +25,23 @@ pip install -e ".[model]"
 python -m restoration.app.server
 ```
 
-A page opens in your browser. Open a photo, click the marks that are really damage, and press Repair.
-Then drag the line to compare before and after. The trained models are included. The first photo also
-downloads DINOv2 and LaMa, about 180 MB. Without a GPU, each photo takes a minute or more to check, and
-a few minutes to repair if there is a lot to do. Photos stay on your computer.
+A page opens in your browser.
+
+1. **Drop a photo on the page**, or click to choose one. It can be a JPEG, PNG, TIFF or WebP. Export
+   iPhone HEIC photos as JPEG first.
+2. **Approve the damage.** Click the marks that are really damage, and paint over any that were missed.
+   *Careful* gives the fewest false alarms. *Thorough* finds more, and suits badly damaged paintings.
+3. **Press Repair**, then drag the line to compare before and after. A slider undoes yellowed varnish.
+4. **Save** the full-size picture. Photos over 4000 pixels on the longest side are shrunk to that.
+
+The trained models are included. The first photo also downloads DINOv2 and LaMa, about 180 MB. Without a
+GPU, each photo takes a minute or more to check, and a few minutes to repair if there is a lot to do.
+Photos stay on your computer.
 
 | What it does | How well | Details |
 | --- | --- | --- |
-| Finds missing paint and cracks | F1 of 0.55 and 0.36 on paintings it never saw | [detector.md](docs/detector.md) |
-| Leaves healthy paint alone | Wrongly flags 0.3% of it as missing paint on the Careful setting | [false-alarms.md](docs/false-alarms.md) |
+| Finds missing paint and cracks | Finds 77% and 52% of it on paintings it never saw, set to Thorough (F1 of 0.52 and 0.34) | [more-artworks.md](docs/more-artworks.md) |
+| Leaves healthy paint alone | Wrongly flags 0.3% of it as missing paint, set to Careful | [false-alarms.md](docs/false-alarms.md) |
 | Finds specks | Ranks a real speck above a look-alike 87% of the time | [specks.md](docs/specks.md) |
 | Repairs approved damage | Keeps over 90% of the paint's texture | [repair.md](docs/repair.md) |
 | Undoes yellowed varnish | Removes about a third of the colour error, on made-up varnish only | [varnish.md](docs/varnish.md) |
@@ -117,6 +125,7 @@ python -m restoration.baselines.failures     # pictures of the worst cases, in o
 
 A small network on top of DINOv2, trained on the ARTeFACT paintings. On paintings it never saw, it
 gets an F1 of 0.54 on missing paint and 0.35 on thin lines. See [docs/detector.md](docs/detector.md).
+The app uses a later version that also learned from well-kept paintings, to cut down on false alarms.
 
 ```bash
 pip install -e ".[model]"

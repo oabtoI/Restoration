@@ -36,7 +36,11 @@
   #overlay { position: absolute; inset: 0; }
   #divider { position: absolute; top: 0; bottom: 0; width: 2px; background: #fff; box-shadow: 0 0 6px #000; pointer-events: none; }
   .tag { position: absolute; top: 10px; background: #000a; padding: 3px 10px; border-radius: 6px; line-height: 1.4; pointer-events: none; }
-  #empty { margin: auto; text-align: center; max-width: 460px; display: grid; gap: 14px; justify-items: center; }
+  #empty { margin: auto; width: min(560px, 100%); min-height: min(380px, 80%); padding: 32px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; background: #202024; border: 2px dashed #62626c; border-radius: 16px; }
+  #empty:hover:enabled { background: #26262b; border-color: #8bb8ff; }
+  #empty:disabled { opacity: 1; cursor: progress; }
+  #empty strong { font-size: 22px; }
+  #dropCover { position: fixed; inset: 0; z-index: 1; display: grid; place-items: center; padding: 20px; background: #131a29f7; border: 4px dashed #8bb8ff; font-size: 26px; font-weight: 600; text-align: center; pointer-events: none; }
   #message { min-height: 1.45em; font-weight: 600; }
   @media (max-width: 760px) { body { grid-template-columns: 1fr; height: auto; } }
 </style>
@@ -44,7 +48,7 @@
 <body>
 <aside>
   <h1>Restoration</h1>
-  <div><label class="file">Open a photo<input type="file" id="file" accept="image/jpeg,image/png,image/tiff,image/webp"></label></div>
+  <div><label class="file">Open a photo<input type="file" id="file" accept="image/jpeg,image/png,image/tiff,image/webp"></label><p class="quiet" style="margin-top:8px">Or drop one anywhere on this page.</p></div>
   <p id="message" role="status"></p>
 
   <section id="damage" hidden>
@@ -85,7 +89,11 @@
   </section>
 </aside>
 <main>
-  <div id="empty"><h1>Open a photo of a painting</h1><p class="quiet">The app suggests what might be damaged. Nothing changes until you approve it. Photos stay on this computer.</p></div>
+  <button id="empty">
+    <strong id="dropTitle">Drop a photo of a painting here</strong>
+    <span id="dropHint">or click to choose one</span>
+    <span class="quiet">JPEG, PNG, TIFF or WebP. Nothing changes until you approve it, and photos stay on this computer.</span>
+  </button>
   <div id="stage" hidden>
     <canvas id="picture" aria-label="The painting"></canvas>
     <canvas id="overlay"></canvas>
@@ -94,6 +102,7 @@
     <span class="tag" id="tagAfter" style="right:10px" hidden>After</span>
   </div>
 </main>
+<div id="dropCover" hidden></div>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
@@ -105,7 +114,7 @@ const KINDS = {
 let W = 0, H = 0, marks = [], byId = [], ids = null, added = null, approved = new Set();
 let before = null, after = null, curves = null, view = "marks", tool = "pick", split = 0.5, busy = false, hovered = 0, level = "careful";
 
-const say = text => { $("message").textContent = text; };
+const say = text => { $("message").textContent = text; if (busy) $("dropTitle").textContent = text; };
 async function get(url, options) {
   const r = await fetch(url, options);
   if (!r.ok) throw new Error(r.statusText || `error ${r.status}`);
@@ -139,7 +148,11 @@ async function work(steps) {
 $("file").onchange = () => {
   const file = $("file").files[0];
   $("file").value = "";
-  if (file) work(async () => {
+  if (file) openPhoto(file);
+};
+$("empty").onclick = () => $("file").click();
+function openPhoto(file) {
+  work(async () => {
     say("Opening the photo…");
     await get("/photo", { method: "POST", body: file });
     await finish();
@@ -154,7 +167,38 @@ $("file").onchange = () => {
       : "The model suspects some yellowing. It can’t always tell old varnish from warm paint, so you decide.";
     fit(); countMarks();
   });
-};
+}
+
+// Drop a photo anywhere on the page. Anything else is refused, so the browser never leaves the page to show it.
+function whyNot(files) {
+  if (!files.length) return "That isn’t a file. Save the picture to your computer first, then drop it here.";
+  if (files.length > 1) return "Drop one photo at a time.";
+  const { name, type } = files[0];
+  if (/^image\/hei[cf]/.test(type) || /\.hei[cf]$/i.test(name)) return "This is an iPhone HEIC photo, which the app can’t read yet. Open it in Preview, choose File > Export, pick JPEG, and drop that here.";
+  if (!/^image\/(jpeg|png|tiff|webp)$/.test(type) && !/\.(jpe?g|png|tiff?|webp)$/i.test(name)) return "That isn’t a photo the app can read. Use a JPEG, PNG, TIFF or WebP.";
+  return "";
+}
+const droppable = event => ["Files", "text/uri-list"].some(type => event.dataTransfer.types.includes(type));
+let leaving = 0;
+const uncover = () => { clearTimeout(leaving); $("dropCover").hidden = true; };
+for (const name of ["dragenter", "dragover"]) addEventListener(name, event => {
+  if (!droppable(event)) return;
+  event.preventDefault();
+  event.dataTransfer.dropEffect = busy ? "none" : "copy";
+  $("dropCover").textContent = busy ? "Still working. Wait for this step to finish." : before ? "Drop to open this photo instead" : "Drop to open this photo";
+  $("dropCover").hidden = false;
+  // Browsers repeat dragover while a file is held over the page, so silence means it has gone.
+  clearTimeout(leaving); leaving = setTimeout(uncover, 1000);
+});
+addEventListener("dragleave", event => { if (!event.relatedTarget) uncover(); });
+addEventListener("drop", event => {
+  uncover();
+  if (!droppable(event)) return;
+  event.preventDefault();
+  if (busy) return;
+  const files = event.dataTransfer.files, problem = whyNot(files);
+  if (problem) { say(problem); refresh(); } else openPhoto(files[0]);
+});
 async function loadMarks(name) {
   const info = await (await get("/marks?level=" + name)).json();
   const map = (await pixels("/map?level=" + name)).data;
@@ -171,6 +215,10 @@ for (const name of ["careful", "thorough"]) $(name).onclick = () => {
 
 function refresh() {
   const ready = !!before && !busy;
+  $("file").disabled = $("empty").disabled = busy;
+  $("dropHint").hidden = busy;
+  $("dropHint").textContent = $("message").textContent || "or click to choose one";
+  if (!busy) $("dropTitle").textContent = "Drop a photo of a painting here";
   for (const id of ["damage", "repair", "varnishBox", "result"]) $(id).hidden = !before;
   $("kinds").replaceChildren(...Object.entries(KINDS).map(([kind, k]) => {
     const all = marks.filter(m => m.kind === kind), chosen = all.filter(m => approved.has(m.id)).length;

@@ -45,4 +45,4 @@ At a cut-off of 0.5 it catches 53% of the real specks and wrongly flags 8% of th
 - 118 marks is a small test, which is why the range is wide.
 - The marks were picked by a simple filter, so specks that filter missed are not tested.
 - It has not been scored on dirt or stains.
-- It is not joined to the main detector yet.
+- The app runs it beside the main detector. The two have not been scored together.
