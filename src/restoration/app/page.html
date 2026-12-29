@@ -39,6 +39,13 @@
   .ends { display: flex; justify-content: space-between; }
   .row { display: flex; gap: 8px; flex-wrap: wrap; }
   .row button[aria-pressed=true] { border-color: #8bb8ff; box-shadow: 0 0 0 1px #8bb8ff; }
+  .card label { display: flex; flex-direction: column; gap: 4px; }
+  input[type=text], select { font: inherit; color: inherit; background: #19191b; border: 1px solid #56565f; border-radius: 8px; padding: 7px 10px; width: 100%; }
+  a { color: #8bb8ff; }
+  #versions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  #versions button { padding: 4px; font-size: 13.5px; }
+  #versions button[aria-pressed=true] { border-color: #8bb8ff; box-shadow: 0 0 0 2px #8bb8ff; }
+  #versions img { display: block; width: 100%; border-radius: 5px; margin-bottom: 4px; }
   main { position: relative; overflow: auto; display: flex; padding: 20px; }
   #stage { position: relative; margin: auto; line-height: 0; }
   #stage canvas { display: block; border-radius: 4px; }
@@ -97,6 +104,7 @@
         </div>
         <button id="approveInside"></button>
         <button id="approveArea">Repaint the whole area</button>
+        <button id="approveHair">Rebuild it as lost hair</button>
         <p class="quiet" id="areaWarning"></p>
       </div>
     </div>
@@ -110,6 +118,30 @@
   </div>
 
   <button class="main" id="repair" hidden disabled>Repair</button>
+
+  <section id="hairBox" hidden>
+    <h2>Lost hair</h2>
+    <p class="quiet">Where hair has worn away completely, nobody can know what was there. An AI model can paint a few guesses, and you pick one or keep the original.</p>
+    <div class="row" style="margin-top:8px">
+      <button id="hairStart" aria-expanded="false" aria-controls="hairForm">Mark lost hair</button>
+      <label class="file">Open versions<input type="file" id="versionsFile" accept=".zip"></label>
+    </div>
+    <div id="hairForm" class="card" hidden>
+      <p class="quiet">Repair the rest of the painting first. Then paint over all of the lost hair. If it meets the face, also paint a thin strip along the hairline, half on the hair and half on the skin. Everything you paint here becomes a guess.</p>
+      <div class="row" role="group" aria-label="What to mark">
+        <button id="hair" aria-pressed="false">Hair</button>
+        <button id="hairline" aria-pressed="false">Hairline</button>
+        <button id="unhair" aria-pressed="false">Erase</button>
+      </div>
+      <div><label for="hairSize">Brush size</label><input type="range" id="hairSize" min="2" max="80" value="25"></div>
+      <label>Describe the hair<input type="text" id="look" maxlength="200" placeholder="dark brown, softly waved, pinned up"></label>
+      <label>Versions to paint<select id="count"><option>2<option>3<option selected>4<option>5<option>6</select></label>
+      <button id="saveNotebook">Save a notebook for Kaggle</button>
+      <p class="quiet">The painting model is too big for most computers, so it runs free on Kaggle and takes about half an hour. At <a href="https://www.kaggle.com/code" target="_blank" rel="noopener">kaggle.com/code</a>, click New Notebook, then File, then Import Notebook, and choose the saved file. It explains the rest. When it’s done, open the versions here.</p>
+      <p class="quiet">The part of your photo around the hair is inside the notebook, so it goes to Kaggle. Nothing is sent until you import it there.</p>
+    </div>
+    <div id="versions" role="group" aria-label="Versions of the hair" hidden></div>
+  </section>
 
   <section id="varnishBox" hidden>
     <h2>Yellowed varnish</h2>
@@ -143,7 +175,7 @@
   <button id="empty">
     <strong id="dropTitle">Drop a photo of a painting here</strong>
     <span id="dropHint">or click to choose one</span>
-    <span class="quiet">JPEG, PNG, TIFF or WebP. Nothing changes until you approve it, and photos stay on this computer.</span>
+    <span class="quiet">JPEG, PNG, TIFF or WebP. Nothing changes until you approve it, and the app never uploads your photo.</span>
   </button>
   <div id="stage" hidden>
     <canvas id="picture" aria-label="The painting"></canvas>
@@ -168,6 +200,9 @@ let W = 0, H = 0, marks = [], byId = [], ids = null, added = null, approved = ne
 let groups = [], groupOf = [], byGroup = true, shownGroup = null;
 // What a person approved with an outline. `repair` says how to repair one, and "fill" (repaint all of it) is the only way so far.
 let areas = [], areaMap = null, nextArea = 1, pending = null, leaveOut = false, outlining = false, clicked = 0;
+// Lost hair to rebuild: 1 is hair, 2 is the strip at the hairline, and 3 is where they overlap.
+let hairMap = null, versions = null;
+const HAIR_TOOLS = ["hair", "hairline", "unhair"];
 let before = null, after = null, changes = null, curves = null, view = "marks", tool = "pick", split = 0.5, busy = false, hovered = 0, level = "careful";
 
 const say = text => { $("message").textContent = text; if (busy) $("dropTitle").textContent = text; };
@@ -213,7 +248,7 @@ function openPhoto(file) {
     await get("/photo", { method: "POST", body: file, headers: { "X-File-Name": encodeURIComponent(file.name) } });
     await finish();
     const info = await loadMarks("careful");
-    added = new Uint8Array(W * H); areaMap = new Uint8Array(W * H); areas = []; nextArea = 1; pending = null; after = changes = null; curves = null; finalCache = null;
+    added = new Uint8Array(W * H); areaMap = new Uint8Array(W * H); areas = []; nextArea = 1; pending = null; hairMap = new Uint8Array(W * H); versions = null; hasRepair = false; showVersions(); after = changes = null; curves = null; finalCache = null;
     before = await pixels("/before");
     for (const c of [$("picture"), $("overlay")]) { c.width = W; c.height = H; }
     $("empty").hidden = true; $("stage").hidden = false;
@@ -252,7 +287,9 @@ addEventListener("drop", event => {
   if (!droppable(event)) return;
   event.preventDefault();
   if (busy) return;
-  const files = event.dataTransfer.files, problem = whyNot(files);
+  const files = event.dataTransfer.files;
+  if (before && files.length === 1 && /\.zip$/i.test(files[0].name)) return openVersions(files[0]);
+  const problem = whyNot(files);
   if (problem) { say(problem); refresh(); } else openPhoto(files[0]);
 });
 async function loadMarks(name) {
@@ -306,7 +343,7 @@ function refresh() {
   $("dropHint").hidden = busy;
   $("dropHint").textContent = $("message").textContent || "or click to choose one";
   if (!busy) $("dropTitle").textContent = "Drop a photo of a painting here";
-  for (const id of ["damage", "repair", "varnishBox", "result"]) $(id).hidden = !before;
+  for (const id of ["damage", "repair", "hairBox", "varnishBox", "result"]) $(id).hidden = !before;
   $("kinds").replaceChildren(...Object.entries(KINDS).map(([kind, k]) => {
     const all = marks.filter(m => m.kind === kind), chosen = all.filter(m => approved.has(m.id)).length;
     const box = document.createElement("div"); box.className = "kind";
@@ -331,6 +368,11 @@ function refresh() {
     $("kinds").querySelectorAll(`[data-kind=${kind}] .item button`)[n]?.focus();
   }
   refreshAreas(ready);
+  for (const id of ["hairStart", "versionsFile", "look", "count", ...HAIR_TOOLS]) $(id).disabled = !ready;
+  $("saveNotebook").disabled = !ready || !$("look").value.trim() || !hairMap.some(v => v & 1);
+  for (const id of HAIR_TOOLS) $(id).setAttribute("aria-pressed", tool === id);
+  $("hairStart").setAttribute("aria-expanded", !$("hairForm").hidden);
+  $("versions").querySelectorAll("button").forEach((button, n) => { button.disabled = !ready; button.setAttribute("aria-pressed", n === versions?.picked); });
   const some = areas.length || marks.some(m => approved.has(m.id)) || (added && added.includes(1));
   $("repair").disabled = !ready || !some;
   $("amountBox").hidden = !marks.some(m => m.kind === "worn_paint" && approved.has(m.id));
@@ -364,7 +406,7 @@ function refreshAreas(ready) {
     $("larger").disabled = !free || pending.pick === pending.choices.length - 1;
     $("approveInside").disabled = !free || !marked;
     $("approveInside").textContent = marked ? "Repair only the marks inside" : "No marks inside";
-    $("approveArea").disabled = !free || !share;
+    $("approveArea").disabled = $("approveHair").disabled = !free || !share;
     $("areaWarning").textContent = "Repainting replaces everything inside the outline with a guess made from the paint around it."
       + (share > 0.03 ? " This area is large, so any good paint in it would be lost too." : "");
     $("clickAdds").setAttribute("aria-pressed", !leaveOut); $("clickLeaves").setAttribute("aria-pressed", leaveOut);
@@ -420,6 +462,10 @@ $("clickAdds").onclick = () => { leaveOut = false; refresh(); };
 $("clickLeaves").onclick = () => { leaveOut = true; refresh(); };
 $("approveInside").onclick = () => addArea(markedInside(), "marks only");
 $("approveArea").onclick = () => addArea(pending.choices[pending.pick], "repaint all");
+$("approveHair").onclick = () => {
+  for (let i = 0; i < hairMap.length; i++) if (pending.mask[i]) hairMap[i] |= 1;
+  dropOutline(); $("hairForm").hidden = false; setTool("hair"); say("Marked as lost hair. Describe it to go on."); $("look").focus();
+};
 addEventListener("keydown", event => { if (event.key === "Escape" && pending && !busy) { dropOutline(); refresh(); } });
 
 function finalPixels() {
@@ -458,6 +504,7 @@ function draw() {
     let colour = null, solid = 0;
     if (added[i] || areaMap[i]) { colour = [192, 139, 255]; solid = 190; }
     else if (m) { colour = KINDS[m.kind].colour; solid = approved.has(m.id) ? 215 : 95; if (lit.has(m.id)) solid = Math.min(255, solid + 70); }
+    if (hairMap[i]) { colour = hairMap[i] & 2 ? [255, 138, 43] : [110, 110, 255]; solid = 150; }
     if (outlined?.[i]) {
       const x = i % W, edge = x < 2 || x > W - 3 || !outlined[i - 1] || !outlined[i + 1] || !outlined[i - 2] || !outlined[i + 2] || !outlined[i - W] || !outlined[i + W] || !outlined[i - 2 * W] || !outlined[i + 2 * W];
       if (edge) { colour = [255, 255, 255]; solid = 255; }
@@ -490,13 +537,14 @@ function markAt(x, y) {
 const under = id => byGroup && groupOf[id] ? groupOf[id].marks : [id];
 let last = null;
 function stroke(x, y) {
-  const r = +$("size").value, value = tool === "brush" ? 1 : 0, [fx, fy] = last || [x, y];
+  const forHair = HAIR_TOOLS.includes(tool), layer = forHair ? hairMap : added, bit = tool === "hairline" ? 2 : 1;
+  const r = +$(forHair ? "hairSize" : "size").value, wipe = tool === "erase" || tool === "unhair", [fx, fy] = last || [x, y];
   const steps = Math.max(1, Math.ceil(Math.hypot(x - fx, y - fy) / (r / 2)));
   for (let s = 0; s <= steps; s++) {
     const cx = fx + (x - fx) * s / steps, cy = fy + (y - fy) * s / steps;
     for (let py = Math.max(0, Math.ceil(cy - r)); py <= Math.min(H - 1, cy + r); py++)
       for (let px = Math.max(0, Math.ceil(cx - r)); px <= Math.min(W - 1, cx + r); px++)
-        if ((px - cx) ** 2 + (py - cy) ** 2 <= r * r) added[py * W + px] = value;
+        if ((px - cx) ** 2 + (py - cy) ** 2 <= r * r) { const i = py * W + px; layer[i] = wipe ? 0 : layer[i] | bit; }
   }
   last = [x, y];
 }
@@ -526,22 +574,86 @@ function setTool(name) {
   if (getReady) askOutline([]);
 }
 for (const [id, on] of [["byGroup", true], ["byMark", false]]) $(id).onclick = () => { byGroup = on; if (tool !== "pick") setTool("pick"); else refresh(); };
-for (const name of ["pick", "outline", "brush", "erase"]) $(name).onclick = () => setTool(name);
+for (const name of ["pick", "outline", "brush", "erase", ...HAIR_TOOLS]) $(name).onclick = () => setTool(name);
 $("showMarks").onclick = () => { view = "marks"; refresh(); };
 $("showCompare").onclick = () => { view = "compare"; refresh(); };
 $("showChanges").onclick = () => { view = "changes"; refresh(); };
 
 $("repair").onclick = () => work(async () => {
-  const runs = [];
-  for (let i = 0; i < added.length; i++) if (added[i]) { const start = i; while (i < added.length && added[i]) i++; runs.push(start, i - start); }
   const chosen = marks.filter(m => approved.has(m.id)).map(m => m.id);
-  await get("/repair", { method: "POST", body: JSON.stringify({ level, approved: chosen, added: runs, areas: areas.map(({ runs, repair }) => ({ runs, repair })), amount: +$("amount").value }) });
+  await get("/repair", { method: "POST", body: JSON.stringify({ level, approved: chosen, added: toRuns(added, 1), areas: areas.map(({ runs, repair }) => ({ runs, repair })), amount: +$("amount").value }) });
   await finish();
-  const share = await (await get("/shares")).json();
-  for (const name of ["recovered", "guessed"]) $(name + "Share").textContent = percent(share[name]);
-  after = await pixels("/after"); changes = (await pixels("/changes")).data; finalCache = null; view = "compare"; split = 0.5;
+  hasRepair = true;
+  await loadResult();
+  split = 0.5;
   say("Repaired. Drag the line to compare.");
 });
+async function loadResult() {
+  const share = await (await get("/shares")).json();
+  for (const name of ["recovered", "guessed"]) $(name + "Share").textContent = percent(share[name]);
+  after = await pixels("/after"); changes = (await pixels("/changes")).data; finalCache = null; view = "compare";
+}
+function toRuns(layer, bit) {
+  const runs = [];
+  for (let i = 0; i < layer.length; i++) if (layer[i] & bit) { const start = i; while (i < layer.length && layer[i] & bit) i++; runs.push(start, i - start); }
+  return runs;
+}
+
+$("hairStart").onclick = () => {
+  const open = $("hairForm").hidden;
+  $("hairForm").hidden = !open;
+  setTool(open ? "hair" : "pick");
+};
+$("look").oninput = refresh;
+$("saveNotebook").onclick = () => work(async () => {
+  say("Making the notebook…");
+  const wanted = { hair: toRuns(hairMap, 1), hairline: toRuns(hairMap, 2), look: $("look").value, count: +$("count").value };
+  const url = URL.createObjectURL(await (await get("/notebook", { method: "POST", body: JSON.stringify(wanted) })).blob());
+  download(url, "rebuild-hair.ipynb");
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  say("Saved rebuild-hair.ipynb. Import it on Kaggle.");
+});
+$("versionsFile").onchange = () => {
+  const file = $("versionsFile").files[0];
+  $("versionsFile").value = "";
+  if (file) openVersions(file);
+};
+function openVersions(file) {
+  work(async () => {
+    say("Opening the versions…");
+    await get("/versions", { method: "POST", body: file });
+    await finish();
+    versions = await (await get("/versions")).json();
+    $("hairForm").hidden = true; setTool("pick");
+    await loadPick();
+    showVersions();
+    say("Pick a version, or keep the original.");
+  });
+}
+let opened = 0;
+function showVersions() {
+  $("versions").hidden = !versions; opened++;
+  $("versions").replaceChildren(...Array.from({ length: versions ? versions.count + 1 : 0 }, (_, n) => {
+    const button = document.createElement("button"), image = document.createElement("img");
+    image.src = `/version?n=${n}&of=${opened}`; image.alt = "";
+    button.append(image, n ? `Version ${n}` : "Original");
+    button.onclick = () => pickVersion(n);
+    return button;
+  }));
+}
+function pickVersion(n) {
+  work(async () => {
+    await get("/pick", { method: "POST", body: JSON.stringify({ version: n }) });
+    versions.picked = n;
+    await loadPick();
+    say(n ? `Version ${n} is in the painting. Drag the line to compare.` : "Kept the original hair.");
+  });
+}
+let hasRepair = false;  // whether anything but the hair was repaired
+async function loadPick() {
+  if (versions.picked || hasRepair) await loadResult();
+  else { after = changes = finalCache = null; view = "marks"; }
+}
 let asked = 0;
 $("varnish").oninput = async () => {
   const strength = +$("varnish").value, turn = ++asked;

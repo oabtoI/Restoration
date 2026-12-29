@@ -17,11 +17,11 @@ from PIL import Image
 from restoration.style.rebuild import MULTIPLE, Painter, Rebuilt, _resize, save, window
 
 HAIRLINE = (
-    "An old oil portrait on canvas. The {colour} hair is brushed back from the forehead and "
+    "An old oil portrait on canvas. The hair, {colour}, is brushed back from the forehead and "
     "temple. At the hairline it thins into soft, uneven wisps, painted in dry, chalky oil paint, "
     "that let the pale skin show through."
 )
-FADE = 7  # how far into the strip, in pixels, the new paint fades in
+FADE = 0.0055  # how far into the strip the new paint fades in, as a share of the longest side
 
 
 def soften(
@@ -48,12 +48,23 @@ def soften(
     painted = painter(small, small_strip, HAIRLINE.format(colour=colour), None, seed)
     height, width = strip[view].shape
     painted = cv2.resize(painted, (width, height), interpolation=cv2.INTER_AREA)
-    depth = cv2.distanceTransform(strip.astype(np.uint8), cv2.DIST_L2, 5)[view]
-    share = (depth / FADE).clip(0, 1)
-    share = (share * share * (3 - 2 * share))[..., None]
-    result = picture.copy()
-    result[view] = (picture[view] * (1 - share) + painted * share).round().astype(np.uint8)
+    whole = picture.copy()
+    whole[view] = painted
+    result = fade_in(picture, strip, whole, max(strip.shape))
     return Rebuilt(result, rebuilt.guessed | strip)
+
+
+def fade_in(
+    picture: np.ndarray, strip: np.ndarray, painted: np.ndarray, longest: int
+) -> np.ndarray:
+    """Put `painted` into the strip, fading at its edges. Nothing outside the strip changes.
+
+    `longest` is the longest side of the whole photo, because `picture` may be only a part of it.
+    """
+    depth = cv2.distanceTransform(strip.astype(np.uint8), cv2.DIST_L2, 5)
+    share = (depth / max(3, FADE * longest)).clip(0, 1)
+    share = (share * share * (3 - 2 * share))[..., None]
+    return (picture * (1 - share) + painted * share).round().astype(np.uint8)
 
 
 def main() -> None:

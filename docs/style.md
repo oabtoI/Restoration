@@ -35,19 +35,27 @@ about 16 GB. It needs about 14 GB of memory. Without a GPU, one picture took two
 4-core cloud computer. On a free Kaggle T4, six versions took 19 minutes, including the download.
 The T4 ran out of memory at 1024 pixels, so the pictures were painted at 768 and enlarged.
 
-## Plan for the app
+## In the app
 
-Not built yet. A rebuild is one of many believable answers, so the app should offer a choice:
+A rebuild is one of many believable answers, so the app offers a choice:
 
-1. The person marks an area and describes it in a few words.
-2. The app shows a few versions side by side, each from a different seed, plus the original.
-3. The person picks one, asks for more, or keeps the original. Nothing changes until they pick.
-4. The report records the area as a guess, with the description, the seed, and how many versions were
-   offered.
+1. The person paints over the lost hair and describes it in a few words. If the hair meets the face,
+   they also paint a thin strip along the hairline.
+2. The app saves a Kaggle notebook with that part of the photo inside it (`style/notebook.py`). The
+   app never uploads anything itself. The person imports the notebook on Kaggle and runs it.
+3. The notebook paints two to six versions and saves them in `hair-versions.zip`
+   (`style/versions.py`). It takes about half an hour on a free GPU.
+4. The app opens that file, fits each version into the full-size photo, and shows them beside the
+   original. Nothing changes until the person picks one, and they can switch or go back at any time.
+5. The change map shows the hair as guessed. The report gives the description, how many versions were
+   offered, and which one was picked.
 
-Only guessed areas get versions. Lifting haze or wear is worked out from paint that is still there, so
-it has one answer. The open question is where to run the model: it needs about 14 GB of memory, and
-three versions took about 9 minutes without a GPU.
+The file only opens on the photo it was made for. It holds everything the app needs, so the app can
+be closed while Kaggle works. If you repair the painting again after opening the versions, the picked
+version stays on top.
+
+Only lost hair gets versions. Lifting haze or wear is worked out from paint that is still there, so it
+has one answer.
 
 ## Test
 
