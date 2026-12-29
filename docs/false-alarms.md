@@ -22,7 +22,8 @@ ARTeFACT paintings that its copied damage came from.
 | Overlap with the copied damage (IoU) | 0.44 | 0.58 | **0.63** |
 | Missing paint F1 on ARTeFACT | 0.537 | 0.548 | 0.494 |
 
-- **Thorough** uses the cut-off that scores best on badly damaged paintings.
+- **Thorough** uses the cut-off that scores best on badly damaged paintings. The app's Thorough
+  setting has since been made [more sensitive](more-artworks.md), so it flags more than this table.
 - **Careful** raises the cut-off until 20 other healthy paintings are nearly silent.
 
 The careful setting has about a quarter of the false alarms of the first detector (0.72 points

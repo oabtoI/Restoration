@@ -14,6 +14,7 @@ import numpy as np
 
 from restoration.baselines.unusualness import PATCH, load_model, patch_features
 from restoration.data.artefact import Record, load, read_index
+from restoration.device import DEVICE
 
 CACHE_DIR = Path("outputs/detector/cache")
 FINE_SIDE, COARSE_SIDE = 2072, 1036  # a close look for detail, and a wider one for context
@@ -45,11 +46,13 @@ def prepare(model, image: np.ndarray, labels: np.ndarray) -> Prepared:
     )
 
 
-def prepare_all(records: list[Record], folder: Path = CACHE_DIR) -> None:
+def prepare_all(
+    records: list[Record], folder: Path = CACHE_DIR, backbone: Path | None = None
+) -> None:
     """Prepare each painting once. Finished ones are skipped, so it can resume."""
     folder.mkdir(parents=True, exist_ok=True)
     todo = [r for r in records if not (folder / f"{r.id}.npz").exists()]
-    model = load_model() if todo else None
+    model = load_model(backbone).to(DEVICE) if todo else None
     for done, record in enumerate(todo, start=1):
         ready = prepare(model, *load(record))
         partial = folder / f"{record.id}.partial.npz"
@@ -57,7 +60,7 @@ def prepare_all(records: list[Record], folder: Path = CACHE_DIR) -> None:
         partial.rename(folder / f"{record.id}.npz")
         print(f"{done}/{len(todo)} paintings prepared", flush=True)
     for record in records:
-        full_size_labels(record, folder)
+        full_size_labels(record)
 
 
 def full_size_labels(record: Record, folder: Path = CACHE_DIR) -> np.ndarray:
@@ -76,6 +79,23 @@ def full_size_labels(record: Record, folder: Path = CACHE_DIR) -> np.ndarray:
 def read_prepared(painting: str, folder: Path = CACHE_DIR) -> Prepared:
     with np.load(folder / f"{painting}.npz") as saved:
         return Prepared(**saved)
+
+
+def save_parts(folder: Path, ready: Prepared) -> None:
+    """Save an artwork as separate files, which `read_parts` can open without loading."""
+    partial = folder.with_name(folder.name + ".partial")
+    partial.mkdir(parents=True, exist_ok=True)
+    for name in ("image", "labels", "features"):
+        np.save(partial / f"{name}.npy", getattr(ready, name))
+    partial.rename(folder)
+
+
+def read_parts(folder: Path, only_missing_paint: bool = False) -> Prepared:
+    """Read from disk only as needed, because hundreds of artworks would fill the memory."""
+    parts = {
+        n: np.load(folder / f"{n}.npy", mmap_mode="r") for n in ("image", "labels", "features")
+    }
+    return Prepared(**parts, only_missing_paint=only_missing_paint)
 
 
 if __name__ == "__main__":

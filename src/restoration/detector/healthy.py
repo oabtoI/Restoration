@@ -22,7 +22,14 @@ import pyarrow.parquet as pq
 from huggingface_hub import hf_hub_download
 
 from restoration.baselines.unusualness import load_model
-from restoration.detector.prepare import FINE_SIDE, Prepared, prepare, read_prepared
+from restoration.detector.prepare import (
+    FINE_SIDE,
+    Prepared,
+    prepare,
+    read_parts,
+    read_prepared,
+    save_parts,
+)
 from restoration.labels import BACKGROUND, CLEAN, group_mask
 from restoration.marking.crops import load_painting, read_crops
 from restoration.splits import SPLIT_PATH
@@ -132,7 +139,7 @@ def prepare_healthy() -> None:
                 inside = np.zeros_like(labels, dtype=bool)
                 inside[rim : height - rim, rim : width - rim] = True
                 labels[~inside & (labels == CLEAN)] = BACKGROUND
-                _save(folder, prepare(backbone, image, labels))
+                save_parts(folder, prepare(backbone, image, labels))
         print(f"{group}: {len(ids)} paintings ready", flush=True)
 
 
@@ -145,21 +152,8 @@ def _folder(number: int, patched: bool) -> Path:
     return FOLDER / f"{number}{'-patched' if patched else ''}"
 
 
-def _save(folder: Path, ready: Prepared) -> None:
-    partial = folder.with_name(folder.name + ".partial")
-    partial.mkdir(parents=True, exist_ok=True)
-    for name in ("image", "labels", "features"):
-        np.save(partial / f"{name}.npy", getattr(ready, name))
-    partial.rename(folder)
-
-
 def read_healthy(number: int, patched: bool) -> Prepared:
-    """Read from disk only as needed, because all of them together would fill the memory."""
-    folder = _folder(number, patched)
-    parts = {
-        n: np.load(folder / f"{n}.npy", mmap_mode="r") for n in ("image", "labels", "features")
-    }
-    return Prepared(**parts, only_missing_paint=True)
+    return read_parts(_folder(number, patched), only_missing_paint=True)
 
 
 def healthy_for_training(train_folds: list[int]) -> list[Prepared]:
