@@ -36,15 +36,15 @@ def test_only_approved_pixels_change():
     where = np.zeros(strength.shape, bool)
     where[80:160, 80:150] = True
     before = seen.copy()
-    result = recolour(seen, where, strength, features)
+    result = recolour(seen, where, strength, features).picture
     assert np.array_equal(result[~where], seen[~where]) and np.array_equal(seen, before)
     assert (result[where] != seen[where]).any()
-    assert np.array_equal(recolour(seen, where, strength, features, amount=0), seen)
+    assert np.array_equal(recolour(seen, where, strength, features, amount=0).picture, seen)
 
 
 def test_colour_comes_back_and_the_painted_shadow_stays():
     picture, seen, strength, features = worn_scene()
-    result = recolour(seen, strength > 0.05, strength, features)
+    result = recolour(seen, strength > 0.05, strength, features).picture
     real, worn, fixed = to_lab(picture), to_lab(seen), to_lab(result)
     skin, shadow, wall = np.s_[68:84, 80:140], np.s_[105:135, 80:140], np.s_[90:150, 180:240]
     mean = lambda lab, part: lab[part].reshape(-1, 3).mean(0)  # noqa: E731

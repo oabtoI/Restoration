@@ -15,6 +15,8 @@ brushstrokes that have worn away do not come back.
 import cv2
 import numpy as np
 
+from restoration.repair.record import How, Repair, recorded
+
 CELLS = 48  # the painting is compared with itself on a grid this fine along its longest side
 CLEAR = 0.08  # wear below this counts as clean paint
 USABLE = 0.22  # paint more worn than this is never borrowed from, and thin wear counts for less
@@ -34,14 +36,14 @@ def recolour(
     features: np.ndarray,
     avoid: np.ndarray | None = None,
     amount: float = 1.0,
-) -> np.ndarray:
+) -> Repair:
     """Repair the pixels where `where` is True.
 
     `wear` is how worn each pixel is, `features` is rows x columns x numbers from DINOv2, and
     nothing is learned from the pixels in `avoid`.
     """
     if not where.any() or amount <= 0:
-        return image.copy()
+        return recorded(image, image, np.zeros(where.shape, np.uint8))
     lab = cv2.cvtColor(image.astype(np.float32) / 255, cv2.COLOR_RGB2LAB)
     longest = max(image.shape[:2])
     broad = cv2.GaussianBlur(lab, (0, 0), max(1.0, longest * BROAD))
@@ -77,9 +79,9 @@ def recolour(
     result[..., 1:] += (colour - broad[..., 1:]) * tint[..., None]
     rgb = cv2.cvtColor(result.astype(np.float32), cv2.COLOR_LAB2RGB)
     rgb = (rgb * 255).clip(0, 255).round().astype(np.uint8)
-    repaired = image.copy()
-    repaired[where] = rgb[where]
-    return repaired
+    borrowed = share * np.maximum(tint > 0, too_pale > 0) > 0.01
+    how = np.where(borrowed, How.WORN_RECOLOURED, How.WORN_CALMED)
+    return recorded(image, rgb, np.where(where, how, How.UNTOUCHED))
 
 
 def _borrow(broad, surface, clean, features):

@@ -61,7 +61,7 @@ def repair_one(job: tuple) -> tuple[dict, dict, np.ndarray]:
     results = {
         "left_as_it_is": seen,
         "fill_patch": fill(seen, patch),
-        "recolour": recolour(seen, where, guess, features),
+        "recolour": recolour(seen, where, guess, features).picture,
     }
     real, labs = to_lab(painting), {n: to_lab(r) for n, r in results.items()}
     error = {n: float(delta_e(lab[patch], real[patch]).mean()) for n, lab in labs.items()}
