@@ -105,6 +105,11 @@ An earlier version asked for specks, dirt and stains to be painted over by hand 
 (`restoration.marking.server`, saved in `data/marks/`). The brush was too coarse for marks a few
 pixels wide, and 58% of the average area ended up marked, so those are kept but not used for scoring.
 
+## Rebuilding lost hair
+
+A test, not in the app yet: an AI model repaints hair whose paint is gone, in the style of the same
+painting. Every result is labelled as a guess. See [docs/style.md](docs/style.md).
+
 ## How damage is scored
 
 - **F1 and IoU** compare predicted and labelled damage, pixel by pixel.
