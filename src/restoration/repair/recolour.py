@@ -4,6 +4,7 @@ Wear hides colour and roughens the surface, but the shading often survives. So f
 
 - **Shadows stay.** Nothing is made lighter on purpose. Where grey made dark paint pale, the broad
   brightness comes down to that of similar clean paint, and its pattern of light and dark stays.
+- **The grey becomes paint colour.** The colour comes from clean parts of this same painting that
   show the same kind of thing at the same brightness. DINOv2 judges what is alike.
 - **Broken texture is calmed** to the graininess of that clean paint, and no further.
 
