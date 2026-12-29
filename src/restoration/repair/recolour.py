@@ -26,7 +26,8 @@ FULL = 0.45  # wear above this gets the whole repair
 BROAD = 0.012  # what counts as broad light and dark, as a share of the longest side
 ALIKE, NEAR, SAME_LIGHT = 0.04, 0.35, 9.0  # how fast a clean spot loses its say
 UNLIKE, SURE = 0.35, 0.65  # below the first, nothing clean is similar enough to borrow from
-OPPOSITE = 4.0, 8.0  # this much colour of the opposite kind is kept, a little or fully
+OPPOSITE = 2.0, 4.0  # colour of the opposite kind this strong starts to count, and counts fully
+AROUND, FLECKS = 0.03, 0.1  # how far away it counts, and the share of the paint that is enough
 DETAIL = 0.0022  # grain is finer than this share of the longest side
 LOOSE = 1.4  # blotches may stay this many times stronger than in clean paint
 
@@ -109,10 +110,13 @@ def recolour(
     turned = np.hypot(*np.moveaxis(broad[..., 1:] - colour, -1, 0))
     dull = np.clip((wanted - has) / 6, 0, 1)
     neutral = np.clip((8 - wanted) / 4, 0, 1) * np.clip((9 - has) / 4, 0, 1)
-    # Grey can't turn brown paint blue. A clear colour of the opposite kind is paint, so it stays.
+    # Grey can't turn brown paint blue. If colour of the opposite kind still shows, here or in a
+    # few flecks nearby, the clean paint was the wrong match, so none of its colour is used.
     left = cv2.GaussianBlur(lab[..., 1:], (0, 0), max(0.8, longest * DETAIL))
     against = -(left * colour).sum(axis=2) / np.maximum(wanted, 1e-3)
-    share = share * (1 - _ramp(against, *OPPOSITE))
+    clash = _ramp(against, *OPPOSITE)
+    nearby = cv2.GaussianBlur(clash, (0, 0), longest * AROUND) / FLECKS
+    share = share * (1 - np.maximum(clash, nearby.clip(0, 1)))
     tint = np.maximum(dull, neutral) * np.clip(turned / 2, 0, 1) * share * 0.9
     result[..., 1:] += (colour - broad[..., 1:]) * tint[..., None]
     rgb = cv2.cvtColor(result.astype(np.float32), cv2.COLOR_LAB2RGB)
