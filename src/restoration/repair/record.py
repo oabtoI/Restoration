@@ -20,6 +20,8 @@ class How(IntEnum):
     UNTOUCHED = 0
     HAZE_LIFTED = 1
     FILLED = 2
+    WORN_CALMED = 3
+    WORN_RECOLOURED = 4
 
 
 @dataclass(frozen=True)
@@ -40,6 +42,17 @@ METHODS = {
         "Painted in",
         "The look of the paint around it. The app can't know what was really there. It uses LaMa, "
         "a general model for filling holes in pictures, which wasn't trained for paintings.",
+        guessed=True,
+    ),
+    How.WORN_CALMED: Method(
+        "Worn surface smoothed",
+        "The paint at the same spot. Only its roughness changed, to match sound paint elsewhere.",
+        guessed=False,
+    ),
+    How.WORN_RECOLOURED: Method(
+        "Worn paint recoloured",
+        "The light and dark still showing at the same spot, with colour taken from similar clean "
+        "paint in this painting. A model judged what is similar and how worn it was.",
         guessed=True,
     ),
 }
