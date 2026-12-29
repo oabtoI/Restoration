@@ -7,7 +7,7 @@ wipe out healthy paint beside the split, such as the light in an eye.
 import cv2
 import numpy as np
 
-from restoration.second_look.strokes import at_side
+from restoration.second_look.strokes import SIDE, at_side
 
 ASIDE = 3  # pixels at the size used by `strokes`: a split differs from paint this far beside it
 LENGTH = 111  # a split is at least about this long, and nearly straight over that length
@@ -17,6 +17,12 @@ AROUND = 31
 MOST = 16  # grey levels: one pixel never counts for more
 LEAST = 8  # grey levels: anything weaker is not a split
 BAND = 28  # only bands up to twice this wide are narrowed, never large areas of lost paint
+SMALL_SIDE = (
+    SIDE // 2
+)  # slanted lines can be wider than a split, and are easier to see at half the size
+SPEAR = 151  # pixels at that size: a slanted line at least this long is a question for a person
+SLANT = 12  # degrees away from straight up or straight across
+SURELY = 9  # grey levels: how much it has to differ along its whole length
 EDGE = 2  # pixels beside the split that are repaired with it
 
 
@@ -45,6 +51,22 @@ def narrow(image: np.ndarray, found: np.ndarray) -> tuple[np.ndarray, np.ndarray
     return found & ~drop, ask
 
 
+def slanted(image: np.ndarray, found: np.ndarray) -> np.ndarray:
+    """Long, straight lines that run at a slant, such as a painted spear.
+
+    Wood splits along its grain and canvas along its threads, which is almost always straight up or
+    straight across. So a person should decide about these.
+    """
+    small = at_side(image, SMALL_SIDE)
+    contrast = apart(small).clip(-MOST, MOST)
+    angles = np.concatenate(
+        [np.arange(SLANT, 90 - SLANT, 1.5), np.arange(90 + SLANT, 180 - SLANT, 1.5)]
+    )
+    strong = np.max([_ridges(contrast, SPEAR, aside, angles) for aside in (2, 4)], axis=0) > SURELY
+    ask = cv2.dilate(strong.astype(np.uint8), _disc(EDGE + 1))
+    return found & (cv2.resize(ask, found.shape[::-1], interpolation=cv2.INTER_NEAREST) > 0)
+
+
 def apart(image: np.ndarray) -> np.ndarray:
     """How much lighter or darker each pixel is than the paint around it."""
     grey = cv2.cvtColor(image, cv2.COLOR_RGB2GRAY)
@@ -54,13 +76,22 @@ def apart(image: np.ndarray) -> np.ndarray:
 def _splits(image: np.ndarray, found: np.ndarray) -> np.ndarray:
     """True on long lines that are lighter, or darker, than the paint on both sides of them."""
     # With a limit on how much one pixel counts, a line that only crosses a split stays weak.
-    contrast = apart(image).clip(-MOST, MOST)
+    best = _ridges(apart(image).clip(-MOST, MOST), LENGTH, ASIDE, np.arange(0, 180, 4))
+    usual = np.maximum(cv2.boxFilter(best, -1, (151, 151)), LEAST / CLEAR)
+    best[~found] = 0
+    _, names = cv2.connectedComponents((best > FAINT * usual).astype(np.uint8))
+    clear = np.unique(names[best > CLEAR * usual])
+    return np.isin(names, clear[clear > 0])
+
+
+def _ridges(contrast: np.ndarray, length: int, aside: int, angles: np.ndarray) -> np.ndarray:
+    """How much a straight line through each pixel differs from the lines on both sides of it."""
     height, width = contrast.shape
     best = np.zeros(contrast.shape, np.float32)
-    middle = LENGTH // 2
-    for angle in np.deg2rad(np.arange(0, 180, 4)):
+    middle = length // 2
+    for angle in np.deg2rad(angles):
         across, down = middle * np.cos(angle), middle * np.sin(angle)
-        line = np.zeros((LENGTH, LENGTH), np.float32)
+        line = np.zeros((length, length), np.float32)
         start = (round(middle - across), round(middle - down))
         cv2.line(line, start, (round(middle + across), round(middle + down)), 1)
         along = cv2.filter2D(contrast, -1, line / line.sum())
@@ -71,16 +102,12 @@ def _splits(image: np.ndarray, found: np.ndarray) -> np.ndarray:
                 (width, height),
                 borderMode=cv2.BORDER_REPLICATE,
             )
-            for n in (ASIDE, -ASIDE)
+            for n in (aside, -aside)
         ]
         lighter = along - np.maximum(*sides)
         darker = np.minimum(*sides) - along
         best = np.maximum(best, np.maximum(lighter, darker))
-    usual = np.maximum(cv2.boxFilter(best, -1, (151, 151)), LEAST / CLEAR)
-    best[~found] = 0
-    _, names = cv2.connectedComponents((best > FAINT * usual).astype(np.uint8))
-    clear = np.unique(names[best > CLEAR * usual])
-    return np.isin(names, clear[clear > 0])
+    return best
 
 
 def _joined(contrast: np.ndarray, found: np.ndarray, split: np.ndarray) -> np.ndarray:

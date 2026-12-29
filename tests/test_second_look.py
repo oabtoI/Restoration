@@ -4,7 +4,7 @@ import cv2
 import numpy as np
 import pytest
 
-from restoration.second_look.lines import narrow
+from restoration.second_look.lines import narrow, slanted
 from restoration.second_look.model import Trees, might_be_painted, near
 from restoration.second_look.strokes import FEATURES, find_strokes
 
@@ -46,6 +46,17 @@ def test_only_the_split_is_repaired_and_a_spot_beside_it_is_a_question():
     assert sure.sum() < band.sum() / 3
     assert ask[350, 1014] and not sure[350, 1014]
     assert not (sure & ask).any() and not ((sure | ask) & ~band).any()
+
+
+def test_a_painted_spear_is_a_question_and_an_upright_split_is_not():
+    image = canvas(1400)
+    cv2.line(image, (300, 200), (900, 1200), (40, 40, 40), 5)
+    image[100:1300, 1500:1504] = 40
+    found = np.ones(image.shape[:2], bool)
+    found[:, 1800:] = False
+    ask = slanted(image, found)
+    assert ask[700, 600] and ask[450, 450]
+    assert not ask[:, 1400:].any() and ask.mean() < 0.02
 
 
 def test_large_losses_and_marks_with_no_split_are_left_as_they_are():

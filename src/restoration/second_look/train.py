@@ -18,7 +18,7 @@ import numpy as np
 from scipy import ndimage
 
 from restoration.app.analyse import GROW, LEVELS, WEIGHTS_DIR, load_networks
-from restoration.second_look.lines import STANDS_OUT, apart, narrow
+from restoration.second_look.lines import STANDS_OUT, apart, narrow, slanted
 from restoration.second_look.model import KINDS, SURE, Trees, near
 from restoration.second_look.strokes import at_side, find_strokes
 
@@ -162,8 +162,8 @@ def outcome(job: tuple[Path, np.ndarray], cutoffs: dict[str, float]) -> dict[str
     strokes = find_strokes(image, scores, suspected(scores, cutoffs))
     doubtful = near(strokes.map, likely < SURE) & found
     sure, beside = narrow(image, found)
-    kept = sure & ~doubtful
-    asked = doubtful | beside
+    asked = doubtful | beside | slanted(image, found)
+    kept = found & sure & ~asked
     damage = np.isin(labels, DAMAGE)
     healthy = painting & ~grown((labels != 0) & painting, 5)
 
@@ -177,8 +177,8 @@ def outcome(job: tuple[Path, np.ndarray], cutoffs: dict[str, float]) -> dict[str
         "before": both(found),
         "second look only": both(found & ~doubtful),
         "thin splits only": both(sure),
-        "both": both(kept),
-        "both, and a person approves the real damage": both(kept | (asked & ~healthy)),
+        "all checks": both(kept),
+        "all checks, and a person approves the real damage": both(kept | (asked & ~healthy)),
         "asked about, as a share of all marks": [asked.sum() / max(1, found.sum())],
         "healthy share of what is asked": [(asked & healthy).sum() / max(1, asked.sum())],
     }

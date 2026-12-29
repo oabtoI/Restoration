@@ -19,7 +19,7 @@ from restoration.detector.specks import SpeckNet, find_specks
 from restoration.detector.train import predict
 from restoration.haze.model import HazeNet, guess_haze
 from restoration.repair.restore import EDGE, Haze
-from restoration.second_look.lines import narrow
+from restoration.second_look.lines import narrow, slanted
 from restoration.second_look.model import Trees, load_trees, might_be_painted
 from restoration.varnish.colour import NO_VARNISH, Varnish
 from restoration.varnish.model import VarnishNet, guess_varnish
@@ -190,7 +190,7 @@ def look_again(
     everything = found.map > 0
     doubtful = might_be_painted(trees, image, scores, everything)
     sure, beside = narrow(image, everything)
-    doubtful |= beside
+    doubtful |= beside | slanted(image, everything)
     count, names, stats, _ = cv2.connectedComponentsWithStats(doubtful.astype(np.uint8))
     asked = stats[:, 4] >= ASK_SMALLEST
     asked[0] = False
