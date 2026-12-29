@@ -203,7 +203,9 @@ def _photo_facts(photo: np.ndarray, original: Original) -> str:
         rows.append(["Worked on", f"A copy shrunk to {width} x {height} pixels"])
     return (
         "<h2>The original photo</h2><p>The app never changes the original file. The fingerprint "
-        "shows whether a file is exactly the one that was opened.</p><div class=facts>" + _table(["", ""], rows) + "</div>"
+        "shows whether a file is exactly the one that was opened.</p><div class=facts>"
+        + _table(["", ""], rows)
+        + "</div>"
     )
 
 
@@ -318,7 +320,8 @@ thead:not(:has(th:not(:empty))) { display: none; }
 .shares .recovered { border-color: rgb(0, 114, 178); }
 .shares .guessed { border-color: rgb(230, 97, 0); }
 .pictures { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
-figure { margin: 0; break-inside: avoid; } img { width: 100%; } figcaption, .key { font-size: 14px; }
+figure { margin: 0; break-inside: avoid; } img { width: 100%; }
+figcaption, .key { font-size: 14px; }
 .key span { margin-right: 18px; } .key i { display: inline-block; width: 12px; height: 12px;
   border-radius: 3px; margin-right: 6px; }
 summary { cursor: pointer; font-size: 20px; font-weight: 600; margin-top: 32px; }
