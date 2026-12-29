@@ -26,29 +26,24 @@ SURELY = 9  # grey levels: how much it has to differ along its whole length
 EDGE = 2  # pixels beside the split that are repaired with it
 
 
-def narrow(image: np.ndarray, found: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """`found` without the paint on either side of a long, thin split.
+def narrow(image: np.ndarray, found: np.ndarray) -> np.ndarray:
+    """`found` without the plain paint on either side of a long, thin split.
 
-    The second answer is True on what was left out but still stands out. It may be damage too, so
-    a person should decide.
+    Whatever stands out beside the split is kept, because it is usually flaking or another crack.
     """
     small = at_side(image)
     size, full = small.shape[1::-1], found.shape[::-1]
     here = cv2.resize(found.astype(np.uint8), size, interpolation=cv2.INTER_NEAREST)
     split = _splits(small, here > 0)
     if not split.any():
-        return found, np.zeros(found.shape, bool)
+        return found
     contrast = apart(small)
     split |= _joined(contrast, here > 0, split)
     beside = cv2.dilate(split.astype(np.uint8), _disc(BAND)) > 0
     wide = cv2.morphologyEx(here, cv2.MORPH_OPEN, _disc(BAND)) > 0
     drop = beside & ~(cv2.dilate(split.astype(np.uint8), _disc(EDGE)) > 0) & ~wide
-    ask = cv2.dilate((np.abs(contrast) > STANDS_OUT).astype(np.uint8), _disc(1)) > 0
-    drop, ask = (
-        found & (cv2.resize(m.astype(np.uint8), full, interpolation=cv2.INTER_NEAREST) > 0)
-        for m in (drop, drop & ask)
-    )
-    return found & ~drop, ask
+    drop &= ~(cv2.dilate((np.abs(contrast) > STANDS_OUT).astype(np.uint8), _disc(1)) > 0)
+    return found & ~(cv2.resize(drop.astype(np.uint8), full, interpolation=cv2.INTER_NEAREST) > 0)
 
 
 def slanted(image: np.ndarray, found: np.ndarray) -> np.ndarray:
