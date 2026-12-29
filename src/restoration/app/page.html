@@ -165,7 +165,7 @@ const KINDS = {
   faded_patches: { name: "Faded patches", colour: [95, 224, 160], css: "--faded" },
   worn_paint: { name: "Worn paint", colour: [255, 154, 213], css: "--worn" },
 };
-let W = 0, H = 0, marks = [], byId = [], ids = null, added = null, approved = new Set();
+let W = 0, H = 0, heldBack = false, marks = [], byId = [], ids = null, added = null, approved = new Set();
 let groups = [], groupOf = [], byGroup = true, shownGroup = null;
 // What a person approved with an outline. `repair` says how to repair one, and "fill" (repaint all of it) is the only way so far.
 let areas = [], areaMap = null, nextArea = 1, pending = null, leaveOut = false, outlining = false, clicked = 0;
@@ -259,7 +259,7 @@ addEventListener("drop", event => {
 async function loadMarks(name) {
   const info = await (await get("/marks?level=" + name)).json();
   const map = (await pixels("/map?level=" + name)).data;
-  [W, H] = info.size; level = name; approved = new Set(); hovered = 0;
+  [W, H] = info.size; level = name; heldBack = info.held_back; approved = new Set(); hovered = 0;
   marks = info.marks; byId = []; for (const m of marks) byId[m.id] = m;
   groups = info.groups; groupOf = []; shownGroup = null; for (const g of groups) for (const id of g.marks) groupOf[id] = g;
   ids = new Int32Array(W * H);
@@ -267,7 +267,7 @@ async function loadMarks(name) {
   return info;
 }
 const plural = (n, thing) => `${n} ${thing}${n === 1 ? "" : "s"}`;
-function countMarks() { say(marks.length ? `Found ${plural(marks.length, "possible mark")}` + (groups.length < marks.length ? `, in ${plural(groups.length, "group")}.` : ".") : "No damage found."); }
+function countMarks() { say(marks.length ? `Found ${plural(marks.length, "possible mark")}` + (groups.length < marks.length ? `, in ${plural(groups.length, "group")}.` : ".") : "No damage found." + (heldBack ? " Thorough would have repainted most of this painting, so it shows the same marks as Careful." : "")); }
 for (const name of ["careful", "thorough"]) $(name).onclick = () => {
   if (name !== level) work(async () => { await loadMarks(name); view = "marks"; countMarks(); });
 };

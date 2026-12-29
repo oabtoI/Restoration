@@ -38,6 +38,7 @@ WORN_EDGE = 0.1  # wear fainter than this is left out of a mark
 WORN_SMALLEST = 0.004  # share of the photo
 VERY_WORN = 0.4  # with this share of the background worn, suggest repairing all of it
 LOOK = 700  # pixels on the longest side when DINOv2 describes the parts of a painting
+MOST_MARKED = 0.6  # of the photo. With more than this repaired, there is too little left to copy
 ASK_SMALLEST = 12  # pixels, once a doubtful piece has been cut out of a mark
 STRIP, MARGIN = 1024, 32  # the speck model reads a big photo in pieces that overlap
 
@@ -101,6 +102,7 @@ class Analysis:
     haze: Haze | None = None
     wear: Wear | None = None
     areas: np.ndarray | None = None  # which large area each pixel is on, from `find_areas`
+    held_back: bool = False  # Thorough marked too much, so it shows what Careful found
 
 
 @dataclass(frozen=True)
@@ -153,11 +155,11 @@ def analyse(image: np.ndarray, models: Models | None = None, say=lambda text: No
     scores["specks"] = np.mean([_specks(m, image) for m in models.speck_models], axis=0)
     say("Checking for yellowed varnish")
     varnish = guess_varnish(models.varnish_models, image) if models.varnish_models else NO_VARNISH
-    levels = {level: separate_marks(scores, models.cutoffs[level]) for level in LEVELS}
+    levels, held_back = both_levels(scores, models.cutoffs)
     if models.trees:
         say("Taking a second look at each mark")
         levels = {
-            level: look_again(marks, image, scores, models.trees[level])
+            level: look_again(marks, image, scores, models.trees["careful" if held_back else level])
             for level, marks in levels.items()
         }
     haze = wear = areas = None
@@ -180,7 +182,22 @@ def analyse(image: np.ndarray, models: Models | None = None, say=lambda text: No
         if wear:
             marks = add_worn(marks, wear.strength, areas, models.cutoffs[level][WORN], behind)
         levels[level] = marks
-    return Analysis(levels, varnish, haze, wear, areas)
+    return Analysis(levels, varnish, haze, wear, areas, held_back)
+
+
+def both_levels(
+    scores: dict[str, np.ndarray], cutoffs: dict[str, dict[str, float]]
+) -> tuple[dict[str, Marks], bool]:
+    """The marks for each level, and whether Thorough had to be held back to Careful's marks.
+
+    A repair is copied from the paint around it. When most of a painting would be repaired, what
+    comes out is no longer the painting.
+    """
+    levels = {level: separate_marks(scores, cutoffs[level]) for level in LEVELS}
+    held_back = (levels["thorough"].map > 0).mean() > MOST_MARKED
+    if held_back:
+        levels["thorough"] = levels["careful"]
+    return levels, bool(held_back)
 
 
 def look_again(

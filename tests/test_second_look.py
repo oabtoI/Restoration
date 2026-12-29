@@ -111,6 +111,25 @@ def test_saved_trees_agree_with_scikit_learn():
     assert np.allclose(as_trees(model).damage(features), expected)
 
 
+def test_thorough_is_held_back_when_it_would_repaint_most_of_the_painting():
+    pytest.importorskip("torch")
+    from restoration.app.analyse import both_levels
+
+    score = np.zeros((200, 200), np.float32)
+    score[20:60, 20:60] = 0.9
+    cutoffs = {
+        level: {"missing_paint": cut, "thin_lines": 2, "specks": 2}
+        for level, cut in (("careful", 0.8), ("thorough", 0.2))
+    }
+    scores = {"missing_paint": score, "thin_lines": score * 0, "specks": score * 0}
+    score[100:150] = 0.5
+    levels, held_back = both_levels(scores, cutoffs)
+    assert not held_back and len(levels["thorough"].marks) == 2
+    score[60:190] = np.maximum(score[60:190], 0.5)
+    levels, held_back = both_levels(scores, cutoffs)
+    assert held_back and levels["thorough"] is levels["careful"]
+
+
 def test_looking_again_keeps_every_pixel_in_one_numbered_mark():
     pytest.importorskip("torch")
     from restoration.app.analyse import PAINTED, look_again, separate_marks
