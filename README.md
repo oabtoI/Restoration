@@ -45,6 +45,7 @@ Photos stay on your computer.
 | Finds specks | Ranks a real speck above a look-alike 87% of the time | [specks.md](docs/specks.md) |
 | Repairs approved damage | Keeps over 90% of the paint's texture | [repair.md](docs/repair.md) |
 | Repairs faded patches | Halves the colour error of the old repair, on made-up haze only | [haze.md](docs/haze.md) |
+| Works on real damaged paintings | 10 of 20 repairs worth keeping, judged by eye | [real-paintings.md](docs/real-paintings.md) |
 | Undoes yellowed varnish | Removes about a third of the colour error, on made-up varnish only | [varnish.md](docs/varnish.md) |
 
 ## Data
@@ -189,6 +190,7 @@ src/restoration/varnish/             the yellowed varnish model
 src/restoration/haze/                the faded patch model
 src/restoration/repair/              lifts haze and fills in approved damage
 src/restoration/app/                 the before-and-after app, with the trained models
+src/restoration/real_damage/         runs the app on 20 real damaged paintings
 tests/                               run on every push
 ```
 
