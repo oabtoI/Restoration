@@ -6,6 +6,8 @@ nearest matches elsewhere in the painting are still far away is unusual, and may
 Needs the extra packages: pip install -e ".[model]"
 """
 
+from pathlib import Path
+
 import cv2
 import numpy as np
 
@@ -17,10 +19,17 @@ MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32)
 STD = np.array([0.229, 0.224, 0.225], dtype=np.float32)
 
 
-def load_model():
+def load_model(changes: Path | None = None):
+    """DINOv2, optionally with the weights that `restoration.backbone.adapt` changed."""
+    import torch
     from transformers import AutoModel
 
-    return AutoModel.from_pretrained(MODEL, revision=REVISION).eval()
+    model = AutoModel.from_pretrained(MODEL, revision=REVISION)
+    if changes:
+        extra = model.load_state_dict(torch.load(changes), strict=False).unexpected_keys
+        if extra:
+            raise ValueError(f"{changes} doesn't fit this model: {extra}")
+    return model.eval()
 
 
 def patch_features(model, image: np.ndarray, long_side: int) -> np.ndarray:
@@ -42,8 +51,10 @@ def patch_features(model, image: np.ndarray, long_side: int) -> np.ndarray:
             tile = pixels[top * PATCH : (top + TILE) * PATCH, left * PATCH : (left + TILE) * PATCH]
             batch = torch.from_numpy(tile.transpose(2, 0, 1).copy())[None]
             with torch.inference_mode():
-                tokens = model(pixel_values=batch).last_hidden_state[0, 1:]  # 0 is the whole tile
-            total[top : top + TILE, left : left + TILE] += tokens.reshape(TILE, TILE, -1).numpy()
+                tokens = model(pixel_values=batch.to(model.device)).last_hidden_state[0, 1:]
+            total[top : top + TILE, left : left + TILE] += (
+                tokens.reshape(TILE, TILE, -1).cpu().numpy()
+            )
     return total / np.linalg.norm(total, axis=-1, keepdims=True)
 
 
