@@ -21,7 +21,7 @@ import numpy as np
 from PIL import Image, ImageCms, ImageOps, UnidentifiedImageError
 
 from restoration.app.analyse import LEVELS, Analysis, analyse
-from restoration.repair.fill import fill
+from restoration.repair.restore import restore
 from restoration.varnish.colour import remove_varnish
 
 PAGE = Path(__file__).with_name("page.html")
@@ -70,12 +70,17 @@ class Session:
 
     def repair(self, level: str, approved: set[int], added: np.ndarray | None) -> None:
         self.say("Repairing")
-        mask = self.analysis.levels[level].mask(approved)
+        marks = self.analysis.levels[level]
+        mask, faded = marks.mask(approved), marks.faded(approved)
         if added is not None:
             size = mask.shape[::-1]
             mask |= cv2.resize(added.astype(np.uint8), size, interpolation=cv2.INTER_NEAREST) > 0
-        self.repaired = fill(
-            self.photo, mask, lambda done, total: self.say(f"Repairing, part {done} of {total}")
+        self.repaired = restore(
+            self.photo,
+            mask,
+            faded,
+            self.analysis.haze,
+            lambda done, total: self.say(f"Repairing, part {done} of {total}"),
         )
 
     def say(self, text: str) -> None:
@@ -111,14 +116,19 @@ def for_screen(image: np.ndarray) -> bytes:
     return encode(cv2.resize(image, shown_size(image), interpolation=cv2.INTER_AREA), ".jpg")
 
 
-def map_for_screen(where: np.ndarray) -> bytes:
+def map_for_screen(where: np.ndarray, patches: np.ndarray | None = None) -> bytes:
     """The numbered marks as a picture: the number is red + 256 * green + 65536 * blue."""
     width, height = shown_size(where)
     # Take the largest number in each block, so that thin cracks and specks don't disappear.
     tall, wide = where.shape
+    faded = np.zeros(where.shape, bool) if patches is None else (where == patches) & (where > 0)
     blocks = np.zeros((height, width), np.int32)
-    rows, cols = np.nonzero(where)
-    np.maximum.at(blocks, (rows * height // tall, cols * width // wide), where[rows, cols])
+    # Faded patches go first, so that a thin crack on top of one still shows.
+    for layer in (np.where(faded, where, 0), np.where(faded, 0, where)):
+        found = np.zeros_like(blocks)
+        rows, cols = np.nonzero(layer)
+        np.maximum.at(found, (rows * height // tall, cols * width // wide), layer[rows, cols])
+        blocks = np.where(found > 0, found, blocks)
     colours = np.stack([blocks & 255, blocks >> 8 & 255, blocks >> 16 & 255], axis=-1)
     return encode(colours.astype(np.uint8), ".png")
 
@@ -167,7 +177,8 @@ class Handler(BaseHTTPRequestHandler):
                 }
             )
         elif url.path == "/map":
-            self._send(map_for_screen(s.analysis.levels[level].map), "image/png")
+            marks = s.analysis.levels[level]
+            self._send(map_for_screen(marks.map, marks.patches), "image/png")
         elif url.path in ("/curves", "/download"):
             strength = self._strength(url.query)
             if strength is None:

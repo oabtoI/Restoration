@@ -10,6 +10,8 @@ tests check this.
 Big holes are first sketched on a smaller copy, because LaMa makes mush in the middle of them at full
 size. Then the edge is filled again at full size, to hide the seam.
 
+White haze is lifted before anything is filled. See [haze.md](haze.md).
+
 ## Test
 
 Real damage has no answer to compare with. So we cut the shapes of real damage out of 20 well-kept Met

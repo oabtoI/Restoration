@@ -29,6 +29,22 @@ model learned from the other artworks, with and without stains drawn on well-kep
 It misses nearly all real stains, so it isn't in the app. In eight of the ten paintings, dirt and
 stains cover less than half a percent of the picture.
 
+## Teaching DINOv2 about paintings
+
+`notebooks/teach_dinov2_on_paintings.ipynb` let DINOv2 study 942 Met paintings without labels
+(DIET-CP), then trained the detector on the old and new versions with three random starts each. The
+new version was worse:
+
+| F1 on unseen paintings | Original DINOv2 | After studying paintings | Change (95% range) |
+| --- | --- | --- | --- |
+| Any damage | 0.602 | 0.532 | -0.069 (-0.109 to -0.035) |
+| Missing paint | 0.515 | 0.500 | -0.015 (-0.050 to +0.017) |
+| Cracks and scratches | 0.349 | 0.227 | -0.122 (-0.153 to -0.093) |
+
+It did learn its own task: it named the right painting for 94% of the crops. A likely reason, which
+we haven't tested, is that a crack doesn't help to tell which painting a crop came from, so the model
+learned to ignore it. The app keeps the original DINOv2.
+
 ## A more sensitive Thorough setting
 
 Thorough used to be the cut-off with the best F1. Now it uses the best F2, which counts a miss as
