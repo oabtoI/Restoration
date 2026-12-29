@@ -131,5 +131,10 @@ def test_other_websites_and_bad_requests_are_refused(client):
     ]:
         with pytest.raises(urllib.error.HTTPError):
             client(path, body, **headers)
+
+
+def test_a_file_that_is_not_a_photo_leaves_the_open_painting_alone(client):
+    client("/photo", png(photo()))
     client("/photo", b"this is not a picture")
-    assert json.loads(client("/status"))["error"]
+    assert "isn't a photo" in json.loads(client("/status"))["error"]
+    assert np.array_equal(np.asarray(Image.open(io.BytesIO(client("/download")))), photo())
