@@ -51,7 +51,7 @@ under 2 seconds, and later clicks near it about 0.1 seconds. It has not been tim
 ## Groups of marks
 
 Marks are put in one group when they are the same kind, on the same part of the painting (from
-`restoration.wear.areas`) and near each other. On a worn portrait set to Thorough, 255 marks became 34
+`restoration.wear.areas`) and near each other. On a worn portrait set to Thorough, 256 marks became 35
 groups. Each faded patch and each worn area is always its own group. Grouping has not been tested on many paintings, and the
 parts are found without training, so a group can sometimes cross from one thing to another.
 

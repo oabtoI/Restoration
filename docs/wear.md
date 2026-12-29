@@ -10,8 +10,14 @@ is to keep the painter's style, and remove only the grey and the broken texture:
   of thing at the same brightness. DINOv2 judges what is alike.
 - **Rough grain is calmed**, but edges such as eyelids and lips are kept.
 
+- **A clear colour stays.** Grey can't turn brown paint blue, so blue that still shows is left alone.
+- **Bare threads are filled.** Rubbing can take the paint right off the raised threads of the canvas. Only
+  those spots are filled, by [LaMa](repair.md), from the paint left between them, so a face crossed by bare
+  threads keeps its features. This happens only where the pattern runs in streaks across and down, as
+  threads do. Without that check, it mistook painted arms and hair for bare canvas.
+
 Thin wear is changed a little and thick wear a lot. A slider makes the repair weaker or stronger. The change
-map shows recoloured paint as guessed.
+map shows recoloured and filled paint as guessed.
 
 ## Whole areas
 
@@ -23,40 +29,56 @@ suggests repairing all of it in one go. It never does this without approval.
 
 `restoration.wear.model` is a small network that guesses how worn the paint is at every point. It reads
 DINOv2's description of the picture, which we don't train, the colours, and how grainy the surface is. It
-learned only from wear we made up, laid over about 570 Met paintings. The app averages two networks.
+learned only from wear we made up, laid over about 570 Met paintings: a grey, grainy layer, or paint rubbed
+off along the threads, or both. The app averages two networks.
 
 ## Test
 
-We laid made-up wear over Met paintings by artists the model never saw. The app found the wear by itself and
-repaired 40 of them, and we compared the result with the real paint.
+We laid made-up wear over Met paintings by artists the model never saw. The app found the wear by itself, set
+to Thorough, and repaired 40 paintings with each kind. We compared the results with the real paint.
 
-| Repair | Colour error (Delta E 2000) | Shading kept |
+| Repair | Colour error, grey wear | Colour error, rubbed threads |
 | --- | --- | --- |
-| Left as it is | 11.8 | 0.87 |
-| Fill the worn area, given its exact outline | 11.2 | 0.69 |
-| **Recolour, finding the wear by itself** | **8.9** | **0.89** |
+| Left as it is | 11.8 | 9.0 |
+| Fill the worn area, given its exact outline | 11.2 | 11.0 |
+| **This repair, finding the wear by itself** | **8.5** | **5.7** |
 
-Shading kept is how closely broad light and dark follow the real painting, where 1 is perfect. Recolouring
-beats leaving it by 2.9 (range 1.9 to 3.9) and filling by 2.3 (range 1.3 to 3.4). It got closer to the real
-colours on 85% of the paintings, so on about one in seven it made them worse.
+The errors are Delta E 2000. This repair beats leaving the wear by 3.3 on grey wear (range 2.3 to 4.3) and by
+3.4 on rubbed threads (range 2.0 to 4.8). It got closer to the real colours on 88% of the paintings with grey
+wear and 73% of those with rubbed threads, and made the rest no better or worse. It also keeps the broad light
+and dark closer to the real painting (0.89 and 0.91, where 1 is perfect) than filling does (0.69 and 0.70).
 
 On all 123 test paintings:
 
-| Setting | Wear found | Clean paintings with a false alarm |
-| --- | --- | --- |
-| Careful | 86% | 0% |
-| Thorough | 91% | 0% |
+| Setting | Grey wear found | Rubbed threads found | Clean paintings with a false alarm |
+| --- | --- | --- | --- |
+| Careful | 86% | 61% | 0% |
+| Thorough | 90% | 82% | 0.8% |
 
-On the 81 paintings used to check the settings, Thorough had a false alarm on 2.5%.
+We chose the settings on other paintings. An earlier version was scored on these same 123, though, so they are
+not completely fresh.
+
+## Real paintings
+
+We also looked at 20 real damaged paintings from museums, none of them used for training. They showed three
+faults that made-up wear had hidden, which are fixed: a green blanket turned red, a blue sky turned brown, and
+painted arms were taken for bare canvas. Because those fixes were checked on these paintings, they are no longer a
+fair test of these faults.
+
+- It finds the worn blanket and a rubbed sky on Careful. On Thorough it marks four more paintings, but one of
+  those marks is on a healthy face.
+- **It still misses the clearest real case**, a dark background rubbed down to the canvas, and a worn panel.
+- The thread filling has not been seen to work on a real painting yet. None of the 20 set it off.
 
 ## Limits
 
 - **Lost detail does not come back.** Worn hair gets darker and less grey, but its strands aren't redrawn.
-- An error of 9 is still easy to see side by side. It removes about a quarter of the damage, not all of it.
+- An error of 9 is still easy to see side by side. On grey wear, about a quarter of the damage is removed.
 - Grey patches in pale skies and clouds are mostly left, because nothing is made lighter.
-- The wear in this test is made up, by the same recipe as the practice wear. We have only tried one real
-  portrait, by eye, and the model guessed its wear as thinner than it looks. That is why the slider goes
-  past the usual strength. The 40% rule was also chosen by looking at that portrait.
+- Bare patches between surviving blue paint can still turn brownish.
+- The made-up wear in the test follows the same recipe as the practice wear, and real wear is harder. The model
+  often guesses it as thinner than it looks, which is why the slider goes past the usual strength.
+- The 40% rule was chosen by looking at one portrait.
 - The areas are rough. Part of the neck can end up with the clothes or the background.
 - If almost all of the paint is worn, there is nothing clean to borrow from, so the app says so and stops.
 

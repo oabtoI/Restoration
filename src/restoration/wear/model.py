@@ -22,13 +22,14 @@ from restoration.haze.colour import add_haze, random_colour, random_haze
 from restoration.haze.model import SIDE as LOOK_SIDE
 from restoration.haze.model import _block, look
 from restoration.varnish.paintings import read_group
-from restoration.wear.colour import add_wear, random_grey, random_wear
+from restoration.wear.colour import add_wear, random_grey, random_wear, rub_through
 
 RUN_DIR = Path("outputs/wear")
 SIDE = 2 * LOOK_SIDE  # 672, enough to see the grain
 OUT = 96
 CLEAR_SHARE = 0.25  # practice pictures with no wear
 HAZE_SHARE = 0.12  # practice pictures with white haze, which is not wear: it has its own model
+RUBBED_SHARE, BOTH_SHARE = 0.35, 0.1  # of the worn ones: rubbed through, and rubbed and grey
 GRAIN_SIZES = (1.0, 2.5, 6.0)
 
 
@@ -83,7 +84,12 @@ def make_example(painting: np.ndarray, rng: np.random.Generator) -> tuple[np.nda
         seen = add_haze(seen, random_haze((SIDE, SIDE), rng), random_colour(rng))
     elif dice >= HAZE_SHARE + CLEAR_SHARE:
         strength = random_wear((SIDE, SIDE), rng)
-        seen = add_wear(seen, strength, random_grey(rng), rng)
+        kind = rng.random()
+        if kind < RUBBED_SHARE + BOTH_SHARE:
+            strength *= rng.uniform(0.5, 0.9)
+            seen = rub_through(seen, strength, rng)
+        if kind >= RUBBED_SHARE:
+            seen = add_wear(seen, strength, random_grey(rng), rng)
     elif rng.random() < 0.4:  # a noisy photo of healthy paint isn't wear either
         noise = rng.normal(0, rng.uniform(2, 7), (SIDE, SIDE, 1))
         seen = (seen + noise).clip(0, 255).astype(np.uint8)

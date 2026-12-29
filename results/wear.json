@@ -1,37 +1,65 @@
 {
-  "paintings_repaired": 40,
-  "colour_error": {
-    "left_as_it_is": 11.76,
-    "fill_patch": 11.2,
-    "recolour": 8.86
-  },
-  "better_than_leaving_it": [
-    -2.9,
-    -3.94,
-    -1.91
-  ],
-  "better_than_filling": [
-    -2.34,
-    -3.41,
-    -1.3
-  ],
-  "paintings_improved": 0.85,
-  "shading_kept": {
-    "left_as_it_is": 0.868,
-    "fill_patch": 0.69,
-    "recolour": 0.885
-  },
   "paintings_searched": 123,
   "finding": {
     "careful": {
-      "wear_found": 0.861,
+      "grey_wear_found": 0.857,
+      "rubbed_wear_found": 0.605,
       "clear_paintings_with_a_false_alarm": 0.0,
       "clear_paint_called_worn": 0.0
     },
     "thorough": {
-      "wear_found": 0.913,
-      "clear_paintings_with_a_false_alarm": 0.0,
-      "clear_paint_called_worn": 0.0
+      "grey_wear_found": 0.903,
+      "rubbed_wear_found": 0.824,
+      "clear_paintings_with_a_false_alarm": 0.008,
+      "clear_paint_called_worn": 0.0005
+    }
+  },
+  "grey": {
+    "paintings_repaired": 40,
+    "colour_error": {
+      "left_as_it_is": 11.76,
+      "fill_patch": 11.2,
+      "this_repair": 8.51
+    },
+    "better_than_leaving_it": [
+      -3.25,
+      -4.27,
+      -2.3
+    ],
+    "better_than_filling": [
+      -2.68,
+      -3.74,
+      -1.66
+    ],
+    "paintings_improved": 0.875,
+    "shading_kept": {
+      "left_as_it_is": 0.868,
+      "fill_patch": 0.69,
+      "this_repair": 0.891
+    }
+  },
+  "rubbed": {
+    "paintings_repaired": 40,
+    "colour_error": {
+      "left_as_it_is": 9.01,
+      "fill_patch": 11.01,
+      "this_repair": 5.66
+    },
+    "better_than_leaving_it": [
+      -3.35,
+      -4.75,
+      -2.04
+    ],
+    "better_than_filling": [
+      -5.35,
+      -6.37,
+      -4.39
+    ],
+    "paintings_improved": 0.725,
+    "shading_kept": {
+      "left_as_it_is": 0.848,
+      "fill_patch": 0.703,
+      "this_repair": 0.909
     }
   }
 }

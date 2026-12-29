@@ -24,8 +24,8 @@ from restoration.app.analyse import LEVELS, Analysis, analyse
 from restoration.app.groups import group_marks
 from restoration.app.pictures import encode, for_screen, map_for_screen, shown_size
 from restoration.app.report import Decision, Original, change_map, report, shares
-from restoration.repair.recolour import recolour
 from restoration.repair.restore import restore
+from restoration.repair.rubbed import repair_worn
 from restoration.select.outline import Outliner, load_sam
 from restoration.varnish.colour import remove_varnish
 
@@ -119,7 +119,7 @@ class Session:
             # Worn paint comes first, so that holes in it are filled from repaired paint.
             self.say("Repairing worn paint")
             avoid = mask | faded
-            first = recolour(photo, worn, wear.strength, wear.features, avoid, amount)
+            first = repair_worn(photo, worn, wear.strength, wear.features, avoid, amount)
             photo = first.picture
         repair = restore(
             photo,

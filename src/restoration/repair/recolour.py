@@ -12,6 +12,8 @@ All three grow with the wear, so thin wear is only lifted and thick wear is reco
 brushstrokes that have worn away do not come back.
 """
 
+from dataclasses import dataclass
+
 import cv2
 import numpy as np
 
@@ -23,10 +25,41 @@ USABLE = 0.22  # paint more worn than this is never borrowed from, and thin wear
 FULL = 0.45  # wear above this gets the whole repair
 BROAD = 0.012  # what counts as broad light and dark, as a share of the longest side
 ALIKE, NEAR, SAME_LIGHT = 0.04, 0.35, 9.0  # how fast a clean spot loses its say
-DRAINED = 5.0  # how much a more colourful match is preferred
 UNLIKE, SURE = 0.35, 0.65  # below the first, nothing clean is similar enough to borrow from
+OPPOSITE = 4.0, 8.0  # this much colour of the opposite kind is kept, a little or fully
 DETAIL = 0.0022  # grain is finer than this share of the longest side
 LOOSE = 1.4  # blotches may stay this many times stronger than in clean paint
+
+
+@dataclass(frozen=True)
+class Match:
+    """A painting beside its own clean paint. All are maps of the whole picture."""
+
+    lab: np.ndarray
+    broad: np.ndarray  # `lab` without its detail
+    blotches: np.ndarray  # detail in the brightness that is coarser than grain
+    clean: np.ndarray  # 1 for clean paint, falling to 0 with the wear
+    light: np.ndarray  # brightness of similar clean paint
+    colour: np.ndarray  # its colour, at the brightness of this spot
+    rough: np.ndarray  # how strong its grain and its blotches are
+    trust: np.ndarray  # from 0 to 1, whether any clean paint is similar enough
+
+
+def compare(
+    image: np.ndarray, wear: np.ndarray, features: np.ndarray, avoid: np.ndarray | None = None
+) -> Match:
+    """Find what similar clean paint in the same painting looks like, for every pixel."""
+    lab = cv2.cvtColor(image.astype(np.float32) / 255, cv2.COLOR_RGB2LAB)
+    longest = max(image.shape[:2])
+    broad = cv2.GaussianBlur(lab, (0, 0), max(1.0, longest * BROAD))
+    middle = cv2.GaussianBlur(lab[..., 0], (0, 0), max(0.8, longest * DETAIL))
+    grain, blotches = lab[..., 0] - middle, middle - broad[..., 0]
+    clean = np.exp(-wear / CLEAR) * (wear < USABLE)
+    if avoid is not None:
+        clean = clean * ~avoid
+    surface = np.abs(np.dstack([grain, blotches]))
+    light, colour, rough, trust = _borrow(broad, surface, clean, features)
+    return Match(lab, broad, blotches, clean, light, colour, rough, trust)
 
 
 def recolour(
@@ -45,16 +78,16 @@ def recolour(
     """
     if not where.any() or amount <= 0:
         return recorded(image, image, np.zeros(where.shape, np.uint8))
-    lab = cv2.cvtColor(image.astype(np.float32) / 255, cv2.COLOR_RGB2LAB)
+    match = compare(image, wear, features, avoid)
+    lab, broad, light, colour, trust = (
+        match.lab,
+        match.broad,
+        match.light,
+        match.colour,
+        match.trust,
+    )
     longest = max(image.shape[:2])
-    broad = cv2.GaussianBlur(lab, (0, 0), max(1.0, longest * BROAD))
-    middle = cv2.GaussianBlur(lab[..., 0], (0, 0), max(0.8, longest * DETAIL))
-    grain, blotches = lab[..., 0] - middle, middle - broad[..., 0]
-    clean = np.exp(-wear / CLEAR) * (wear < USABLE)
-    if avoid is not None:
-        clean = clean * ~avoid
-    surface = np.abs(np.dstack([grain, blotches]))
-    light, colour, rough, trust = _borrow(broad, surface, clean, features)
+    rough, blotches = match.rough, match.blotches
 
     # Fade in with the wear, and at the edge of the approved area so that it leaves no outline.
     share = _ramp(wear * max(1, amount), CLEAR / 2, FULL) * min(1, amount)
@@ -64,7 +97,7 @@ def recolour(
     result = lab.copy()
     calm = _calm(lab[..., 0], rough[..., 0], max(0.8, longest * DETAIL))
     # Blotches fade where the wear is thick. Thin wear keeps them, since they may be brushwork.
-    here = cv2.GaussianBlur(surface[..., 1], (0, 0), max(2.0, longest * BROAD * 1.5))
+    here = cv2.GaussianBlur(np.abs(blotches), (0, 0), max(2.0, longest * BROAD * 1.5))
     excess = 1 - np.clip(LOOSE * rough[..., 1] / np.maximum(here, 1e-3), 0.25, 1)
     calm = calm - blotches * excess * share
     result[..., 0] += (calm - lab[..., 0]) * np.minimum(1, share * 1.3)
@@ -76,6 +109,10 @@ def recolour(
     turned = np.hypot(*np.moveaxis(broad[..., 1:] - colour, -1, 0))
     dull = np.clip((wanted - has) / 6, 0, 1)
     neutral = np.clip((8 - wanted) / 4, 0, 1) * np.clip((9 - has) / 4, 0, 1)
+    # Grey can't turn brown paint blue. A clear colour of the opposite kind is paint, so it stays.
+    left = cv2.GaussianBlur(lab[..., 1:], (0, 0), max(0.8, longest * DETAIL))
+    against = -(left * colour).sum(axis=2) / np.maximum(wanted, 1e-3)
+    share = share * (1 - _ramp(against, *OPPOSITE))
     tint = np.maximum(dull, neutral) * np.clip(turned / 2, 0, 1) * share * 0.9
     result[..., 1:] += (colour - broad[..., 1:]) * tint[..., None]
     rgb = cv2.cvtColor(result.astype(np.float32), cv2.COLOR_LAB2RGB)
@@ -118,9 +155,7 @@ def _borrow(broad, surface, clean, features):
     # Colour depends on brightness too, so a shadow gets the colour of a shadow.
     lit = np.minimum(level, light)
     closer = match - (lit[:, None] - their) ** 2 / SAME_LIGHT**2 / 2
-    # Wear only ever drains colour, so the more colourful of two equal matches is the cleaner one.
     tones = mean[..., 1:].reshape(-1, 2)[good]
-    closer += np.hypot(*tones.T) / DRAINED
     weight = np.exp(closer - closer.max(axis=1, keepdims=True))
     colour = weight @ tones / weight.sum(1)[:, None]
     grid = lambda v: v.reshape(size[1], size[0], -1).squeeze().astype(np.float32)  # noqa: E731
