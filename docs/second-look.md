@@ -34,6 +34,16 @@ paint, and on Thorough 57%. So the questions matter: many of the marks it asks a
 wider than most cracks. Counting every labelled pixel, repairs cover less than before even with perfect answers
 (63% instead of 68% on Careful, and 79% instead of 84% on Thorough). Full results are in `results/second_look.json`.
 
+## On the 20 real damaged paintings
+
+We ran the app again on the [20 real paintings](real-paintings.md), leaving every question unanswered and worn
+paint alone. Judged by eye, by Claude:
+
+- The youth's eye keeps its light. Guadalupe keeps her chain and most of the dots. George keeps the white strokes,
+  his spear and most of the bridle. The elderly lady keeps her earrings on Thorough.
+- Anthony's hair and background lines are still lost, and so are most of the gold leaves in the elderly lady's hair.
+- Several paintings keep more fine cracks than before, because the app now asks about them.
+
 ## What we tried and left out
 
 We first tried finding the subject, using two ready-made models (Grounding DINO and SAM 2) that find faces, eyes,
