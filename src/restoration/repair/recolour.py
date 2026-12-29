@@ -17,10 +17,14 @@ import numpy as np
 
 CELLS = 48  # the painting is compared with itself on a grid this fine along its longest side
 CLEAR = 0.08  # wear below this counts as clean paint
+USABLE = 0.22  # paint more worn than this is never borrowed from, and thin wear counts for less
 FULL = 0.45  # wear above this gets the whole repair
 BROAD = 0.012  # what counts as broad light and dark, as a share of the longest side
-ALIKE, NEAR, SAME_LIGHT = 0.07, 0.35, 9.0  # how fast a clean spot loses its say
+ALIKE, NEAR, SAME_LIGHT = 0.04, 0.35, 9.0  # how fast a clean spot loses its say
+DRAINED = 5.0  # how much a more colourful match is preferred
+UNLIKE, SURE = 0.35, 0.65  # below the first, nothing clean is similar enough to borrow from
 DETAIL = 0.0022  # grain is finer than this share of the longest side
+LOOSE = 1.4  # blotches may stay this many times stronger than in clean paint
 
 
 def recolour(
@@ -41,11 +45,13 @@ def recolour(
     lab = cv2.cvtColor(image.astype(np.float32) / 255, cv2.COLOR_RGB2LAB)
     longest = max(image.shape[:2])
     broad = cv2.GaussianBlur(lab, (0, 0), max(1.0, longest * BROAD))
-    grain = lab[..., 0] - cv2.GaussianBlur(lab[..., 0], (0, 0), max(0.8, longest * DETAIL))
-    clean = wear < CLEAR
+    middle = cv2.GaussianBlur(lab[..., 0], (0, 0), max(0.8, longest * DETAIL))
+    grain, blotches = lab[..., 0] - middle, middle - broad[..., 0]
+    clean = np.exp(-wear / CLEAR) * (wear < USABLE)
     if avoid is not None:
-        clean &= ~avoid
-    light, colour, rough = _borrow(broad, np.abs(grain), clean, wear, features)
+        clean = clean * ~avoid
+    surface = np.abs(np.dstack([grain, blotches]))
+    light, colour, rough, trust = _borrow(broad, surface, clean, features)
 
     # Fade in with the wear, and at the edge of the approved area so that it leaves no outline.
     share = _ramp(wear, CLEAR / 2, FULL) * amount
@@ -53,8 +59,13 @@ def recolour(
     share = share * np.clip(inside / max(2.0, longest * 0.006), 0, 1)
 
     result = lab.copy()
-    calm = _calm(lab[..., 0], where, grain, rough)
+    calm = _calm(lab[..., 0], rough[..., 0], max(0.8, longest * DETAIL))
+    # Blotches fade where the wear is thick. Thin wear keeps them, since they may be brushwork.
+    here = cv2.GaussianBlur(surface[..., 1], (0, 0), max(2.0, longest * BROAD * 1.5))
+    excess = 1 - np.clip(LOOSE * rough[..., 1] / np.maximum(here, 1e-3), 0.25, 1)
+    calm = calm - blotches * excess * share
     result[..., 0] += (calm - lab[..., 0]) * np.minimum(1, share * 1.3)
+    share = share * trust
     too_pale = np.maximum(0, broad[..., 0] - light)
     result[..., 0] -= too_pale * share * 0.85
     # Only add colour where the paint has less than it should. Lips and jewels are left alone.
@@ -71,62 +82,68 @@ def recolour(
     return repaired
 
 
-def _borrow(broad, grain, clean, wear, features):
-    """Brightness, colour and graininess that similar clean paint has, for every pixel."""
+def _borrow(broad, surface, clean, features):
+    """Brightness, colour and roughness of similar clean paint, and how alike it is, per pixel."""
     height, width = clean.shape
     scale = CELLS / max(height, width)
     size = max(2, round(width * scale)), max(2, round(height * scale))
     small = lambda x: cv2.resize(x.astype(np.float32), size, interpolation=cv2.INTER_AREA)  # noqa: E731
     share = small(clean)
     mean = small(broad * clean[..., None]) / np.maximum(share, 1e-3)[..., None]
-    rough = small(grain * clean) / np.maximum(share, 1e-3)
+    rough = small(surface * clean[..., None]) / np.maximum(share, 1e-3)[..., None]
     now = small(broad)
     alike = np.stack(
         [cv2.resize(f, size) for f in np.moveaxis(features.astype(np.float32), -1, 0)], axis=-1
     ).reshape(size[0] * size[1], -1)
     alike /= np.linalg.norm(alike, axis=1, keepdims=True) + 1e-6
-    good = np.flatnonzero(share.ravel() > 0.6)
+    good = np.flatnonzero(share.ravel() > 0.1)
     if len(good) < 8:
         raise ValueError(
             "almost all of the paint is worn, so there is no clean paint to learn from"
         )
     y, x = np.mgrid[: size[1], : size[0]].reshape(2, -1) / CELLS
     apart = (y[:, None] - y[good]) ** 2 + (x[:, None] - x[good]) ** 2
-    match = (alike @ alike[good].T) / ALIKE - apart / NEAR**2 / 2
+    likeness = alike @ alike[good].T
+    trust = _ramp(likeness.max(axis=1), UNLIKE, SURE)
+    match = likeness / ALIKE - apart / NEAR**2 / 2 + np.log(share.ravel()[good])
     match -= match.max(axis=1, keepdims=True)
     level = now[..., 0].ravel()
     their = mean[..., 0].ravel()[good]
     weight = np.exp(match)
     light = weight @ their / weight.sum(1)
-    texture = weight @ rough.ravel()[good] / weight.sum(1)
+    texture = weight @ rough.reshape(-1, 2)[good] / weight.sum(1)[:, None]
     # Colour depends on brightness too, so a shadow gets the colour of a shadow.
     lit = np.minimum(level, light)
     closer = match - (lit[:, None] - their) ** 2 / SAME_LIGHT**2 / 2
+    # Wear only ever drains colour, so the more colourful of two equal matches is the cleaner one.
+    tones = mean[..., 1:].reshape(-1, 2)[good]
+    closer += np.hypot(*tones.T) / DRAINED
     weight = np.exp(closer - closer.max(axis=1, keepdims=True))
-    colour = weight @ mean[..., 1:].reshape(-1, 2)[good] / weight.sum(1)[:, None]
-    # Keep some of the hue that is still there, unless there is nothing but grey.
+    colour = weight @ tones / weight.sum(1)[:, None]
     grid = lambda v: v.reshape(size[1], size[0], -1).squeeze().astype(np.float32)  # noqa: E731
     large = lambda v: cv2.resize(  # noqa: E731
         cv2.GaussianBlur(grid(v), (0, 0), 0.8), (width, height), interpolation=cv2.INTER_CUBIC
     )
-    return large(light), large(colour), large(texture)
+    return large(light), large(colour), large(texture), large(trust).clip(0, 1)
 
 
-def _calm(light: np.ndarray, where: np.ndarray, grain: np.ndarray, wanted: np.ndarray):
-    """Shrink fine grain to the wanted level, but keep edges such as eyelids and lips."""
-    rows, cols = (np.flatnonzero(where.any(axis=a)) for a in (1, 0))
-    box = np.s_[max(0, rows[0] - 12) : rows[-1] + 13, max(0, cols[0] - 12) : cols[-1] + 13]
-    part = light[box]
-    typical = float(np.median(np.abs(grain[where]))) * 1.48
-    bytes_ = (part * 2.55).clip(0, 255).astype(np.uint8)
-    h = float(np.clip(typical * 2.55 * 1.3, 3, 40))
-    smooth = cv2.fastNlMeansDenoising(bytes_, None, h, 5, 15).astype(np.float32) / 2.55
-    rest = part - smooth
-    here = cv2.GaussianBlur(np.abs(rest), (0, 0), 8)
-    keep = np.clip(wanted[box] / np.maximum(here, 1e-3), 0, 1)
-    calm = light.copy()
-    calm[box] = smooth + rest * keep
-    return calm
+def _calm(light: np.ndarray, wanted: np.ndarray, size: float) -> np.ndarray:
+    """Shrink fine grain to the wanted level, but keep edges such as eyelids and lips.
+
+    An edge stands out from the usual grain around it, so detail is kept as far as it stands out.
+    """
+    window = 2 * max(2, round(1.3 * size)) + 1
+    mean = cv2.blur(light, (window, window))
+    spread = np.maximum(cv2.blur(light * light, (window, window)) - mean * mean, 1e-4)
+    # The middle value of a wide neighbourhood is the usual grain, even with a few edges in it.
+    height, width = light.shape
+    step = max(1, round(2 * size))
+    small = cv2.resize(np.sqrt(spread), (max(1, width // step), max(1, height // step)), 0, 0, 0, 3)
+    usual = cv2.medianBlur((small * 5).clip(0, 255).astype(np.uint8), 13).astype(np.float32) / 5
+    usual = cv2.resize(usual, (width, height), interpolation=cv2.INTER_LINEAR)
+    allowed = np.minimum(1, wanted * 1.4 / np.maximum(usual, 1e-3))  # 1.4: mean size to spread
+    edge = np.clip((spread - (1.6 * usual) ** 2) / spread, 0, 1)
+    return mean + (light - mean) * np.maximum(edge, allowed)
 
 
 def _ramp(value: np.ndarray, low: float, high: float) -> np.ndarray:
