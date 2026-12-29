@@ -47,7 +47,7 @@ Photos stay on your computer.
 | Finds specks | Ranks a real speck above a look-alike 87% of the time | [specks.md](docs/specks.md) |
 | Repairs approved damage | Keeps over 90% of the paint's texture | [repair.md](docs/repair.md) |
 | Repairs faded patches | Halves the colour error of the old repair, on made-up haze only | [haze.md](docs/haze.md) |
-| Repairs worn paint | Finds 86% of it and removes about a quarter of the colour error, on made-up wear only | [wear.md](docs/wear.md) |
+| Repairs worn paint | Finds 90% of grey wear and 82% of rubbed threads, set to Thorough, on made-up wear. Still misses some real wear | [wear.md](docs/wear.md) |
 | Shows what changed | Labels every repaired pixel as recovered or guessed | [changes.md](docs/changes.md) |
 | Undoes yellowed varnish | Removes about a third of the colour error, on made-up varnish only | [varnish.md](docs/varnish.md) |
 

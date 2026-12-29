@@ -3,9 +3,10 @@ import numpy as np
 import pytest
 
 from restoration.repair.recolour import recolour
+from restoration.repair.rubbed import find_bare
 from restoration.varnish.colour import to_lab
 from restoration.wear.areas import find_areas, join_background
-from restoration.wear.colour import add_wear, random_grey, random_wear
+from restoration.wear.colour import add_wear, random_grey, random_wear, rub_through
 
 SKIN, WALL = (205, 165, 125), (45, 42, 34)
 
@@ -104,3 +105,55 @@ def test_a_higher_amount_repairs_thin_wear_more():
         for a in (0.5, 1, 2)
     ]
     assert moved[0].mean() < moved[1].mean() < moved[2].mean()
+
+
+def test_rubbing_through_bares_the_right_share_and_leaves_the_rest_alone():
+    picture = np.full((200, 200, 3), 60, np.uint8)
+    strength = np.zeros((200, 200), np.float32)
+    strength[:, 100:] = 0.4
+    seen = rub_through(picture, strength, np.random.default_rng(2))
+    moved = np.abs(seen.astype(float) - picture).mean(axis=2)
+    assert not moved[:, :100].any()
+    bare = moved[:, 100:] > np.percentile(moved[:, 100:], 95) / 2
+    assert bare.mean() == pytest.approx(0.4, abs=0.1)
+
+
+def test_colour_is_not_borrowed_from_a_brighter_neighbour():
+    """Dark green cloth beside red skin stays green, though the skin is more colourful."""
+    picture = np.zeros((240, 320, 3), np.uint8)
+    picture[:, :160], picture[:, 160:] = (150, 60, 45), (42, 62, 50)
+    features = np.zeros((24, 32, 8), np.float32)
+    features[:, :16, 0] = features[:, 16:, 1] = 1
+    features[:, :, 2] = 3  # the two are fairly alike
+    strength = np.zeros((240, 320), np.float32)
+    strength[60:180, 60:260] = 0.4
+    seen = add_wear(picture, strength, np.full(3, 110, np.float32), np.random.default_rng(1))
+    fixed = to_lab(recolour(seen, strength > 0, strength, features).picture)
+    assert fixed[90:150, 180:240, 1].mean() < 0
+
+
+def test_bare_threads_are_told_from_painted_detail():
+    picture = np.full((400, 400, 3), 40, np.uint8)
+    features = np.ones((30, 30, 4), np.float32)
+    strength = np.zeros((400, 400), np.float32)
+    strength[80:320, 80:320] = 0.4
+    where = strength > 0
+    seen = rub_through(picture, strength, np.random.default_rng(4))
+    gone = np.abs(seen.astype(int) - picture).mean(axis=2) > 12
+    bare = find_bare(seen, where, strength, features)
+    assert bare[gone].mean() > 0.7 and bare[~gone].mean() < 0.15
+    # Slanted pale strokes on a dark coat are painted, and stay.
+    painted = picture.copy()
+    for start in range(-200, 400, 26):
+        cv2.line(painted, (start, 400), (start + 300, 0), (170, 150, 120), 7)
+    assert not find_bare(painted, where, strength, features).any()
+
+
+def test_blue_flecks_that_survive_in_a_rubbed_sky_stay_blue():
+    picture = np.full((240, 320, 3), (150, 95, 40), np.uint8)
+    picture[60:180, 100:220] = (70, 90, 130)
+    features = np.ones((24, 32, 4), np.float32)
+    strength = np.zeros((240, 320), np.float32)
+    strength[50:190, 90:230] = 0.5
+    fixed = to_lab(recolour(picture, strength > 0, strength, features).picture)
+    assert fixed[90:150, 130:190, 2].mean() < -10
