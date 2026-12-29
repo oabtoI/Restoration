@@ -18,7 +18,7 @@ from urllib.parse import parse_qs, urlparse
 
 import cv2
 import numpy as np
-from PIL import Image, ImageCms, ImageOps
+from PIL import Image, ImageCms, ImageOps, UnidentifiedImageError
 
 from restoration.app.analyse import LEVELS, Analysis, analyse
 from restoration.repair.fill import fill
@@ -64,8 +64,8 @@ class Session:
 
     def open_photo(self, data: bytes) -> None:
         self.status = "Opening the photo"
-        self.photo = self.analysis = self.repaired = None
-        self.photo = read_photo(data)
+        photo = read_photo(data)  # if this fails, the painting already open stays open
+        self.photo, self.analysis, self.repaired = photo, None, None
         self.analysis = analyse(self.photo, say=self.say)
 
     def repair(self, level: str, approved: set[int], added: np.ndarray | None) -> None:
@@ -83,7 +83,10 @@ class Session:
 
 
 def read_photo(data: bytes) -> np.ndarray:
-    photo = Image.open(io.BytesIO(data))
+    try:
+        photo = Image.open(io.BytesIO(data))
+    except UnidentifiedImageError:
+        raise ValueError("this file isn't a photo the app can read") from None
     profile = photo.info.get("icc_profile")
     photo = ImageOps.exif_transpose(photo).convert("RGB")
     if profile:

@@ -25,7 +25,7 @@ pip install -e ".[model]"
 python -m restoration.app.server
 ```
 
-A page opens in your browser. Open a photo, click the marks that are really damage, and press Repair.
+A page opens in your browser. Drop a photo on it, click the marks that are really damage, and press Repair.
 Then drag the line to compare before and after. The trained models are included. The first photo also
 downloads DINOv2 and LaMa, about 180 MB. Without a GPU, each photo takes a minute or more to check, and
 a few minutes to repair if there is a lot to do. Photos stay on your computer.
