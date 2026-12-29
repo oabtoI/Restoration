@@ -49,6 +49,7 @@ check, and a few minutes to repair if there is a lot to do. Photos stay on your 
 | Finds specks | Ranks a real speck above a look-alike 87% of the time | [specks.md](docs/specks.md) |
 | Repairs approved damage | Keeps over 90% of the paint's texture | [repair.md](docs/repair.md) |
 | Repairs faded patches | Halves the colour error of the old repair, on made-up haze only | [haze.md](docs/haze.md) |
+| Works on real damaged paintings | 8 of 20 repairs worth keeping, judged by eye | [real-paintings.md](docs/real-paintings.md) |
 | Repairs worn paint | Finds 90% of grey wear and 82% of rubbed threads, set to Thorough, on made-up wear. Still misses some real wear | [wear.md](docs/wear.md) |
 | Shows what changed | Labels every repaired pixel as recovered or guessed | [changes.md](docs/changes.md) |
 | Undoes yellowed varnish | Removes about a third of the colour error, on made-up varnish only | [varnish.md](docs/varnish.md) |
@@ -205,6 +206,7 @@ src/restoration/wear/                the worn paint model, and the areas of a pa
 src/restoration/repair/              lifts haze, recolours worn paint and fills in approved damage
 src/restoration/select/              outlines what you click, with SAM 2
 src/restoration/app/                 the before-and-after app, with the trained models
+src/restoration/real_damage/         runs the app on 20 real damaged paintings
 tests/                               run on every push
 ```
 
