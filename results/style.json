@@ -1,0 +1,21 @@
+{
+  "left_as_it_is": {
+    "colour_error": 21.18,
+    "average_colour_error": 20.11,
+    "light_kept": 0.69,
+    "texture": 4.35
+  },
+  "lama": {
+    "colour_error": 10.69,
+    "average_colour_error": 8.43,
+    "light_kept": 0.77,
+    "texture": 0.7
+  },
+  "style": {
+    "colour_error": 8.66,
+    "average_colour_error": 5.15,
+    "light_kept": 0.82,
+    "texture": 0.9
+  },
+  "portraits": 8
+}

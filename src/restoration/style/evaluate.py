@@ -3,8 +3,9 @@
     python -m restoration.style.evaluate --group test
 
 Lays heavy made-up wear over the hair of well-kept Met portraits, rebuilds it, and compares the
-result with the hair that was really there. The model is only told that hair is missing, never its
-colour or style. Settings may be chosen on "choose". "test" is only for the final score.
+result with the hair that was really there. As in real use, a person describes the hair in a few
+words, such as "dark brown, with curls piled up on top". So the colour is partly given, not found.
+Settings may be chosen on "choose". "test" is only for the final score.
 
 A rebuild is a guess, so it can't match strand for strand. The scores ask whether it is about the
 right colour, keeps the painter's light and dark, and is as textured as the real paint.
@@ -30,7 +31,6 @@ LIST_PATH = Path("splits/hair_portraits.json")
 MASKS_DIR = Path("data/hair")
 OUT = Path("outputs/style")
 SIDE = 768
-LOOK = "the same colour as the hair that still shows through the wear"
 
 
 def read_portrait(entry: dict) -> tuple[np.ndarray, np.ndarray]:
@@ -71,7 +71,7 @@ def run(group: str, painter: Painter, folder: Path, use_reference: bool = True) 
             worn,
             hair,
             ~hair,
-            HAIR.format(look=LOOK),
+            HAIR.format(look=entry["look"]),
             painter,
             side=SIDE,
             use_reference=use_reference,

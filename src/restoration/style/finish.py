@@ -10,7 +10,7 @@ import numpy as np
 from restoration.varnish.colour import to_lab
 
 BANDS = (1, 2, 4, 8, 16)  # detail sizes in pixels, from canvas grain up to brushstrokes
-EDGE = 2.0  # pixels over which the repaint fades in, inside the approved area
+EDGE = 0.8  # how far, in pixels, the outline of the repaint is softened
 
 
 def finish(
@@ -35,11 +35,14 @@ def finish(
         )
     lab[..., 0] = lab[..., 0].clip(0, 100)
     repaint = _from_lab(lab)
-    inside = cv2.distanceTransform(np.pad(mask, 1).astype(np.uint8), cv2.DIST_L2, 5)[1:-1, 1:-1]
-    cover = (inside / EDGE).clip(0, 1)[..., None]
-    result = photo.copy()
-    blended = photo * (1 - cover) + repaint * cover
-    result[mask] = blended[mask].clip(0, 255).round().astype(np.uint8)
+    result = photo.astype(np.float32)
+    result[mask] = repaint[mask]
+    # Soften the outline with the good paint beside it. Fading into the photo itself would let a
+    # thin line of the old damage show.
+    rim = mask & ~cv2.erode(mask.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool)
+    result[rim] = cv2.GaussianBlur(result, (0, 0), EDGE)[rim]
+    result = result.clip(0, 255).round().astype(np.uint8)
+    result[~mask] = photo[~mask]
     return result
 
 

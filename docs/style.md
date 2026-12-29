@@ -28,4 +28,37 @@ python -m restoration.style.evaluate --group test
 
 `hair.png` and `clean.png` are black and white pictures the size of the photo. The first run downloads
 about 16 GB. It needs about 14 GB of memory. Without a GPU, one picture took two to three minutes on a
-4-core cloud computer.
+4-core cloud computer. It has not been run on a GPU yet.
+
+## Test
+
+Eight well-kept Met portraits, with heavy made-up wear over the hair, compared with the real hair.
+Two others were used to choose the settings. LaMa is the repair the app uses now.
+
+| | Left as it is | LaMa | **Style step** |
+| --- | --- | --- | --- |
+| Colour error, pixel by pixel (Delta E 2000) | 21.2 | 10.7 | **8.7** |
+| Colour error of the average hair colour | 20.1 | 8.4 | **5.2** |
+| Broad light and dark kept (1 is perfect) | 0.69 | 0.77 | **0.82** |
+| Texture (1 is as textured as the real paint) | 4.35 | 0.70 | **0.90** |
+
+The comparison is not quite even: the style step gets a few words about each hairstyle, written by
+someone who had seen the real hair, and LaMa can't use words. LaMa often removes the hair instead.
+
+## What we learned
+
+- **The description matters most.** Told only "the same colour as the hair that still shows", it
+  painted grey cloth, and the colour error on the two tuning portraits was 13.8 instead of 5.5.
+- **Asking for "no gloss" didn't remove the gloss.** Describing dry, chalky paint looked better.
+- **Showing it a clean patch of the painting made no real difference** on those two (5.5 with, 5.4
+  without). The painting's own softness and grain come mainly from `finish.py`.
+- **A similar portrait as the guide changed the hairstyle**, so it isn't used.
+
+## Limits
+
+- The shape of each curl is invented. Different seeds give different hair.
+- Vague colours go wrong: "reddish blond" came out too orange on a Renoir.
+- The outline follows the marked area, so a rough mark gives a cut-out edge.
+- Only hair has been tested, on made-up wear. Don't use it on faces.
+- The hair masks in `data/hair/` came from MediaPipe's segmenter and a quick look, not careful
+  drawing.
