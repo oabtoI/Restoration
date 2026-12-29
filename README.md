@@ -50,7 +50,7 @@ check, and a few minutes to repair if there is a lot to do. Photos stay on your 
 | Repairs approved damage | Keeps over 90% of the paint's texture | [repair.md](docs/repair.md) |
 | Repairs faded patches | Halves the colour error of the old repair, on made-up haze only | [haze.md](docs/haze.md) |
 | Works on real damaged paintings | 8 of 20 repairs worth keeping, judged by eye | [real-paintings.md](docs/real-paintings.md) |
-| Asks before repainting brushwork | Thorough repaints 7% of healthy paint, down from 11%, and asks about marks that might be painted | [second-look.md](docs/second-look.md) |
+| Asks before repainting brushwork | Thorough repaints 9.6% of healthy paint, down from 10.9%, and still repairs 87% of the visible damage (it was 88%) | [second-look.md](docs/second-look.md) |
 | Repairs worn paint | Finds 90% of grey wear and 82% of rubbed threads, set to Thorough, on made-up wear. Still misses some real wear | [wear.md](docs/wear.md) |
 | Shows what changed | Labels every repaired pixel as recovered or guessed | [changes.md](docs/changes.md) |
 | Undoes yellowed varnish | Removes about a third of the colour error, on made-up varnish only | [varnish.md](docs/varnish.md) |

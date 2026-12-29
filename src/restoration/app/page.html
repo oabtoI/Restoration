@@ -320,7 +320,7 @@ function refresh() {
     toggle.onclick = () => { for (const m of all) every ? approved.delete(m.id) : approved.add(m.id); changed(); };
     const count = document.createElement("span"); count.className = "quiet";
     count.textContent = all.length ? `${chosen} of ${all.length} approved` : "None";
-    if (kind === "might_be_painted" && all.length) count.textContent += ". The app isn’t sure about these. They could be damage, or brushstrokes and patterns the artist painted. Look closely, and approve only the damage.";
+    if (kind === "might_be_painted" && all.length) count.textContent += ". These look like brushstrokes or patterns the artist painted. Look closely, and approve only what is damage.";
     if (kind === "faded_patches" && all.length) count.textContent += ". Clears thin white haze, and rebuilds the paint where the haze is thick. Approve the cracks on it too.";
     if (kind === "worn_paint" && all.length) count.textContent += ". Keeps the light and dark, and replaces the grey with colour from similar clean paint. " + all.filter(m => m.note.includes("Suggestion")).map(m => m.note).join(" ");
     box.append(dot, name, toggle, count);
