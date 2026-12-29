@@ -13,6 +13,7 @@ pytest.importorskip("torch", reason="needs the extra packages: pip install -e '.
 
 from restoration.app import server as app  # noqa: E402
 from restoration.app.analyse import LEVELS, Analysis, add_faded, separate_marks  # noqa: E402
+from restoration.app.groups import group_marks  # noqa: E402
 from restoration.repair import restore  # noqa: E402
 from restoration.varnish.colour import Varnish, remove_varnish  # noqa: E402
 
@@ -95,6 +96,18 @@ def client(monkeypatch):
         result[mask] = 7
         return result
 
+    class PretendOutliner:
+        def __init__(self, model, image):
+            self.image = image
+
+        def outline(self, clicks, size):
+            """Squares of three sizes around the first click."""
+            y, x = np.mgrid[: size[1], : size[0]]
+            away = np.maximum(abs(x - clicks[0][0]), abs(y - clicks[0][1]))
+            return [away <= 5, away <= 10, away <= 20], 1
+
+    monkeypatch.setattr(app, "load_sam", lambda: None)
+    monkeypatch.setattr(app, "Outliner", PretendOutliner)
     monkeypatch.setattr(app, "analyse", pretend_analysis)
     monkeypatch.setattr(restore, "fill", pretend_fill)
     server = app.make_server(0)
@@ -164,3 +177,74 @@ def test_a_file_that_is_not_a_photo_leaves_the_open_painting_alone(client):
     client("/photo", b"this is not a picture")
     assert "isn't a photo" in json.loads(client("/status"))["error"]
     assert np.array_equal(np.asarray(Image.open(io.BytesIO(client("/download")))), photo())
+
+
+def test_every_mark_is_in_one_group_and_far_marks_are_apart():
+    scores = {kind: np.zeros((400, 400), np.float32) for kind in CUTOFFS}
+    for left in (10, 40, 350):
+        scores["missing_paint"][20:40, left : left + 15] = 0.9
+    scores["thin_lines"][60:64, 10:60] = 0.9
+    found = separate_marks(scores, CUTOFFS)
+    groups = group_marks(found)
+    assert sorted(i for g in groups for i in g.marks) == [m.id for m in found.marks]
+    assert [(g.kind, g.place, len(g.marks)) for g in groups] == [
+        ("missing_paint", "top left", 2),
+        ("missing_paint", "top right", 1),
+        ("thin_lines", "top left", 1),
+    ]
+    # Neighbours on different parts of the painting, such as a face and the wall, stay apart.
+    areas = np.zeros((400, 400), np.int32)
+    areas[:, 33:] = 1
+    assert [len(g.marks) for g in group_marks(found, areas)] == [1, 1, 1, 1]
+    assert group_marks(separate_marks({k: v * 0 for k, v in scores.items()}, CUTOFFS)) == []
+
+
+def test_a_faded_patch_is_never_grouped():
+    assert [len(g.marks) for g in group_marks(with_patch()) if g.kind == "faded_patches"] == [1]
+
+
+def test_only_the_outline_that_was_approved_changes(client):
+    client("/photo", png(photo()))
+    assert json.loads(client("/outline", json.dumps({"clicks": []}).encode())) == {}
+    clicks = {"clicks": [[120, 170, True]]}
+    found = json.loads(client("/outline", json.dumps(clicks).encode()))
+    assert found["best"] == 1 and len(found["choices"]) == 3
+    # Outlining alone changes nothing.
+    assert np.array_equal(np.asarray(Image.open(io.BytesIO(client("/download")))), photo())
+
+    runs = found["choices"][0]["runs"]
+    shown = np.zeros(200 * 240, bool)
+    for start, length in zip(runs[::2], runs[1::2], strict=True):
+        shown[start : start + length] = True
+    assert found["choices"][0]["share"] == pytest.approx(shown.mean())
+    wanted = {"level": "careful", "approved": [], "areas": [{"runs": runs, "repair": "fill"}]}
+    client("/repair", json.dumps(wanted).encode())
+    result = np.asarray(Image.open(io.BytesIO(client("/download"))))
+    assert np.array_equal((result != photo()).any(axis=2), shown.reshape(200, 240))
+
+
+@pytest.mark.parametrize(
+    "path, body",
+    [
+        ("/outline", {"clicks": [[500, 10, True]]}),
+        ("/outline", {"clicks": [[float("nan"), 10, True]]}),
+        ("/repair", {"level": "careful", "approved": [], "areas": [{"runs": [0, 9]}]}),
+        (
+            "/repair",
+            {"level": "careful", "approved": [], "areas": [{"runs": [0, 9], "repair": "x"}]},
+        ),
+        ("/repair", {"level": "careful", "approved": [], "added": [-5, 10]}),
+        ("/repair", {"level": "careful", "approved": [], "added": [47_999, 10]}),
+    ],
+)
+def test_outlines_that_make_no_sense_are_refused(client, path, body):
+    client("/photo", png(photo()))
+    with pytest.raises(urllib.error.HTTPError, match="400"):
+        client(path, json.dumps(body).encode())
+
+
+def test_runs_describe_a_mask_exactly():
+    mask = np.zeros((4, 5), bool)
+    mask[0, 3:] = mask[1, :2] = mask[3, 4] = True
+    assert app.to_runs(mask) == [3, 4, 19, 1]
+    assert app.to_runs(np.zeros((4, 5), bool)) == []

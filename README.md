@@ -29,18 +29,20 @@ A page opens in your browser.
 
 1. **Drop a photo on the page**, or click to choose one. It can be a JPEG, PNG, TIFF or WebP. Export
    iPhone HEIC photos as JPEG first.
-2. **Approve the damage.** Click the marks that are really damage, and paint over any that were missed.
+2. **Approve the damage.** Click a mark to approve its whole group, or switch to one mark at a time.
+   For anything missed, choose *Outline an area* and click it, or paint over it.
    *Careful* gives the fewest false alarms. *Thorough* finds more, and suits badly damaged paintings.
 3. **Press Repair**, then drag the line to compare before and after. A slider undoes yellowed varnish.
 4. **Save** the full-size picture. Photos over 4000 pixels on the longest side are shrunk to that.
 
-The trained models are included. The first photo also downloads DINOv2 and LaMa, about 180 MB. Without a
-GPU, each photo takes a minute or more to check, and a few minutes to repair if there is a lot to do.
-Photos stay on your computer.
+The trained models are included. The first photo also downloads DINOv2 and LaMa, about 180 MB, and
+*Outline an area* downloads SAM 2, another 185 MB. Without a GPU, each photo takes a minute or more to
+check, and a few minutes to repair if there is a lot to do. Photos stay on your computer.
 
 | What it does | How well | Details |
 | --- | --- | --- |
 | Finds missing paint and cracks | Finds 77% and 52% of it on paintings it never saw, set to Thorough (F1 of 0.52 and 0.34) | [more-artworks.md](docs/more-artworks.md) |
+| Outlines what you click | One click matches a third of the shape of real missing paint on average, so check it | [outline.md](docs/outline.md) |
 | Leaves healthy paint alone | Wrongly flags 0.3% of it as missing paint, set to Careful | [false-alarms.md](docs/false-alarms.md) |
 | Finds specks | Ranks a real speck above a look-alike 87% of the time | [specks.md](docs/specks.md) |
 | Repairs approved damage | Keeps over 90% of the paint's texture | [repair.md](docs/repair.md) |
@@ -188,6 +190,7 @@ src/restoration/marking/             the speck test page
 src/restoration/varnish/             the yellowed varnish model
 src/restoration/haze/                the faded patch model
 src/restoration/repair/              lifts haze and fills in approved damage
+src/restoration/select/              outlines what you click, with SAM 2
 src/restoration/app/                 the before-and-after app, with the trained models
 tests/                               run on every push
 ```

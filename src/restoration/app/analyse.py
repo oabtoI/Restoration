@@ -21,6 +21,7 @@ from restoration.haze.model import HazeNet, guess_haze
 from restoration.repair.restore import EDGE, Haze
 from restoration.varnish.colour import NO_VARNISH, Varnish
 from restoration.varnish.model import VarnishNet, guess_varnish
+from restoration.wear.areas import find_areas
 
 WEIGHTS_DIR = Path(__file__).with_name("weights")
 LEVELS = ("careful", "thorough")  # fewest false alarms, or fewest misses
@@ -29,6 +30,7 @@ FADED = "faded_patches"  # found by its own model, and allowed to lie under the 
 SMALLEST = {"missing_paint": 30, "thin_lines": 40, "specks": 3}  # pixels of the photo
 GROW = {"missing_paint": 3, "thin_lines": 2, "specks": 2}  # repairs need to cover soft edges too
 STRIP, MARGIN = 1024, 32  # the speck model reads a big photo in pieces that overlap
+CLOSE_UP = 384  # the first half of the features, which is enough to tell areas apart
 
 
 @dataclass(frozen=True)
@@ -66,6 +68,7 @@ class Analysis:
     levels: dict[str, Marks]  # one set of marks for each of LEVELS
     varnish: Varnish
     haze: Haze | None = None
+    areas: np.ndarray | None = None  # which large area each pixel is on, from `find_areas`
 
 
 @dataclass(frozen=True)
@@ -115,8 +118,9 @@ def analyse(image: np.ndarray, models: Models | None = None, say=lambda text: No
     say("Checking for yellowed varnish")
     varnish = guess_varnish(models.varnish_models, image) if models.varnish_models else NO_VARNISH
     levels = {level: separate_marks(scores, models.cutoffs[level]) for level in LEVELS}
+    areas = find_areas(ready.features[..., :CLOSE_UP], (height, width))
     if not models.haze_models:
-        return Analysis(levels, varnish)
+        return Analysis(levels, varnish, areas=areas)
     say("Looking for faded patches")
     guesses = [guess_haze(m, models.backbone, image) for m in models.haze_models]
     haze = Haze(*(np.mean(side, axis=0) for side in zip(*guesses, strict=True)))
@@ -124,7 +128,7 @@ def analyse(image: np.ndarray, models: Models | None = None, say=lambda text: No
         level: add_faded(marks, haze.strength, models.cutoffs[level][FADED])
         for level, marks in levels.items()
     }
-    return Analysis(levels, varnish, haze)
+    return Analysis(levels, varnish, haze, areas)
 
 
 def add_faded(found: Marks, strength: np.ndarray, cutoff: float) -> Marks:
