@@ -14,15 +14,17 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from restoration.app.analyse import WEIGHTS_DIR
+from restoration.app.analyse import FADED, WEIGHTS_DIR
 from restoration.baselines.evaluate import BINS
 from restoration.detector.false_alarms import ALLOWED, load_run
 from restoration.detector.healthy import LIST_PATH, read_healthy
 from restoration.detector.specks import RUN_DIR as SPECKS_DIR
 from restoration.detector.train import predict
+from restoration.haze.model import RUN_DIR as HAZE_DIR
 from restoration.labels import BACKGROUND
 from restoration.varnish.model import RUN_DIR as VARNISH_DIR
 
+HAZE_CUTOFFS = {"careful": 0.4, "thorough": 0.25}
 SPECK_CUTOFFS = {"careful": 0.5, "thorough": 0.3}
 
 
@@ -48,7 +50,7 @@ def main() -> None:
     WEIGHTS_DIR.mkdir(exist_ok=True)
     detectors = load_run(run)
     save("detector", [model.state_dict() for model in detectors])
-    for name, folder in (("specks", SPECKS_DIR), ("varnish", VARNISH_DIR)):
+    for name, folder in (("specks", SPECKS_DIR), ("varnish", VARNISH_DIR), ("haze", HAZE_DIR)):
         save(name, [torch.load(path) for path in sorted(folder.glob("seed*.pt"))])
     results = json.loads(Path(f"results/{run}.json").read_text())
     usual = {
@@ -60,6 +62,7 @@ def main() -> None:
     }
     for level, cutoff in SPECK_CUTOFFS.items():
         cutoffs[level]["specks"] = cutoff
+        cutoffs[level][FADED] = HAZE_CUTOFFS[level]
     (WEIGHTS_DIR / "cutoffs.json").write_text(json.dumps(cutoffs) + "\n")
     print(cutoffs)
 

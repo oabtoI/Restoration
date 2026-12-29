@@ -1,0 +1,38 @@
+{
+  "paintings_repaired": 24,
+  "colour_error": {
+    "left_as_it_is": 17.66,
+    "fill_cracks": 18.95,
+    "fill_patch": 11.02,
+    "lift_then_fill": 10.12
+  },
+  "lift_minus_fill_cracks": [
+    -8.83,
+    -11.78,
+    -6.12
+  ],
+  "lift_minus_fill_patch": [
+    -0.9,
+    -1.84,
+    0.0
+  ],
+  "texture_kept": {
+    "left_as_it_is": 3.26,
+    "fill_cracks": 0.79,
+    "fill_patch": 0.67,
+    "lift_then_fill": 0.73
+  },
+  "paintings_searched": 123,
+  "finding": {
+    "careful": {
+      "haze_found": 0.858,
+      "clear_paintings_with_a_false_alarm": 0.0,
+      "clear_paint_called_haze": 0.0
+    },
+    "thorough": {
+      "haze_found": 0.911,
+      "clear_paintings_with_a_false_alarm": 0.057,
+      "clear_paint_called_haze": 0.0041
+    }
+  }
+}

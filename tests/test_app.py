@@ -12,7 +12,8 @@ from PIL import Image
 pytest.importorskip("torch", reason="needs the extra packages: pip install -e '.[model]'")
 
 from restoration.app import server as app  # noqa: E402
-from restoration.app.analyse import LEVELS, Analysis, separate_marks  # noqa: E402
+from restoration.app.analyse import LEVELS, Analysis, add_faded, separate_marks  # noqa: E402
+from restoration.repair import restore  # noqa: E402
 from restoration.varnish.colour import Varnish, remove_varnish  # noqa: E402
 
 CUTOFFS = {"missing_paint": 0.5, "thin_lines": 0.5, "specks": 0.5}
@@ -56,6 +57,31 @@ def test_small_marks_survive_being_shrunk_for_the_screen():
     assert set(np.unique(numbers)) == {0, 70_000}
 
 
+def with_patch():
+    strength = np.zeros((200, 240), np.float32)
+    strength[90:140, 50:120] = 0.6  # the crack in rows 98 to 105 runs across it
+    strength[5:15, 200:230] = 0.2  # too faint
+    return add_faded(separate_marks(score_maps(), CUTOFFS), strength, 0.4)
+
+
+def test_a_faded_patch_reaches_under_the_cracks_on_it():
+    found = with_patch()
+    assert [m.kind for m in found.marks][-1] == "faded_patches" and len(found.marks) == 5
+    assert found.marks[-1].box == (50, 90, 70, 50) and found.marks[-1].area == 3500
+    assert found.map[101, 80] not in (0, 5) and found.map[130, 80] == 5
+    assert found.faded({5})[90:140, 50:120].all() and found.faded({5}).sum() == 3500
+    assert not found.mask({5}).any() and not found.faded({1, 2, 3, 4}).any()
+
+
+def test_a_thin_crack_on_a_faded_patch_still_shows_on_screen():
+    where, patches = np.zeros((2, 3200, 2400), np.int32)
+    patches[1000:1100, 700:900] = 9
+    where[:] = patches
+    where[1001, 777] = 3
+    colours = np.asarray(Image.open(io.BytesIO(app.map_for_screen(where, patches))))
+    assert colours[500, 388, 0] == 3 and colours[510, 388, 0] == 9
+
+
 @pytest.fixture
 def client(monkeypatch):
     def pretend_analysis(photo, say):
@@ -70,7 +96,7 @@ def client(monkeypatch):
         return result
 
     monkeypatch.setattr(app, "analyse", pretend_analysis)
-    monkeypatch.setattr(app, "fill", pretend_fill)
+    monkeypatch.setattr(restore, "fill", pretend_fill)
     server = app.make_server(0)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     address = f"http://127.0.0.1:{server.server_address[1]}"

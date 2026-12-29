@@ -4,7 +4,7 @@ Nothing is changed here. The result is a list of separate marks for a person to 
 """
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 
@@ -17,12 +17,15 @@ from restoration.detector.model import DetailNet
 from restoration.detector.prepare import prepare
 from restoration.detector.specks import SpeckNet, find_specks
 from restoration.detector.train import predict
+from restoration.haze.model import HazeNet, guess_haze
+from restoration.repair.restore import EDGE, Haze
 from restoration.varnish.colour import NO_VARNISH, Varnish
 from restoration.varnish.model import VarnishNet, guess_varnish
 
 WEIGHTS_DIR = Path(__file__).with_name("weights")
 LEVELS = ("careful", "thorough")  # fewest false alarms, or fewest misses
 KINDS = ("missing_paint", "thin_lines", "specks")
+FADED = "faded_patches"  # found by its own model, and allowed to lie under the other kinds
 SMALLEST = {"missing_paint": 30, "thin_lines": 40, "specks": 3}  # pixels of the photo
 GROW = {"missing_paint": 3, "thin_lines": 2, "specks": 2}  # repairs need to cover soft edges too
 STRIP, MARGIN = 1024, 32  # the speck model reads a big photo in pieces that overlap
@@ -43,16 +46,26 @@ class Mark:
 class Marks:
     marks: list[Mark]
     map: np.ndarray  # height x width, 0 where nothing was found
+    patches: np.ndarray | None = None  # the same for faded patches, including under other marks
 
     def mask(self, approved: set[int]) -> np.ndarray:
-        """True only on the marks a person approved."""
-        return np.isin(self.map, [m.id for m in self.marks if m.id in approved])
+        """True only on the damage a person approved. Faded patches are kept apart."""
+        ids = [m.id for m in self.marks if m.id in approved and m.kind != FADED]
+        return np.isin(self.map, ids)
+
+    def faded(self, approved: set[int]) -> np.ndarray:
+        """True on the whole of each faded patch a person approved, cracks inside it included."""
+        if self.patches is None:
+            return np.zeros(self.map.shape, bool)
+        ids = [m.id for m in self.marks if m.id in approved and m.kind == FADED]
+        return np.isin(self.patches, ids)
 
 
 @dataclass(frozen=True)
 class Analysis:
     levels: dict[str, Marks]  # one set of marks for each of LEVELS
     varnish: Varnish
+    haze: Haze | None = None
 
 
 @dataclass(frozen=True)
@@ -62,6 +75,7 @@ class Models:
     speck_models: list
     varnish_models: list
     cutoffs: dict[str, dict[str, float]]  # for each of LEVELS
+    haze_models: list = field(default_factory=list)
 
 
 @lru_cache(maxsize=1)
@@ -72,6 +86,7 @@ def load_models() -> Models:
         speck_models=_load("specks", SpeckNet),
         varnish_models=_load("varnish", VarnishNet),
         cutoffs=json.loads((WEIGHTS_DIR / "cutoffs.json").read_text()),
+        haze_models=_load("haze", HazeNet),
     )
 
 
@@ -100,7 +115,36 @@ def analyse(image: np.ndarray, models: Models | None = None, say=lambda text: No
     say("Checking for yellowed varnish")
     varnish = guess_varnish(models.varnish_models, image) if models.varnish_models else NO_VARNISH
     levels = {level: separate_marks(scores, models.cutoffs[level]) for level in LEVELS}
-    return Analysis(levels, varnish)
+    if not models.haze_models:
+        return Analysis(levels, varnish)
+    say("Looking for faded patches")
+    guesses = [guess_haze(m, models.backbone, image) for m in models.haze_models]
+    haze = Haze(*(np.mean(side, axis=0) for side in zip(*guesses, strict=True)))
+    levels = {
+        level: add_faded(marks, haze.strength, models.cutoffs[level][FADED])
+        for level, marks in levels.items()
+    }
+    return Analysis(levels, varnish, haze)
+
+
+def add_faded(found: Marks, strength: np.ndarray, cutoff: float) -> Marks:
+    """Add each separate patch of haze that is stronger than `cutoff` somewhere."""
+    count, names = cv2.connectedComponents((strength >= EDGE).astype(np.uint8))
+    best = np.zeros(count, np.float32)
+    np.maximum.at(best, names.ravel(), strength.ravel())
+    keep = best >= cutoff
+    keep[0] = False
+    new_id = np.zeros(count, np.int32)
+    new_id[keep] = np.arange(keep.sum()) + len(found.marks) + 1
+    patches = new_id[names]
+    # Damage inside a patch stays on top, so it can still be clicked by itself.
+    where = np.where(found.map > 0, found.map, patches)
+    areas = np.bincount(names.ravel(), minlength=count)
+    marks = [
+        Mark(int(new_id[n]), FADED, float(best[n]), (0, 0, 0, 0), int(areas[n]))
+        for n in np.flatnonzero(keep)
+    ]
+    return Marks(found.marks + _with_boxes(marks, patches), where, patches)
 
 
 def _specks(model: SpeckNet, image: np.ndarray) -> np.ndarray:
@@ -147,11 +191,8 @@ def separate_marks(scores: dict[str, np.ndarray], cutoffs: dict[str, float]) -> 
 def _with_boxes(marks: list[Mark], where: np.ndarray) -> list[Mark]:
     from scipy.ndimage import find_objects
 
-    boxes = find_objects(where, max_label=len(marks))
-    return [
-        Mark(m.id, m.kind, m.confidence, _box(slices), m.area)
-        for m, slices in zip(marks, boxes, strict=True)
-    ]
+    boxes = find_objects(where, max_label=max((m.id for m in marks), default=0))
+    return [Mark(m.id, m.kind, m.confidence, _box(boxes[m.id - 1]), m.area) for m in marks]
 
 
 def _box(slices: tuple[slice, slice]) -> tuple[int, int, int, int]:
