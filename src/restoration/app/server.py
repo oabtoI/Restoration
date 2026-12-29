@@ -81,7 +81,7 @@ class Session:
             faded,
             self.analysis.haze,
             lambda done, total: self.say(f"Repairing, part {done} of {total}"),
-        )
+        ).picture
 
     def say(self, text: str) -> None:
         self.status = text
