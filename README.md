@@ -33,7 +33,7 @@ a few minutes to repair if there is a lot to do. Photos stay on your computer.
 | What it does | How well | Details |
 | --- | --- | --- |
 | Finds missing paint and cracks | F1 of 0.55 and 0.36 on paintings it never saw | [detector.md](docs/detector.md) |
-| Leaves healthy paint alone | Wrongly flags 0.3% of it as missing paint | [false-alarms.md](docs/false-alarms.md) |
+| Leaves healthy paint alone | Wrongly flags 0.3% of it as missing paint on the Careful setting | [false-alarms.md](docs/false-alarms.md) |
 | Finds specks | Ranks a real speck above a look-alike 87% of the time | [specks.md](docs/specks.md) |
 | Repairs approved damage | Keeps over 90% of the paint's texture | [repair.md](docs/repair.md) |
 | Undoes yellowed varnish | Removes about a third of the colour error, on made-up varnish only | [varnish.md](docs/varnish.md) |

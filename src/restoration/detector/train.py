@@ -39,6 +39,7 @@ DUST = 3  # ARTeFACT's class for specks
 HEALTHY_SHARE = 3 / 8  # of the training crops, when well-kept paintings are used too
 OTHERS_SHARE = 2 / 8  # and when other kinds of artwork are
 STEPS = {"patch_head": 1500, "detail_net": 1200}
+FINE_TUNE_RATE = 1 / 4  # slower when a model has already been trained
 LEARNING_RATE = {"patch_head": 1e-3, "detail_net": 2e-3}
 
 
@@ -136,10 +137,13 @@ def fit(
     fake_specks: bool = False,
     healthy: list[Prepared] | None = None,
     others: list[Prepared] | None = None,
+    start: Path | None = None,
 ) -> torch.nn.Module:
     torch.manual_seed(seed)
     # Storing the colours of a pixel side by side is faster on a CPU and changes no result.
     model = NETWORKS[network]().to(DEVICE, memory_format=torch.channels_last)
+    if start:
+        model.load_state_dict(torch.load(start))
     # The extra sources take their share of each batch, and the damaged paintings get the rest.
     sources = []
     if healthy:
@@ -148,8 +152,9 @@ def fit(
         sources.append((Crops(others, seed + 2), round(BATCH * OTHERS_SHARE)))
     left = BATCH - sum(size for _, size in sources)
     sources.insert(0, (Crops(paintings, seed, fake_specks), left))
-    optimiser = torch.optim.AdamW(model.parameters(), LEARNING_RATE[network], weight_decay=0.01)
-    schedule = torch.optim.lr_scheduler.OneCycleLR(optimiser, LEARNING_RATE[network], steps)
+    rate = LEARNING_RATE[network] * (FINE_TUNE_RATE if start else 1)
+    optimiser = torch.optim.AdamW(model.parameters(), rate, weight_decay=0.01)
+    schedule = torch.optim.lr_scheduler.OneCycleLR(optimiser, rate, steps)
     started, recent = time.time(), []
     for step in range(1, steps + 1):
         batch = (part.to(DEVICE) for part in make_batch(sources))
@@ -190,6 +195,7 @@ def run_fold(
     use_healthy: bool = False,
     use_others: bool = False,
     cache: Path = CACHE_DIR,
+    start: str | None = None,
 ) -> None:
     """Train one model, then count its scores on the cut-off and test paintings at full size."""
     records = {r.id: r for r in read_index()}
@@ -200,8 +206,9 @@ def run_fold(
     others = others_for_training() if use_others else None
     folder.mkdir(parents=True, exist_ok=True)
     print(f"{network}, fold {fold}: training on {len(train)} paintings", flush=True)
+    start_path = RUNS_DIR / start / f"fold{fold}.pt" if start else None
     paintings = [read_prepared(i, cache) for i in train]
-    model = fit(network, paintings, steps, seed, fake_specks, healthy, others)
+    model = fit(network, paintings, steps, seed, fake_specks, healthy, others, start_path)
     torch.save(model.state_dict(), folder / f"fold{fold}.pt")
     tables = {}
     for role, ids in (("tune", tune), ("test", test)):
@@ -226,6 +233,7 @@ def main() -> None:
         "--others", action="store_true", help="also learn from damaged frescoes, photos and so on"
     )
     parser.add_argument("--backbone", type=Path, help="weights from restoration.backbone.adapt")
+    parser.add_argument("--start", help="carry on from this finished run, more slowly")
     parser.add_argument("--name", help="folder for this run, if not the network's name")
     args = parser.parse_args()
     if args.backbone and (args.healthy or args.others):
@@ -235,7 +243,7 @@ def main() -> None:
     folder = RUNS_DIR / (args.name or args.network)
     for fold in args.folds:
         steps = args.steps or STEPS[args.network]
-        extras = args.fake_specks, args.healthy, args.others, cache
+        extras = args.fake_specks, args.healthy, args.others, cache, args.start
         run_fold(args.network, fold, steps, args.seed, folder, *extras)
 
 
