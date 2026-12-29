@@ -21,6 +21,7 @@ import numpy as np
 from PIL import Image, ImageCms, ImageOps, UnidentifiedImageError
 
 from restoration.app.analyse import LEVELS, Analysis, analyse
+from restoration.repair.recolour import recolour
 from restoration.repair.restore import restore
 from restoration.varnish.colour import remove_varnish
 
@@ -68,15 +69,22 @@ class Session:
         self.photo, self.analysis, self.repaired = photo, None, None
         self.analysis = analyse(self.photo, say=self.say)
 
-    def repair(self, level: str, approved: set[int], added: np.ndarray | None) -> None:
+    def repair(
+        self, level: str, approved: set[int], added: np.ndarray | None, amount: float = 1.0
+    ) -> None:
         self.say("Repairing")
         marks = self.analysis.levels[level]
         mask, faded = marks.mask(approved), marks.faded(approved)
         if added is not None:
             size = mask.shape[::-1]
             mask |= cv2.resize(added.astype(np.uint8), size, interpolation=cv2.INTER_NEAREST) > 0
+        photo, worn, wear = self.photo, marks.worn_paint(approved), self.analysis.wear
+        if wear is not None and worn.any():
+            # Worn paint comes first, so that holes in it are filled from repaired paint.
+            self.say("Repairing worn paint")
+            photo = recolour(photo, worn, wear.strength, wear.features, mask | faded, amount)
         self.repaired = restore(
-            self.photo,
+            photo,
             mask,
             faded,
             self.analysis.haze,
@@ -116,15 +124,15 @@ def for_screen(image: np.ndarray) -> bytes:
     return encode(cv2.resize(image, shown_size(image), interpolation=cv2.INTER_AREA), ".jpg")
 
 
-def map_for_screen(where: np.ndarray, patches: np.ndarray | None = None) -> bytes:
+def map_for_screen(where: np.ndarray, background: np.ndarray | None = None) -> bytes:
     """The numbered marks as a picture: the number is red + 256 * green + 65536 * blue."""
     width, height = shown_size(where)
     # Take the largest number in each block, so that thin cracks and specks don't disappear.
     tall, wide = where.shape
-    faded = np.zeros(where.shape, bool) if patches is None else (where == patches) & (where > 0)
+    behind = np.zeros(where.shape, bool) if background is None else background
     blocks = np.zeros((height, width), np.int32)
-    # Faded patches go first, so that a thin crack on top of one still shows.
-    for layer in (np.where(faded, where, 0), np.where(faded, 0, where)):
+    # Large areas go first, so that a thin crack on top of one still shows.
+    for layer in (np.where(behind, where, 0), np.where(behind, 0, where)):
         found = np.zeros_like(blocks)
         rows, cols = np.nonzero(layer)
         np.maximum.at(found, (rows * height // tall, cols * width // wide), layer[rows, cols])
@@ -178,7 +186,7 @@ class Handler(BaseHTTPRequestHandler):
             )
         elif url.path == "/map":
             marks = s.analysis.levels[level]
-            self._send(map_for_screen(marks.map, marks.patches), "image/png")
+            self._send(map_for_screen(marks.map, marks.background()), "image/png")
         elif url.path in ("/curves", "/download"):
             strength = self._strength(url.query)
             if strength is None:
@@ -210,10 +218,13 @@ class Handler(BaseHTTPRequestHandler):
                     raise ValueError("unknown level")
                 approved = {int(i) for i in wanted["approved"]}
                 added = self._added(wanted.get("added", []))
+                amount = float(wanted.get("amount", 1))
+                if not 0 <= amount <= 1:
+                    raise ValueError("the amount must be from 0 to 1")
             except (ValueError, KeyError, TypeError):
                 self.send_error(HTTPStatus.BAD_REQUEST, "Could not read what you approved")
                 return
-            started = s.start(s.repair, level, approved, added)
+            started = s.start(s.repair, level, approved, added, amount)
         else:
             self.send_error(HTTPStatus.NOT_FOUND)
             return

@@ -12,12 +12,21 @@ from PIL import Image
 pytest.importorskip("torch", reason="needs the extra packages: pip install -e '.[model]'")
 
 from restoration.app import server as app  # noqa: E402
-from restoration.app.analyse import LEVELS, Analysis, add_faded, separate_marks  # noqa: E402
+from restoration.app.analyse import (  # noqa: E402
+    LEVELS,
+    Analysis,
+    Wear,
+    add_faded,
+    add_worn,
+    separate_marks,
+)
 from restoration.repair import restore  # noqa: E402
 from restoration.varnish.colour import Varnish, remove_varnish  # noqa: E402
 
 CUTOFFS = {"missing_paint": 0.5, "thin_lines": 0.5, "specks": 0.5}
 VARNISH = Varnish(0.8, haze=0.01)
+WORN = np.zeros((200, 240), np.float32)
+WORN[110:145, 60:200] = 0.6
 
 
 def score_maps():
@@ -78,8 +87,24 @@ def test_a_thin_crack_on_a_faded_patch_still_shows_on_screen():
     patches[1000:1100, 700:900] = 9
     where[:] = patches
     where[1001, 777] = 3
-    colours = np.asarray(Image.open(io.BytesIO(app.map_for_screen(where, patches))))
+    colours = np.asarray(Image.open(io.BytesIO(app.map_for_screen(where, where == patches))))
     assert colours[500, 388, 0] == 3 and colours[510, 388, 0] == 9
+
+
+def test_scattered_wear_in_one_area_is_one_mark_under_the_others():
+    strength = np.zeros((200, 240), np.float32)
+    strength[90:140, 50:100] = strength[90:140, 130:150] = 0.6  # two pieces of the left area
+    strength[90:140, 170:200] = 0.6  # the right area
+    strength[5:8, 200:203] = 0.9  # too small to offer
+    areas = np.zeros((200, 240), np.int32)
+    areas[:, 160:], areas[:20] = 1, 2
+    found = add_worn(with_patch(), strength, areas, 0.4)
+    assert [m.kind for m in found.marks][-2:] == ["worn_paint"] * 2 and len(found.marks) == 7
+    left = found.worn_paint({6})
+    assert left[90:140, 50:100].all() and left[90:140, 130:150].all() and left.sum() == 3500
+    assert not found.mask({6, 7}).any() and not found.faded({6, 7}).any()
+    assert found.map[101, 80] not in (0, 6) and found.map[130, 140] == 6
+    assert found.background()[130, 140] and not found.background()[101, 80]
 
 
 @pytest.fixture
@@ -88,7 +113,8 @@ def client(monkeypatch):
         fewer = {**CUTOFFS, "thin_lines": 0.8}
         cutoffs = dict(zip(LEVELS, (fewer, CUTOFFS), strict=True))
         levels = {name: separate_marks(score_maps(), c) for name, c in cutoffs.items()}
-        return Analysis(levels, VARNISH)
+        levels["thorough"] = add_worn(levels["thorough"], WORN, np.zeros((200, 240)), 0.4)
+        return Analysis(levels, VARNISH, wear=Wear(WORN, np.ones((20, 24, 8), np.float32)))
 
     def pretend_fill(image, mask, progress):
         result = image.copy()
@@ -127,7 +153,7 @@ def photo():
 def test_only_what_was_approved_changes_from_start_to_finish(client):
     client("/photo", png(photo()))
     assert len(json.loads(client("/marks?level=careful"))["marks"]) == 2
-    assert len(json.loads(client("/marks?level=thorough"))["marks"]) == 4
+    assert len(json.loads(client("/marks?level=thorough"))["marks"]) == 5
     # Before anything is approved, the saved picture is the photo itself.
     assert np.array_equal(np.asarray(Image.open(io.BytesIO(client("/download")))), photo())
 
@@ -138,6 +164,18 @@ def test_only_what_was_approved_changes_from_start_to_finish(client):
     expected = separate_marks(score_maps(), CUTOFFS).map == 1
     expected[190, 100:110] = True
     assert np.array_equal(changed, expected)
+
+
+def test_worn_paint_changes_only_where_it_was_approved(client):
+    client("/photo", png(photo()))
+    wanted = {"level": "thorough", "approved": [1, 5], "amount": 0.7}
+    client("/repair", json.dumps(wanted).encode())
+    assert json.loads(client("/status"))["error"] == ""
+    result = np.asarray(Image.open(io.BytesIO(client("/download?strength=0"))))
+    changed = (result != photo()).any(axis=2)
+    hole = separate_marks(score_maps(), CUTOFFS).map == 1
+    assert changed[hole].all() and changed[WORN > 0].mean() > 0.8
+    assert not changed[~hole & (WORN == 0)].any()
 
 
 def test_varnish_on_screen_matches_the_saved_picture(client):
@@ -154,6 +192,7 @@ def test_other_websites_and_bad_requests_are_refused(client):
         ("/status", None, {"Origin": "https://example.com"}),
         ("/marks", None, {}),  # no photo yet
         ("/repair", b"{}", {}),
+        ("/repair", b'{"level": "careful", "approved": [], "amount": 9}', {}),
     ]:
         with pytest.raises(urllib.error.HTTPError):
             client(path, body, **headers)
