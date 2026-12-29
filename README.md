@@ -33,7 +33,9 @@ A page opens in your browser.
    For anything missed, choose *Outline an area* and click it, or paint over it.
    *Careful* gives the fewest false alarms. *Thorough* finds more, and suits badly damaged paintings.
 3. **Press Repair**, then drag the line to compare before and after. A slider undoes yellowed varnish.
-4. **Save** the full-size picture. Photos over 4000 pixels on the longest side are shrunk to that.
+4. **See what changed.** Blue areas were recovered from paint that still shows. Orange areas are guesses.
+5. **Save** the full-size picture, the change map, or a report of what was suggested, approved and
+   changed. Photos over 4000 pixels on the longest side are shrunk to that.
 
 The trained models are included. The first photo also downloads DINOv2 and LaMa, about 180 MB, and
 *Outline an area* downloads SAM 2, another 185 MB. Without a GPU, each photo takes a minute or more to
@@ -42,11 +44,12 @@ check, and a few minutes to repair if there is a lot to do. Photos stay on your 
 | What it does | How well | Details |
 | --- | --- | --- |
 | Finds missing paint and cracks | Finds 77% and 52% of it on paintings it never saw, set to Thorough (F1 of 0.52 and 0.34) | [more-artworks.md](docs/more-artworks.md) |
-| Outlines what you click | One click matches a third of the shape of real missing paint on average, so check it | [outline.md](docs/outline.md) |
+| Outlines what you click | One click overlaps real missing paint by 0.34 (IoU) on average, so check each outline | [outline.md](docs/outline.md) |
 | Leaves healthy paint alone | Wrongly flags 0.3% of it as missing paint, set to Careful | [false-alarms.md](docs/false-alarms.md) |
 | Finds specks | Ranks a real speck above a look-alike 87% of the time | [specks.md](docs/specks.md) |
 | Repairs approved damage | Keeps over 90% of the paint's texture | [repair.md](docs/repair.md) |
 | Repairs faded patches | Halves the colour error of the old repair, on made-up haze only | [haze.md](docs/haze.md) |
+| Shows what changed | Labels every repaired pixel as recovered or guessed | [changes.md](docs/changes.md) |
 | Undoes yellowed varnish | Removes about a third of the colour error, on made-up varnish only | [varnish.md](docs/varnish.md) |
 
 ## Data

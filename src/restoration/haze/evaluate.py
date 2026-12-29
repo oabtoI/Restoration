@@ -59,7 +59,7 @@ def repair_one(job: tuple) -> tuple[dict, dict, np.ndarray]:
         "left_as_it_is": seen,
         "fill_cracks": fill(seen, lines),
         "fill_patch": fill(seen, lines | patch),
-        "lift_then_fill": restore(seen, lines, faded, haze),
+        "lift_then_fill": restore(seen, lines, faded, haze).picture,
     }
     real, wanted = to_lab(painting), roughness(painting)[patch].mean()
     error = {n: float(delta_e(to_lab(r)[patch], real[patch]).mean()) for n, r in results.items()}

@@ -15,6 +15,7 @@ from restoration.app import server as app  # noqa: E402
 from restoration.app.analyse import LEVELS, Analysis, add_faded, separate_marks  # noqa: E402
 from restoration.app.groups import group_marks  # noqa: E402
 from restoration.repair import restore  # noqa: E402
+from restoration.repair.record import GUESSED  # noqa: E402
 from restoration.varnish.colour import Varnish, remove_varnish  # noqa: E402
 
 CUTOFFS = {"missing_paint": 0.5, "thin_lines": 0.5, "specks": 0.5}
@@ -138,7 +139,7 @@ def photo():
 
 
 def test_only_what_was_approved_changes_from_start_to_finish(client):
-    client("/photo", png(photo()))
+    client("/photo", png(photo()), **{"X-File-Name": "grandma%20%C3%A9.png"})
     assert len(json.loads(client("/marks?level=careful"))["marks"]) == 2
     assert len(json.loads(client("/marks?level=thorough"))["marks"]) == 4
     # Before anything is approved, the saved picture is the photo itself.
@@ -151,6 +152,16 @@ def test_only_what_was_approved_changes_from_start_to_finish(client):
     expected = separate_marks(score_maps(), CUTOFFS).map == 1
     expected[190, 100:110] = True
     assert np.array_equal(changed, expected)
+
+    changes = np.asarray(Image.open(io.BytesIO(client("/changes"))))[..., 0]
+    assert np.array_equal(changes == GUESSED, expected) and set(np.unique(changes)) == {0, GUESSED}
+    assert json.loads(client("/shares"))["guessed"] == pytest.approx(expected.mean())
+    assert Image.open(io.BytesIO(client("/change-map"))).width == 240
+    assert "grandma é.png" in client("/report").decode()
+    # Opening another photo clears the last repair, so its report can't be saved by mistake.
+    client("/photo", png(photo()))
+    with pytest.raises(urllib.error.HTTPError):
+        client("/change-map")
 
 
 def test_varnish_on_screen_matches_the_saved_picture(client):
