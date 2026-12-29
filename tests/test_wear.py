@@ -152,8 +152,14 @@ def test_bare_threads_are_told_from_painted_detail():
 def test_blue_flecks_that_survive_in_a_rubbed_sky_stay_blue():
     picture = np.full((240, 320, 3), (150, 95, 40), np.uint8)
     picture[60:180, 100:220] = (70, 90, 130)
+    flecks = np.random.default_rng(0).random((240, 320)) < 0.5
+    flecks = cv2.blur(flecks.astype(np.float32), (7, 7)) > 0.52
+    flecks[:60] = flecks[180:] = flecks[:, :100] = flecks[:, 220:] = False
+    picture[flecks] = (125, 122, 118)  # and worn to grey between them
     features = np.ones((24, 32, 4), np.float32)
     strength = np.zeros((240, 320), np.float32)
     strength[50:190, 90:230] = 0.5
     fixed = to_lab(recolour(picture, strength > 0, strength, features).picture)
-    assert fixed[90:150, 130:190, 2].mean() < -10
+    was = to_lab(picture)
+    assert fixed[90:150, 130:190, 2].mean() < was[90:150, 130:190, 2].mean() + 1
+    assert fixed[flecks][:, 2].mean() < was[flecks][:, 2].mean() + 2  # the grey isn't turned brown
