@@ -10,6 +10,8 @@ app could understand the picture before repairing it. Now each suspected mark ge
 - **Only the split itself.** The damage model marks a wide band around a thin split. The app now finds the split
   inside the band and repairs just that, and any flaking that touches it. Anything else in the band that stands out
   also becomes **Might be painted**, so nothing visible is dropped without asking.
+- **Long slanted lines.** Wood and canvas mostly split straight up or straight across. A long, straight line at a
+  slant may be a painted spear or a horse's reins, so the app asks about those too.
 
 ## Test
 
@@ -19,13 +21,13 @@ model that never saw it, and judged by a second look that never saw it either. A
 | | Healthy paint repainted | Visible damage repaired |
 | --- | --- | --- |
 | Careful, before | 3.9% | 75% |
-| Careful, now, if nobody answers | 2.9% | 65% |
+| Careful, now, if nobody answers | 2.9% | 64% |
 | Careful, now, if a person approves the real damage | 2.9% | 75% |
 | Thorough, before | 10.9% | 88% |
-| Thorough, now, if nobody answers | 7.1% | 75% |
-| Thorough, now, if a person approves the real damage | 7.1% | 88% |
+| Thorough, now, if nobody answers | 7.0% | 74% |
+| Thorough, now, if a person approves the real damage | 7.0% | 88% |
 
-The app asks about 13% of the marked area on Careful and 21% on Thorough. On Careful, 38% of that is healthy
+The app asks about 13% of the marked area on Careful and 22% on Thorough. On Careful, 37% of that is healthy
 paint, and on Thorough 57%. So the questions matter: many of the marks it asks about are real damage.
 
 "Visible" means labelled damage that is clearly lighter or darker than the paint around it. The labels are drawn
