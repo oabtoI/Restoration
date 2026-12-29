@@ -30,6 +30,20 @@ python -m restoration.style.evaluate --group test
 about 16 GB. It needs about 14 GB of memory. Without a GPU, one picture took two to three minutes on a
 4-core cloud computer. It has not been run on a GPU yet.
 
+## Plan for the app
+
+Not built yet. A rebuild is one of many believable answers, so the app should offer a choice:
+
+1. The person marks an area and describes it in a few words.
+2. The app shows a few versions side by side, each from a different seed, plus the original.
+3. The person picks one, asks for more, or keeps the original. Nothing changes until they pick.
+4. The report records the area as a guess, with the description, the seed, and how many versions were
+   offered.
+
+Only guessed areas get versions. Lifting haze or wear is worked out from paint that is still there, so
+it has one answer. The open question is where to run the model: it needs about 14 GB of memory, and
+three versions took about 9 minutes without a GPU.
+
 ## Test
 
 Eight well-kept Met portraits, with heavy made-up wear over the hair, compared with the real hair.
