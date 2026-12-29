@@ -12,7 +12,7 @@ from restoration.splits import SPLIT_PATH
 
 torch = pytest.importorskip("torch", reason="needs the extra packages: pip install -e '.[model]'")
 
-from restoration.detector.evaluate import choose_cutoff  # noqa: E402
+from restoration.detector.evaluate import choose_cutoff, sensitive_cutoff  # noqa: E402
 from restoration.detector.fake_specks import add_specks  # noqa: E402
 from restoration.detector.healthy import donor_fold, paste_damage  # noqa: E402
 from restoration.detector.model import FEATURES, NETWORKS, OUTPUTS, damage_loss  # noqa: E402
@@ -147,3 +147,12 @@ def test_cutoff_falls_back_to_one_half_without_examples():
     clean = np.zeros((10, 10), np.uint8)
     table = tally(to_bins(np.full((10, 10), 0.3, np.float32), clean.shape), clean)
     assert choose_cutoff([table], "surface_marks") == BINS // 2
+
+
+def test_the_sensitive_cutoff_accepts_more_false_alarms_to_miss_less():
+    table = np.zeros((16, BINS), np.int64)
+    table[1, 400], table[1, 100] = 50, 50  # half of the damage has a low score
+    table[0, 0], table[0, 100] = 1000, 120  # and so does some healthy paint
+    usual, sensitive = (f([table], "missing_paint") for f in (choose_cutoff, sensitive_cutoff))
+    assert 100 < usual <= 400
+    assert 0 < sensitive <= 100
