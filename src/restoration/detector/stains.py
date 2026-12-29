@@ -42,11 +42,13 @@ ALLOWED = 0.005  # share of well-kept paint that the cut-off may flag, on 20 pai
 def draw_stains(image: np.ndarray, rng: np.random.Generator) -> tuple[np.ndarray, ...]:
     """A copy of the picture (0 to 255) with one to five stains, and masks of where they are.
 
-    The first mask is where a stain clearly shows. The second is where it is too faint to see, such
-    as brown on black, so those pixels shouldn't count either way.
+    The first mask is where a stain clearly shows. The second is where that isn't clear, such as
+    brown on black, so those pixels shouldn't count either way. White haze is drawn too but left
+    unmarked, because it needs a different repair: the paint is still there underneath.
     """
     height, width = image.shape[:2]
     result = image.astype(np.float32)
+    hazy, stained_area = (np.zeros((height, width), bool) for _ in range(2))
     for _ in range(int(rng.integers(1, 6))):
         size = np.exp(rng.uniform(np.log(80), np.log(700)))
         tall = np.exp(rng.uniform(0, 1.5)) if rng.random() < 0.3 else rng.uniform(0.7, 1.4)
@@ -64,15 +66,25 @@ def draw_stains(image: np.ndarray, rng: np.random.Generator) -> tuple[np.ndarray
         top, left = int(rng.integers(0, height - h + 1)), int(rng.integers(0, width - w + 1))
         area = np.s_[top : top + h, left : left + w]
         below = result[area]
-        if rng.random() < 0.7:  # brown, which darkens blue the most
+        look = rng.random()
+        if look < 0.45:  # brown, which darkens blue the most
             strength = rng.uniform(0.25, 0.65)
             stained = below * (1 - strength * np.array([0.55, 0.8, 1.15]) * rng.uniform(0.9, 1.1))
-        else:  # a grey film
+        elif look < 0.6:  # a grey film
             stained = below + (rng.uniform(40, 130) - below) * rng.uniform(0.25, 0.6)
+        else:  # a white haze, which damp leaves in old varnish. It is uneven and slightly blue.
+            grain = rng.normal(size=(h // 3 + 1, w // 3 + 1)).astype(np.float32)
+            grain = cv2.resize(cv2.GaussianBlur(grain, (0, 0), 1.5), (w, h))
+            uneven = np.clip(0.8 + 0.35 * rough + 0.6 * grain, 0.1, 1.2)[..., None]
+            white = rng.uniform(160, 235) * np.array([0.96, 0.98, 1.03])
+            stained = below + (white - below) * rng.uniform(0.5, 1) * uneven
+            cover = np.clip(inside / rng.uniform(0.3, 0.8), 0, 1)  # it fades out slowly
+        (stained_area if look < 0.6 else hazy)[area] |= cover > 0
         result[area] = below + (stained.clip(0, 255) - below) * cover[..., None]
     result = result.clip(0, 255).round().astype(np.uint8)
     change = np.abs(result.astype(np.int16) - image).mean(axis=2)
-    return result, change >= 10, (change >= 2) & (change < 10)
+    clear = stained_area & ~hazy & (change >= 10)
+    return result, clear, stained_area & ~clear & (change >= 2)
 
 
 def prepare_stained(part: int = 0, parts: int = 1) -> None:

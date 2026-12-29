@@ -28,19 +28,26 @@ def artwork(seed: int, stain_class: int) -> Prepared:
     return Prepared(rng.integers(0, 256, (*labels.shape, 3), np.uint8), labels, features)
 
 
-def test_drawn_stains_are_marked_exactly_where_the_picture_changed():
+def test_drawn_stains_are_marked_only_where_the_picture_changed():
     image = np.full((900, 700, 3), 180, np.uint8)
-    result, marked, faint = draw_stains(image, np.random.default_rng(0))
-    changed = (result != image).any(axis=2)
-    assert marked.any() and not (marked & faint).any()
-    assert changed[marked | faint].all()
-    assert np.abs(result.astype(int) - image).mean(axis=2)[~marked & ~faint].max() < 2
+    marked_any = False
+    for seed in range(5):
+        result, marked, unclear = draw_stains(image, np.random.default_rng(seed))
+        change = np.abs(result.astype(int) - image).mean(axis=2)
+        assert change[marked].min(initial=255) >= 10 and not (marked & unclear).any()
+        marked_any |= marked.any()
+    assert marked_any
 
 
-def test_brown_on_black_is_not_marked():
-    _, marked, _ = draw_stains(np.zeros((900, 700, 3), np.uint8), np.random.default_rng(1))
-    grey_only, _, _ = draw_stains(np.zeros((900, 700, 3), np.uint8), np.random.default_rng(1))
-    assert not marked[(grey_only == 0).all(axis=2)].any()
+def test_white_haze_is_never_marked_as_a_stain():
+    black = np.zeros((900, 700, 3), np.uint8)
+    seen = False
+    for seed in range(8):
+        result, marked, _ = draw_stains(black, np.random.default_rng(seed))
+        # Dirt is at most a dark grey here, so anything lighter must be haze.
+        seen |= (result.mean(axis=2) > 90).any()
+        assert not marked[result.mean(axis=2) > 90].any()
+    assert seen
 
 
 @pytest.mark.parametrize("stain_class", [6, 10, 1])
