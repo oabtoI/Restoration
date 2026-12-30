@@ -20,7 +20,8 @@ from restoration.style.rebuild import MULTIPLE, Painter, Rebuilt, _resize, windo
 
 # Never mention damage here, not even to say that it's gone: the model then paints flaking paint.
 SENTENCE = (
-    "A fine, well kept oil painting. Smooth, whole paint with soft brushwork and natural light."
+    "An old master painting, calm and muted. Matte paint, quiet light, and the same brushwork, "
+    "colours and level of detail everywhere."
 )
 NEAR = (0.002, 0.006, 0.014, 0.032)  # how far colours are carried, as shares of the longest side
 WORN = 0.3  # inside an outline, count paint as lost where this share of its surroundings is
@@ -36,10 +37,12 @@ def fill_holes(
     sentence: str = SENTENCE,
     seed: int = 0,
     side: int = 768,
+    own: np.ndarray | None = None,
 ) -> Rebuilt:
     """Repaint where `holes` is True, starting from `first`, the photo as LaMa filled it.
 
-    `side` is the longest side of what the model works on.
+    `side` is the longest side of what the model works on. `own` marks the paint whose colours
+    may be carried into the holes. Without it, that is all paint.
     """
     if holes.dtype != bool or holes.shape != photo.shape[:2]:
         raise ValueError("holes must be True or False for every pixel of the photo")
@@ -55,16 +58,20 @@ def fill_holes(
     whole = photo.copy()
     whole[view] = cv2.resize(painted, (width, height), interpolation=way)
     result = photo.copy()
-    result[view] = join(photo[view], whole[view], holes[view])
+    tones = None if own is None else own[view]
+    result[view] = join(photo[view], whole[view], holes[view], tones)
     return Rebuilt(result, holes.copy())
 
 
-def join(photo: np.ndarray, painted: np.ndarray, holes: np.ndarray) -> np.ndarray:
+def join(
+    photo: np.ndarray, painted: np.ndarray, holes: np.ndarray, own: np.ndarray | None = None
+) -> np.ndarray:
     """Put `painted` into the holes, shifted to the colours of the paint that survives nearby.
 
     `painted` must also cover the paint around the holes, because the two are compared there.
+    With `own`, only the paint that it marks is compared.
     """
-    known = (~holes).astype(np.float32)
+    known = (~holes if own is None else ~holes & own).astype(np.float32)
     old, new = photo.astype(np.float32), painted.astype(np.float32)
     apart = (old - new).clip(-MOST, MOST) * known[..., None]
     shift, done = np.zeros_like(new), np.zeros_like(known)
@@ -121,6 +128,46 @@ def fill_parts(
         result[rest] = fill(photo, holes)[rest]
         filled |= rest
     return result, filled
+
+
+def fill_and_paint(
+    photo: np.ndarray,
+    holes: np.ndarray,
+    parts: list[np.ndarray],
+    fill: Callable[[np.ndarray, np.ndarray], np.ndarray],
+    painter: Painter,
+    *,
+    sentence: str = SENTENCE,
+    seed: int = 0,
+) -> Rebuilt:
+    """The whole recipe: LaMa for specks and scratches, the painting model for the large losses.
+
+    The model doesn't keep to an outline that it's only shown. So it paints one part at a time,
+    while everything outside that part is locked.
+    """
+    first, filled = fill_parts(photo, holes, parts, fill)
+    large = _large(holes)
+    result = first.copy()
+    left = np.ones_like(holes)
+    areas = []
+    for part in parts:
+        areas.append(part & left)
+        left &= ~part
+    for own in (*areas, left):
+        lost = filled & own & large
+        if not lost.any():
+            continue
+        painted = fill_holes(result, lost, result, painter, sentence=sentence, seed=seed, own=own)
+        result = painted.picture
+    return Rebuilt(result, filled)
+
+
+def _large(holes: np.ndarray) -> np.ndarray:
+    """Badly worn spots with some room around them, but not lone specks and scratches."""
+    size = max(1.0, 0.0085 * max(holes.shape))
+    worn = cv2.GaussianBlur(holes.astype(np.float32), (0, 0), size) > WORN
+    reach = 2 * round(1.5 * size) + 1
+    return cv2.dilate(worn.astype(np.uint8), np.ones((reach, reach), np.uint8)) > 0
 
 
 def _hide(photo: np.ndarray, own: np.ndarray, paint: np.ndarray) -> np.ndarray:

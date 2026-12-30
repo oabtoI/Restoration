@@ -2,7 +2,7 @@ import cv2
 import numpy as np
 import pytest
 
-from restoration.style.holes import SENTENCE, fill_holes, fill_parts, join
+from restoration.style.holes import SENTENCE, fill_and_paint, fill_holes, fill_parts, join
 
 
 def _average(photo, holes):
@@ -79,3 +79,39 @@ def test_a_part_with_no_paint_left_is_filled_with_the_rest(scene):
     result, filled = fill_parts(photo, holes, [inside], _average)
     assert filled[holes].all()
     np.testing.assert_array_equal(result[~filled], photo[~filled])
+
+
+def test_only_one_part_is_unlocked_at_a_time(scene):
+    photo, holes = scene
+    hair = np.zeros_like(holes)
+    hair[:, :100] = True
+    calls = []
+
+    def painter(picture, mask, sentence, look, seed):
+        calls.append(mask.mean())
+        return np.where(mask[..., None], 120, picture).astype(np.uint8)
+
+    result = fill_and_paint(photo, holes, [hair, ~hair], _average, painter)
+    assert len(calls) == 2
+    assert (result.picture[holes] != 0).all()
+    np.testing.assert_array_equal(result.picture[~result.guessed], photo[~result.guessed])
+
+
+def test_lone_specks_never_reach_the_painter(scene):
+    photo, _ = scene
+    specks = np.zeros(photo.shape[:2], bool)
+    specks[10::40, 10::40] = True
+
+    def painter(*_):
+        raise AssertionError("LaMa is enough for specks")
+
+    fill_and_paint(photo, specks, [], _average, painter)
+
+
+def test_colours_are_carried_only_from_the_same_part(scene):
+    photo, holes = scene
+    hair = np.zeros_like(holes)
+    hair[:, :100] = True
+    painted = np.full_like(photo, 30)
+    result = join(photo, painted, holes & hair, hair & ~holes)
+    assert result[holes & hair].max() <= 32

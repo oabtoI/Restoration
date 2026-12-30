@@ -61,3 +61,12 @@ def test_roomy_attention_gives_the_same_answer():
         roomy = attend(query=q, key=k, value=v, attn_mask=None)
     assert seen == [torch.float32] and roomy.dtype == torch.bfloat16
     assert torch.allclose(plain, roomy, atol=0.05)
+
+
+def test_the_model_is_only_shown_patches_with_real_paint():
+    mask = np.zeros((64, 96), bool)
+    mask[16:48, 32:64] = True
+    seen = painter._seen(mask, 4, 6)
+    assert not seen[1:3, 2:4].any()
+    assert seen.sum() == 24 - 4
+    assert painter._seen(np.ones((64, 96), bool), 4, 6).all()  # nothing left to go by
