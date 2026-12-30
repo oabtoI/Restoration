@@ -43,11 +43,13 @@ def fill_holes(
     seed: int = 0,
     side: int = 768,
     own: np.ndarray | None = None,
+    view: tuple[slice, slice] | None = None,
 ) -> Rebuilt:
     """Repaint where `holes` is True, starting from `first`, the photo as LaMa filled it.
 
     `side` is the longest side of what the model works on. `own` marks the paint whose colours
-    may be carried into the holes. Without it, that is all paint.
+    may be carried into the holes. Without it, that is all paint. `view` is the part of the photo
+    that the model sees, which must hold all holes. Without it, that is the holes and a margin.
     """
     if holes.dtype != bool or holes.shape != photo.shape[:2]:
         raise ValueError("holes must be True or False for every pixel of the photo")
@@ -55,7 +57,7 @@ def fill_holes(
         raise ValueError("first must be the same size as the photo")
     if not holes.any():
         return Rebuilt(photo.copy(), np.zeros_like(holes))
-    view = window(holes, MULTIPLE)
+    view = view or window(holes, MULTIPLE)
     small, small_holes = _resize(first[view], holes[view], side)
     painted = painter(small, small_holes, sentence, None, seed)
     height, width = holes[view].shape
@@ -188,6 +190,7 @@ def fill_and_paint(
     painter: Painter,
     *,
     choose: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
+    frame: Callable[[np.ndarray, np.ndarray], tuple[slice, slice] | None] | None = None,
     sentence: str = SENTENCE,
     seed: int = 0,
 ) -> Rebuilt:
@@ -196,6 +199,7 @@ def fill_and_paint(
     The model doesn't keep to an outline that it's only shown. So it paints one part at a time,
     while everything outside that part is locked. `choose` can leave more of the large losses to
     LaMa, as `choose.for_the_painter` does. Without it, the model paints them all.
+    `frame` says how much of the photo the model sees, as `choose.whole_face` does.
     """
     first, filled = fill_parts(photo, holes, parts, fill)
     large = large_losses(holes)
@@ -211,7 +215,10 @@ def fill_and_paint(
         lost = filled & own & large
         if not lost.any():
             continue
-        painted = fill_holes(result, lost, result, painter, sentence=sentence, seed=seed, own=own)
+        view = None if frame is None else frame(first, lost)
+        painted = fill_holes(
+            result, lost, result, painter, sentence=sentence, seed=seed, own=own, view=view
+        )
         result = painted.picture
     return Rebuilt(result, filled)
 

@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from restoration.style.choose import for_the_painter
+from restoration.style.choose import for_the_painter, whole_face
 
 FACE = ((60.0, 40.0, 60.0, 80.0), 0.95)
 
@@ -39,3 +39,14 @@ def test_lama_keeps_losses_away_from_the_face(photo):
 )
 def test_lama_keeps_everything_else(photo, faces, lost):
     assert not for_the_painter(photo, lost, lambda _: faces).any()
+
+
+def test_the_model_sees_the_whole_face_around_a_loss():
+    photo = np.full((400, 500, 3), 90, np.uint8)
+    lost = np.zeros((400, 500), bool)
+    lost[150:180, 200:230] = True  # one eye
+    rows, columns = whole_face(photo, lost, lambda _: [((180, 100, 120, 160), 0.9)])
+    assert rows.start <= 100 and rows.stop >= 260
+    assert columns.start <= 180 and columns.stop >= 300
+    assert whole_face(photo, lost, lambda _: [((180, 100, 120, 160), 0.5)]) is None
+    assert whole_face(photo, lost, lambda _: [((400, 300, 60, 60), 0.9)]) is None

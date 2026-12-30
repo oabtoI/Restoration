@@ -149,3 +149,18 @@ def test_a_colour_the_painting_does_not_have_is_replaced_by_its_own(scene):
     result = lean(painted, painted, holes, own)[holes].astype(int)
     assert np.ptp(result, axis=1).max() <= 3
     np.testing.assert_array_equal(lean(painted, painted, holes)[~holes], painted[~holes])
+
+
+def test_the_painter_sees_the_part_that_frame_picks(scene):
+    photo, holes = scene
+    shares = []
+
+    def painter(picture, mask, sentence, reference, seed):
+        shares.append(mask.mean())
+        return picture
+
+    whole = slice(0, photo.shape[0]), slice(0, photo.shape[1])
+    for frame in (None, lambda picture, lost: whole):
+        done = fill_and_paint(photo, holes, [], _average, painter, frame=frame)
+        np.testing.assert_array_equal(done.picture[~done.guessed], photo[~done.guessed])
+    assert shares[1] < 0.9 * shares[0]  # more of the painting around the same holes
