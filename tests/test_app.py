@@ -381,7 +381,11 @@ def test_answers_are_saved_only_when_asked_and_teach_the_next_painting(client):
     client("/photo", png(photo()))
     assert suggest([], [])["reviewed"] == 0
     client("/photo", png(photo()[:, ::-1]))
-    assert suggest([], [])["reviewed"] == 1 and "4" in suggest([], [])["chances"]
+    # The speck was never clicked, only turned down with the rest, so specks are still unknown.
+    assert suggest([], [])["reviewed"] == 1 and "4" not in suggest([], [])["chances"]
+    client("/repair", json.dumps({**wanted, "learn": True, "clicked": [4]}).encode())
+    client("/photo", png(photo()[::-1]))
+    assert suggest([], [])["reviewed"] == 2 and "4" in suggest([], [])["chances"]
     client("/forget", b"{}")
     forgotten = suggest([], [])
     assert forgotten["reviewed"] == 0 and "4" not in forgotten["chances"]

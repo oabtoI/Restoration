@@ -146,7 +146,10 @@ class Session:
         reviews = [r for r in read_reviews() if r.fingerprint != self.original.fingerprint]
         self.taste = learn_from(load_taste(WEIGHTS_DIR / "approvals.npz"), reviews)
         self.reviewed = len(reviews)
-        self.kinds = {str(k) for r in reviews for k in np.unique(r.kinds[r.answers != NO_ANSWER])}
+        # Turning down a kind only along with "the rest" is too little to start guessing about it.
+        self.kinds = {
+            str(k) for r in reviews for k in r.kinds[r.clicked & (r.answers != NO_ANSWER)]
+        }
 
     def keep_answers(self, given: Answers) -> None:
         """Save what was approved and rejected for the last repair, to learn from."""
