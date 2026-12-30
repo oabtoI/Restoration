@@ -29,8 +29,9 @@ A page opens in your browser.
 
 1. **Drop a photo on the page**, or click to choose one. It can be a JPEG, PNG, TIFF or WebP. Export
    iPhone HEIC photos as JPEG first.
-2. **Approve the damage.** Click a mark to approve its whole group, or switch to one mark at a time.
-   For anything missed, choose *Outline an area* and click it, or paint over it.
+2. **Approve the damage.** *Check marks one by one* goes through the marks close up. Say yes or no to
+   each, and fix its shape with a lasso or brush. Or click a mark to approve its whole group at once.
+   For anything missed, lasso it, paint over it, or choose *Outline an area* and click it.
    *Careful* gives the fewest false alarms. *Thorough* finds more, and suits badly damaged paintings.
 3. **Press Repair**, then drag the line to compare before and after. A slider undoes yellowed varnish.
 4. **See what changed.** Blue areas were recovered from paint that still shows. Orange areas are guesses.
@@ -49,6 +50,7 @@ your photo. If you rebuild lost hair, the part around the hair goes to Kaggle in
 | Finds missing paint and cracks | Finds 77% and 52% of it on paintings it never saw, set to Thorough (F1 of 0.52 and 0.34) | [more-artworks.md](docs/more-artworks.md) |
 | Outlines what you click | One click overlaps real missing paint by 0.34 (IoU) on average, so check each outline | [outline.md](docs/outline.md) |
 | Leaves healthy paint alone | Wrongly flags 0.3% of it as missing paint, set to Careful | [false-alarms.md](docs/false-alarms.md) |
+| Lets you check every mark | Yes or no, close up, with a lasso and brush to fix the shape | [checking.md](docs/checking.md) |
 | Finds specks | Ranks a real speck above a look-alike 87% of the time | [specks.md](docs/specks.md) |
 | Repairs approved damage | Keeps over 90% of the paint's texture | [repair.md](docs/repair.md) |
 | Repairs faded patches | Halves the colour error of the old repair, on made-up haze only | [haze.md](docs/haze.md) |
@@ -57,6 +59,19 @@ your photo. If you rebuild lost hair, the part around the hair goes to Kaggle in
 | Repairs worn paint | Finds 90% of grey wear and 82% of rubbed threads, set to Thorough, on made-up wear. Still misses some real wear | [wear.md](docs/wear.md) |
 | Shows what changed | Labels every repaired pixel as recovered or guessed | [changes.md](docs/changes.md) |
 | Undoes yellowed varnish | Removes about a third of the colour error, on made-up varnish only | [varnish.md](docs/varnish.md) |
+
+## Related work
+
+Restoring paintings on a computer is an active research area, and this project is not the first to do it.
+
+- [Physical restoration of a painting with a digitally constructed mask](https://doi.org/10.1038/s41586-025-09045-4)
+  (Alex Kachkine, MIT, Nature 2025) also starts from a digital repair. It prints the repair on a thin, removable film
+  and fixes that to the real painting. This project only changes a photo, and shares no code with it.
+- [DiffuMural](https://arxiv.org/abs/2504.09513) (2025) trains an image generator to repair damaged murals from
+  Dunhuang.
+
+This project is about the decisions in between: a person approves or corrects every mark, and each change is labelled as
+recovered or guessed.
 
 ## Data
 

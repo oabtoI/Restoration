@@ -111,17 +111,22 @@ class Session:
         self.analysis = analyse(self.photo, say=self.say)
 
     def repair(
-        self, level: str, approved: set[int], added: np.ndarray | None, amount: float = 1.0
+        self,
+        level: str,
+        approved: set[int],
+        added: np.ndarray | None,
+        amount: float = 1.0,
+        removed: np.ndarray | None = None,
     ) -> None:
+        """`added` and `removed` are what a person drew, at the size used on screen."""
         self.say("Repairing")
         marks = self.analysis.levels[level]
         mask, faded = marks.mask(approved), marks.faded(approved)
-        by_hand = np.zeros(mask.shape, bool)
-        if added is not None:
-            size = mask.shape[::-1]
-            by_hand = cv2.resize(added.astype(np.uint8), size, interpolation=cv2.INTER_NEAREST) > 0
-            mask |= by_hand
-        photo, worn, wear = self.photo, marks.worn_paint(approved), self.analysis.wear
+        by_hand, left_out = self.full_size(added), self.full_size(removed)
+        mask = mask & ~left_out | by_hand
+        faded &= ~left_out
+        worn = marks.worn_paint(approved) & ~left_out
+        photo, wear = self.photo, self.analysis.wear
         first = None
         if wear is not None and worn.any():
             # Worn paint comes first, so that holes in it are filled from repaired paint.
@@ -137,7 +142,18 @@ class Session:
             lambda done, total: self.say(f"Repairing, part {done} of {total}"),
         )
         repair = first.then(repair) if first else repair
-        self.repaired = Decision(level, marks, frozenset(approved), by_hand, repair)
+        trimmed = left_out & (
+            marks.mask(approved) | marks.faded(approved) | marks.worn_paint(approved)
+        )
+        self.repaired = Decision(level, marks, frozenset(approved), by_hand, repair, trimmed)
+
+    def full_size(self, shown: np.ndarray | None) -> np.ndarray:
+        """A mask drawn on screen, at the size of the photo."""
+        height, width = self.photo.shape[:2]
+        if shown is None:
+            return np.zeros((height, width), bool)
+        size = (width, height)
+        return cv2.resize(shown.astype(np.uint8), size, interpolation=cv2.INTER_NEAREST) > 0
 
     def open_versions(self, data: bytes) -> None:
         self.say("Fitting the versions into the painting")
@@ -194,6 +210,8 @@ class Handler(BaseHTTPRequestHandler):
             self._send_json({"busy": s.busy, "status": s.status, "error": s.error})
         elif s.photo is not None and url.path == "/before":
             self._send(for_screen(s.photo), "image/jpeg")
+        elif s.photo is not None and url.path == "/close":
+            self._close(parse_qs(url.query))
         elif url.path in ("/after", "/changes", "/shares", "/change-map"):
             self._changes(url.path)
         elif s.versions is not None and url.path == "/versions":
@@ -254,6 +272,22 @@ class Handler(BaseHTTPRequestHandler):
         else:
             self.send_error(HTTPStatus.NOT_FOUND)
 
+    def _close(self, query: dict[str, list[str]]) -> None:
+        """Part of the photo with all its detail. The box is measured at the size used on screen."""
+        photo = self.session.photo
+        width, height = shown_size(photo)
+        try:
+            left, top, wide, tall = (int(query[name][0]) for name in ("x", "y", "w", "h"))
+        except (KeyError, ValueError):
+            left = top = wide = tall = -1
+        if not (0 <= left < left + wide <= width and 0 <= top < top + tall <= height):
+            self.send_error(HTTPStatus.BAD_REQUEST, "That is not a part of the painting")
+            return
+        down, across = photo.shape[0] / height, photo.shape[1] / width
+        rows = slice(round(top * down), round((top + tall) * down))
+        cols = slice(round(left * across), round((left + wide) * across))
+        self._send(for_screen(photo[rows, cols]), "image/jpeg")
+
     def _changes(self, path: str) -> None:
         photo, decision = self.session.photo, self.session.result
         if decision is None:
@@ -298,13 +332,14 @@ class Handler(BaseHTTPRequestHandler):
                     raise ValueError("unknown level")
                 approved = {int(i) for i in wanted["approved"]}
                 added = self._added(wanted.get("added", []), wanted.get("areas", []))
+                removed = self._added(wanted.get("removed", []), [])
                 amount = float(wanted.get("amount", 1))
                 if not 0 <= amount <= 2:
                     raise ValueError("the amount must be from 0 to 2")
             except (ValueError, KeyError, TypeError):
                 self.send_error(HTTPStatus.BAD_REQUEST, "Could not read what you approved")
                 return
-            started = s.start(s.repair, level, approved, added, amount)
+            started = s.start(s.repair, level, approved, added, amount, removed)
         else:
             self.send_error(HTTPStatus.NOT_FOUND)
             return
@@ -347,7 +382,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         try:
             wanted = json.loads(body)
-            marked = [self._full_size(self._added(wanted[n], [])) for n in ("hair", "hairline")]
+            marked = [s.full_size(self._added(wanted[n], [])) for n in ("hair", "hairline")]
             count, look = int(wanted["count"]), str(wanted["look"])
             page = ask_for_versions(
                 s.original.fingerprint, s.photo, s.analysis, s.repaired, *marked, look, count
@@ -370,13 +405,6 @@ class Handler(BaseHTTPRequestHandler):
             return
         self.session.versions = versions.pick(n)
         self._send_json({})
-
-    def _full_size(self, shown: np.ndarray | None) -> np.ndarray:
-        height, width = self.session.photo.shape[:2]
-        if shown is None:
-            return np.zeros((height, width), bool)
-        size = (width, height)
-        return cv2.resize(shown.astype(np.uint8), size, interpolation=cv2.INTER_NEAREST) > 0
 
     def _added(self, runs: list[int], areas: list[dict]) -> np.ndarray | None:
         """Damage a person painted on or outlined, at the size used on screen.

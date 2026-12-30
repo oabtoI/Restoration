@@ -50,6 +50,10 @@
   #stage { position: relative; margin: auto; line-height: 0; }
   #stage canvas { display: block; border-radius: 4px; }
   #overlay { position: absolute; inset: 0; }
+  #close { position: absolute; pointer-events: none; border-radius: 4px; }
+  #check .row button { flex: 1; } #check h3 { font-size: 14px; margin: 14px 0 6px; }
+  #check .yes[aria-pressed=true] { background: #1f6b45; } #check .no[aria-pressed=true] { background: #7a2f2a; }
+  #checkBar { height: 6px; border-radius: 3px; background: #3a3a40; overflow: hidden; margin: 8px 0; } #checkBar i { display: block; height: 100%; background: #6aa7ff; }
   #divider { position: absolute; top: 0; bottom: 0; width: 2px; background: #fff; box-shadow: 0 0 6px #000; pointer-events: none; }
   .tag { position: absolute; top: 10px; background: #000a; padding: 3px 10px; border-radius: 6px; line-height: 1.4; pointer-events: none; }
   #empty { margin: auto; width: min(560px, 100%); min-height: min(380px, 80%); padding: 32px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; background: #202024; border: 2px dashed #62626c; border-radius: 16px; }
@@ -70,6 +74,7 @@
   <section id="damage" hidden>
     <h2>Suspected damage</h2>
     <p class="quiet" style="margin-bottom:8px">Click a mark to approve it. Only what you approve, shown solid, will be repaired.</p>
+    <button id="startCheck" style="width:100%;margin-bottom:12px">Check marks one by one</button>
     <div class="row pair" style="margin-bottom:10px" role="group" aria-label="What a click approves">
       <span class="quiet">A click picks</span>
       <button id="byGroup" aria-pressed="true">A group</button>
@@ -85,9 +90,12 @@
     <div class="row">
       <button id="pick" aria-pressed="true">Click marks</button>
       <button id="outline" aria-pressed="false">Outline an area</button>
+      <button id="lasso" aria-pressed="false">Lasso damage</button>
       <button id="brush" aria-pressed="false">Paint damage</button>
-      <button id="erase" aria-pressed="false">Erase paint</button>
+      <button id="erase" aria-pressed="false">Erase</button>
+      <button id="undo">Undo</button>
     </div>
+    <p id="toolText" class="quiet" style="margin-top:6px" hidden></p>
     <div id="sizeBox" hidden><label for="size">Brush size</label><input type="range" id="size" min="2" max="60" value="12"></div>
     <div id="outlineBox" class="card" hidden>
       <p id="outlineText" class="quiet"></p>
@@ -109,6 +117,47 @@
       </div>
     </div>
     <div id="areas" style="margin-top:8px"></div>
+  </section>
+
+  <section id="check" hidden>
+    <h2>Check the marks</h2>
+    <p id="checkCount" class="quiet"></p>
+    <div id="checkBar"><i></i></div>
+    <div id="checkOne">
+      <p id="checkName" role="status"></p>
+      <p id="checkNote" class="quiet"></p>
+      <div class="row" style="margin-top:10px">
+        <button id="yes" class="yes" aria-pressed="false">Damage</button>
+        <button id="no" class="no" aria-pressed="false">Not damage</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button id="checkBack">Back</button>
+        <button id="checkSkip">Skip</button>
+      </div>
+      <button id="split" style="width:100%;margin-top:8px"></button>
+      <h3>Is the shape wrong?</h3>
+      <div class="row">
+        <button id="lassoAdd" aria-pressed="false">Lasso to add</button>
+        <button id="lassoCut" aria-pressed="false">Lasso to remove</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button id="brushAdd" aria-pressed="false">Brush to add</button>
+        <button id="brushCut" aria-pressed="false">Brush to remove</button>
+      </div>
+      <div id="checkSizeBox" hidden style="margin-top:8px"><label for="checkSize">Brush size</label><input type="range" id="checkSize" min="1" max="40" value="6"></div>
+      <h3>View</h3>
+      <div class="row">
+        <button id="closer">Closer</button>
+        <button id="further">Further</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button id="hideColours" aria-pressed="false">Hide colours</button>
+        <button id="undoCheck">Undo shape</button>
+      </div>
+      <p class="quiet" style="margin-top:10px">Keys: Y damage, N not damage, S skip, B back, H hide colours, Z undo shape.</p>
+    </div>
+    <p id="checkEnd" class="quiet" hidden></p>
+    <button id="stopCheck" style="width:100%;margin-top:14px"></button>
   </section>
 
   <div id="amountBox" hidden>
@@ -179,6 +228,7 @@
   </button>
   <div id="stage" hidden>
     <canvas id="picture" aria-label="The painting"></canvas>
+    <img id="close" alt="" hidden>
     <canvas id="overlay"></canvas>
     <div id="divider" hidden></div>
     <span class="tag" id="tagBefore" style="left:10px" hidden>Before</span>
@@ -198,12 +248,16 @@ const KINDS = {
   worn_paint: { name: "Worn paint", colour: [255, 154, 213], css: "--worn" },
 };
 let W = 0, H = 0, heldBack = false, marks = [], byId = [], ids = null, added = null, approved = new Set();
+let removed = null, rejected = new Set(), boxes = [], history = [];  // `removed` is 1 where a person trimmed a mark
+let held = null;  // 1 on the pieces of a large mark that nobody has said yes to
+let check = null;  // while checking marks one by one: the list, where we are in it, and how it is shown
 let groups = [], groupOf = [], byGroup = true, shownGroup = null;
 // What a person approved with an outline. `repair` says how to repair one, and "fill" (repaint all of it) is the only way so far.
 let areas = [], areaMap = null, nextArea = 1, pending = null, leaveOut = false, outlining = false, clicked = 0;
 // Lost hair to rebuild: 1 is hair, 2 is the strip at the hairline, and 3 is where they overlap.
 let hairMap = null, versions = null;
 const HAIR_TOOLS = ["hair", "hairline", "unhair"];
+let photoNumber = 0;  // so that the browser never shows a part of an older photo
 let before = null, after = null, changes = null, curves = null, view = "marks", tool = "pick", split = 0.5, busy = false, hovered = 0, level = "careful";
 
 const say = text => { $("message").textContent = text; if (busy) $("dropTitle").textContent = text; };
@@ -249,8 +303,8 @@ function openPhoto(file) {
     await get("/photo", { method: "POST", body: file, headers: { "X-File-Name": encodeURIComponent(file.name) } });
     await finish();
     const info = await loadMarks("careful");
-    added = new Uint8Array(W * H); areaMap = new Uint8Array(W * H); areas = []; nextArea = 1; pending = null; hairMap = new Uint8Array(W * H); versions = null; hasRepair = false; showVersions(); after = changes = null; curves = null; finalCache = null;
-    before = await pixels("/before");
+    added = new Uint8Array(W * H); history = []; check = null; areaMap = new Uint8Array(W * H); areas = []; nextArea = 1; pending = null; hairMap = new Uint8Array(W * H); versions = null; hasRepair = false; showVersions(); after = changes = null; curves = null; finalCache = null;
+    before = await pixels("/before"); photoNumber++;
     for (const c of [$("picture"), $("overlay")]) { c.width = W; c.height = H; }
     $("empty").hidden = true; $("stage").hidden = false;
     $("varnish").value = 0; view = "marks"; setTool("pick");
@@ -296,11 +350,12 @@ addEventListener("drop", event => {
 async function loadMarks(name) {
   const info = await (await get("/marks?level=" + name)).json();
   const map = (await pixels("/map?level=" + name)).data;
-  [W, H] = info.size; level = name; heldBack = info.held_back; approved = new Set(); hovered = 0;
+  [W, H] = info.size; level = name; heldBack = info.held_back; approved = new Set(); rejected = new Set(); removed = new Uint8Array(W * H); held = new Uint8Array(W * H); history = []; hovered = 0;
   marks = info.marks; byId = []; for (const m of marks) byId[m.id] = m;
   groups = info.groups; groupOf = []; shownGroup = null; for (const g of groups) for (const id of g.marks) groupOf[id] = g;
   ids = new Int32Array(W * H);
   for (let i = 0; i < ids.length; i++) ids[i] = map[4 * i] | map[4 * i + 1] << 8 | map[4 * i + 2] << 16;
+  measure();
   return info;
 }
 const plural = (n, thing) => `${n} ${thing}${n === 1 ? "" : "s"}`;
@@ -311,7 +366,8 @@ for (const name of ["careful", "thorough"]) $(name).onclick = () => {
 
 function toggleMarks(list) {
   const every = list.every(id => approved.has(id));
-  for (const id of list) every ? approved.delete(id) : approved.add(id);
+  for (const id of list) { every ? approved.delete(id) : approved.add(id); rejected.delete(id); }
+  release(list);
   changed();
 }
 function groupList(kind, ready) {
@@ -344,7 +400,14 @@ function refresh() {
   $("dropHint").hidden = busy;
   $("dropHint").textContent = $("message").textContent || "or click to choose one";
   if (!busy) $("dropTitle").textContent = "Drop a photo of a painting here";
-  for (const id of ["damage", "repair", "hairBox", "varnishBox", "result"]) $(id).hidden = !before;
+  for (const id of ["repair"]) $(id).hidden = !before;
+  for (const id of ["damage", "hairBox", "varnishBox", "result"]) $(id).hidden = !before || !!check;
+  $("check").hidden = !check;
+  $("startCheck").disabled = !ready || !marks.length;
+  $("undo").disabled = !ready || !history.length;
+  $("toolText").hidden = tool !== "lasso" && tool !== "erase";
+  $("toolText").textContent = tool === "lasso" ? "Draw around the damage. Everything inside is repaired." : "Takes away what you paint over, from the marks too.";
+  if (check) refreshCheck(ready);
   $("kinds").replaceChildren(...Object.entries(KINDS).map(([kind, k]) => {
     const all = marks.filter(m => m.kind === kind), chosen = all.filter(m => approved.has(m.id)).length;
     const box = document.createElement("div"); box.className = "kind";
@@ -354,7 +417,7 @@ function refresh() {
     const every = all.length > 0 && chosen === all.length;
     toggle.textContent = every ? "Reject all" : "Approve all";
     toggle.disabled = !ready || !all.length;
-    toggle.onclick = () => { for (const m of all) every ? approved.delete(m.id) : approved.add(m.id); changed(); };
+    toggle.onclick = () => toggleMarks(all.map(m => m.id));
     const count = document.createElement("span"); count.className = "quiet";
     count.textContent = all.length ? `${chosen} of ${all.length} approved` : "None";
     if (kind === "might_be_painted" && all.length) count.textContent += ". These look like brushstrokes or patterns the artist painted. Look closely, and approve only what is damage.";
@@ -389,9 +452,9 @@ function refresh() {
   $("saveReport").disabled = !ready || $("showCompare").disabled;
   $("changes").hidden = view !== "changes";
   $("varnishNote").hidden = !+$("varnish").value;
-  for (const [id, on] of [["showMarks", view === "marks"], ["showCompare", view === "compare"], ["showChanges", view === "changes"], ["careful", level === "careful"], ["thorough", level === "thorough"], ["byGroup", byGroup], ["byMark", !byGroup], ["pick", tool === "pick"], ["outline", tool === "outline"], ["brush", tool === "brush"], ["erase", tool === "erase"]]) $(id).setAttribute("aria-pressed", on);
+  for (const [id, on] of [["showMarks", view === "marks"], ["showCompare", view === "compare"], ["showChanges", view === "changes"], ["careful", level === "careful"], ["thorough", level === "thorough"], ["byGroup", byGroup], ["byMark", !byGroup], ["pick", tool === "pick"], ["outline", tool === "outline"], ["brush", tool === "brush"], ["lasso", tool === "lasso"], ["erase", tool === "erase"]]) $(id).setAttribute("aria-pressed", on);
   for (const id of ["divider", "tagBefore", "tagAfter"]) $(id).hidden = view !== "compare";
-  $("overlay").style.cursor = view === "compare" ? "ew-resize" : view === "changes" ? "default" : tool === "pick" ? "pointer" : "crosshair";
+  $("overlay").style.cursor = view === "compare" ? "ew-resize" : view === "changes" ? "default" : tool === "pick" ? "pointer" : tool === "check" ? "grab" : "crosshair";
   draw();
 }
 function changed() { refresh(); }
@@ -432,13 +495,14 @@ function paintAreas() { areaMap = new Uint8Array(W * H); for (const a of areas) 
 const FILLED = ["missing_paint", "thin_lines", "specks"];
 function markedInside() {
   const runs = [], mask = pending.mask;
-  const wanted = i => mask[i] && FILLED.includes(byId[ids[i]]?.kind);
+  const wanted = i => mask[i] && !removed[i] && !held[i] && FILLED.includes(byId[ids[i]]?.kind);
   let count = 0;
   for (let i = 0; i < ids.length; i++) if (wanted(i)) { const start = i; while (i < ids.length && wanted(i)) i++; runs.push(start, i - start); count += i - start; }
   return { runs, share: count / ids.length };
 }
 function addArea({ runs, share }, what) {
   areas.push({ name: `Area ${nextArea++}`, what, runs, share, repair: "fill" });
+  for (let i = 0; i < runs.length; i += 2) removed.fill(0, runs[i], runs[i] + runs[i + 1]);
   dropOutline(); paintAreas(); say("Approved."); refresh();
 }
 async function askOutline(clicks) {
@@ -482,6 +546,7 @@ function draw() {
   if (!before) return;
   const picture = $("picture").getContext("2d"), over = $("overlay").getContext("2d");
   over.clearRect(0, 0, W, H);
+  $("close").hidden = !check?.close || view !== "marks";
   picture.putImageData(before, 0, 0);
   if (view === "compare") {
     finalCache ??= finalPixels();
@@ -501,11 +566,16 @@ function draw() {
     over.putImageData(layer, 0, 0);
     return;
   }
+  if (check?.bare) return;
+  const item = check?.list[check.at], now = item && new Set(item.marks), part = item?.part;
+  const inPart = i => !part || i % W >= part[0] && i % W <= part[2] && i >= part[1] * W && i < (part[3] + 1) * W;
   for (let i = 0; i < ids.length; i++) {
-    const m = byId[ids[i]];
+    const here = now?.has(ids[i]) && inPart(i), m = removed[i] ? undefined : byId[ids[i]];
     let colour = null, solid = 0;
     if (added[i] || areaMap[i]) { colour = [192, 139, 255]; solid = 190; }
-    else if (m) { colour = KINDS[m.kind].colour; solid = approved.has(m.id) ? 215 : 95; if (lit.has(m.id)) solid = Math.min(255, solid + 70); }
+    else if (m) { colour = KINDS[m.kind].colour; solid = approved.has(m.id) && !held[i] ? 215 : 95; if (lit.has(m.id)) solid = Math.min(255, solid + 70); }
+    if (now && m && !(added[i] || areaMap[i])) solid = !here ? 30 : rim(i, now) ? 255 : 70;
+    else if (now && added[i]) solid = added[i - 1] && added[i + 1] && added[i - W] && added[i + W] ? 70 : 255;
     if (hairMap[i]) { colour = hairMap[i] & 2 ? [255, 138, 43] : [110, 110, 255]; solid = 150; }
     if (outlined?.[i]) {
       const x = i % W, edge = x < 2 || x > W - 3 || !outlined[i - 1] || !outlined[i + 1] || !outlined[i - 2] || !outlined[i + 2] || !outlined[i - W] || !outlined[i + W] || !outlined[i - 2 * W] || !outlined[i + 2 * W];
@@ -531,22 +601,56 @@ function markAt(x, y) {
     if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
     const px = Math.floor(x) + dx, py = Math.floor(y) + dy;
     if (px < 0 || py < 0 || px >= W || py >= H) continue;
-    const m = byId[ids[py * W + px]];
+    const m = removed[py * W + px] ? null : byId[ids[py * W + px]];
     if (m) return m;
   }
   return null;
 }
 const under = id => byGroup && groupOf[id] ? groupOf[id].marks : [id];
-let last = null;
+let last = null, loop = null, pan = null;  // `loop` is the lasso being drawn, and `pan` is where a drag of the view got to
+const CUTS = ["erase", "lassoCut", "brushCut"], LASSOS = ["lasso", "lassoAdd", "lassoCut"], CHECKS = ["lassoAdd", "lassoCut", "brushAdd", "brushCut"];
+// Painting something back and taking it away undo each other, so a pixel is never in both layers.
+function setDamage(i, wipe) { added[i] = wipe ? 0 : 1; removed[i] = wipe ? 1 : 0; }
+function remember() {
+  history.push([added.slice(), removed.slice(), areas]);
+  if (history.length > 15) history.shift();
+}
+function undo() {
+  if (!history.length) return;
+  [added, removed, areas] = history.pop();
+  paintAreas(); refresh();
+}
+function trimAreas() {
+  // An outlined area that was partly erased keeps only what is left of it.
+  if (!areas.some(a => a.runs.length)) return;
+  const whole = areas;
+  areas = whole.map(area => {
+    const layer = fromRuns(area.runs);
+    for (let i = 0; i < layer.length; i++) if (removed[i]) layer[i] = 0;
+    const runs = toRuns(layer, 1);
+    return { ...area, runs, share: layer.reduce((sum, v) => sum + v, 0) / layer.length };
+  }).filter(a => a.runs.length);
+  paintAreas();
+}
+function closeLoop() {
+  const c = new OffscreenCanvas(W, H).getContext("2d", { willReadFrequently: true });
+  c.beginPath(); for (const [x, y] of loop) c.lineTo(x, y); c.closePath(); c.fill();
+  const xs = loop.map(p => p[0]), ys = loop.map(p => p[1]);
+  const left = Math.max(0, Math.floor(Math.min(...xs))), top = Math.max(0, Math.floor(Math.min(...ys)));
+  const wide = Math.min(W, Math.ceil(Math.max(...xs))) - left, tall = Math.min(H, Math.ceil(Math.max(...ys))) - top;
+  if (loop.length < 3 || wide < 1 || tall < 1) return;
+  const inside = c.getImageData(left, top, wide, tall).data;
+  for (let y = 0; y < tall; y++) for (let x = 0; x < wide; x++) if (inside[4 * (y * wide + x) + 3] > 127) setDamage((top + y) * W + left + x, CUTS.includes(tool));
+}
 function stroke(x, y) {
-  const forHair = HAIR_TOOLS.includes(tool), layer = forHair ? hairMap : added, bit = tool === "hairline" ? 2 : 1;
-  const r = +$(forHair ? "hairSize" : "size").value, wipe = tool === "erase" || tool === "unhair", [fx, fy] = last || [x, y];
+  const forHair = HAIR_TOOLS.includes(tool), bit = tool === "hairline" ? 2 : 1;
+  const r = +$(forHair ? "hairSize" : check ? "checkSize" : "size").value, wipe = CUTS.includes(tool) || tool === "unhair", [fx, fy] = last || [x, y];
   const steps = Math.max(1, Math.ceil(Math.hypot(x - fx, y - fy) / (r / 2)));
   for (let s = 0; s <= steps; s++) {
     const cx = fx + (x - fx) * s / steps, cy = fy + (y - fy) * s / steps;
     for (let py = Math.max(0, Math.ceil(cy - r)); py <= Math.min(H - 1, cy + r); py++)
       for (let px = Math.max(0, Math.ceil(cx - r)); px <= Math.min(W - 1, cx + r); px++)
-        if ((px - cx) ** 2 + (py - cy) ** 2 <= r * r) { const i = py * W + px; layer[i] = wipe ? 0 : layer[i] | bit; }
+        if ((px - cx) ** 2 + (py - cy) ** 2 <= r * r) { const i = py * W + px; if (forHair) hairMap[i] = wipe ? 0 : hairMap[i] | bit; else setDamage(i, wipe); }
   }
   last = [x, y];
 }
@@ -559,16 +663,32 @@ $("overlay").onpointerdown = event => {
   else if (tool === "outline") {
     if (!outlining && x >= 0 && y >= 0 && x < W && y < H) askOutline([...(pending?.clicks || []), [x, y, !(leaveOut || event.altKey)]]);
   }
-  else { last = null; stroke(x, y); draw(); }
+  else if (tool === "check") pan = [event.clientX, event.clientY];
+  else if (LASSOS.includes(tool)) { loop = [[x, y]]; }
+  else { last = null; if (!HAIR_TOOLS.includes(tool)) remember(); stroke(x, y); draw(); }
 };
 $("overlay").onpointermove = event => {
   if (busy || !before) return;
   const [x, y] = place(event);
   if (event.buttons && last && view === "compare") { split = Math.min(1, Math.max(0, x / W)); draw(); }
+  else if (event.buttons && pan) {
+    document.querySelector("main").scrollBy(pan[0] - event.clientX, pan[1] - event.clientY);
+    pan = [event.clientX, event.clientY];
+  }
+  else if (event.buttons && loop) {
+    const c = $("overlay").getContext("2d"), [fx, fy] = loop.at(-1);
+    loop.push([x, y]);
+    c.strokeStyle = CUTS.includes(tool) ? "#ff8a7a" : "#fff"; c.lineWidth = Math.max(1, 2.5 * W / $("overlay").clientWidth); c.lineCap = "round";
+    c.beginPath(); c.moveTo(fx, fy); c.lineTo(x, y); c.stroke();
+  }
   else if (event.buttons && last) { stroke(x, y); draw(); }
   else if (view === "marks" && tool === "pick") { const id = markAt(x, y)?.id || 0; if (id !== hovered) { hovered = id; draw(); } }
 };
-$("overlay").onpointerup = () => { if (last) { last = null; refresh(); } };
+$("overlay").onpointerup = () => {
+  pan = null;
+  if (loop) { remember(); closeLoop(); loop = null; if (CUTS.includes(tool)) trimAreas(); refresh(); }
+  else if (last) { last = null; if (CUTS.includes(tool)) trimAreas(); refresh(); }
+};
 function setTool(name) {
   if (tool === "outline" && name !== tool) dropOutline();
   const getReady = name === "outline" && tool !== name;
@@ -576,14 +696,138 @@ function setTool(name) {
   if (getReady) askOutline([]);
 }
 for (const [id, on] of [["byGroup", true], ["byMark", false]]) $(id).onclick = () => { byGroup = on; if (tool !== "pick") setTool("pick"); else refresh(); };
-for (const name of ["pick", "outline", "brush", "erase", ...HAIR_TOOLS]) $(name).onclick = () => setTool(name);
+for (const name of ["pick", "outline", "lasso", "brush", "erase", ...HAIR_TOOLS]) $(name).onclick = () => setTool(name);
 $("showMarks").onclick = () => { view = "marks"; refresh(); };
 $("showCompare").onclick = () => { view = "compare"; refresh(); };
 $("showChanges").onclick = () => { view = "changes"; refresh(); };
 
+$("undo").onclick = $("undoCheck").onclick = undo;
+
+// Checking marks one by one, close up. The biggest come first, and marks that already have an answer come last.
+function measure() {
+  boxes = [];
+  for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) {
+    const id = ids[i];
+    if (!id) continue;
+    const b = boxes[id];
+    if (!b) boxes[id] = [x, y, x, y, 1];
+    else { if (x < b[0]) b[0] = x; if (x > b[2]) b[2] = x; b[3] = y; b[4]++; }
+  }
+}
+const areaOf = list => list.reduce((sum, id) => sum + (boxes[id]?.[4] || 0), 0);
+const answered = g => g.marks.every(id => approved.has(id) || rejected.has(id));
+const saidYes = g => g.part ? g.said === true : g.marks.every(id => approved.has(id));
+const saidNo = g => g.part ? g.said === false : g.marks.every(id => rejected.has(id));
+function around(g) {
+  const found = g.part ? [g.part] : g.marks.map(id => boxes[id]).filter(Boolean);
+  return [Math.min(...found.map(b => b[0])), Math.min(...found.map(b => b[1])), Math.max(...found.map(b => b[2])), Math.max(...found.map(b => b[3]))];
+}
+const rim = (i, now) => [i - 1, i + 1, i - W, i + W].some(j => removed[j] || !now.has(ids[j]));
+$("startCheck").onclick = () => {
+  const list = groups.filter(g => areaOf(g.marks)).sort((a, b) => answered(a) - answered(b) || areaOf(b.marks) - areaOf(a.marks));
+  check = { list, at: 0, zoom: 1, bare: false, close: false };
+  dropOutline(); setTool("check"); goTo(0);
+};
+$("stopCheck").onclick = stopCheck;
+function stopCheck() {
+  check = null; $("close").removeAttribute("src"); setTool("pick"); fit();
+  countAnswers();
+}
+function countAnswers() {
+  const yes = marks.filter(m => approved.has(m.id)).length, no = marks.filter(m => rejected.has(m.id)).length;
+  say(`${yes} to repair, ${no} left alone, ${marks.length - yes - no} not answered.`);
+}
+function goTo(n) {
+  Object.assign(check, { at: Math.max(0, n), zoom: 1, bare: false, close: false });
+  tool = "check"; fit(); refresh();
+}
+function answer(yes) {
+  const g = check?.list[check.at];
+  if (!g || busy) return;
+  if (g.part) {
+    // One mark in many pieces: only the pieces that got a yes are repaired.
+    g.said = yes;
+    hold(g, yes ? 0 : 1);
+    if (yes) { approved.add(g.marks[0]); rejected.delete(g.marks[0]); }
+    else if (check.list.every(p => p.marks[0] !== g.marks[0] || p.said === false)) { approved.delete(g.marks[0]); rejected.add(g.marks[0]); }
+  } else release(g.marks), g.marks.forEach(id => { (yes ? approved : rejected).add(id); (yes ? rejected : approved).delete(id); });
+  goTo(check.at + 1);
+}
+function hold({ part, marks: [id] }, value) {
+  for (let y = part[1]; y <= part[3]; y++) for (let x = part[0]; x <= part[2]; x++) if (ids[y * W + x] === id) held[y * W + x] = value;
+}
+// An answer about a whole mark replaces any answers about its pieces.
+function release(list) {
+  if (!held.includes(1)) return;
+  const whole = new Set(list);
+  for (let i = 0; i < ids.length; i++) if (held[i] && whole.has(ids[i])) held[i] = 0;
+}
+const LARGE = 0.4;  // a mark wider or taller than this share of the painting can be checked in pieces
+const isLarge = g => !g.part && g.marks.length === 1 && Math.max(boxes[g.marks[0]][2] - boxes[g.marks[0]][0], boxes[g.marks[0]][3] - boxes[g.marks[0]][1]) > LARGE * Math.max(W, H);
+function pieces(g) {
+  const cell = Math.ceil(Math.max(W, H) / 5), id = g.marks[0], [left, top, right, bottom] = boxes[id], found = new Map();
+  for (let y = top; y <= bottom; y++) for (let x = left; x <= right; x++) if (ids[y * W + x] === id) {
+    const key = Math.floor((y - top) / cell) * 100 + Math.floor((x - left) / cell), b = found.get(key);
+    if (!b) found.set(key, [x, y, x, y, 1]);
+    else { b[4]++; b[0] = Math.min(b[0], x); b[2] = Math.max(b[2], x); b[3] = y; }
+  }
+  const said = approved.has(id) ? true : rejected.has(id) ? false : undefined;
+  return [...found.entries()].sort((a, b) => b[1][4] - a[1][4]).map(([, part]) => ({ ...g, part, said }));
+}
+function refreshCheck(ready) {
+  const { list, at } = check, g = list[at], total = list.length, open = list.filter(p => !saidYes(p) && !saidNo(p)).length;
+  $("checkCount").textContent = g ? `${at + 1} of ${total}` : open ? `${plural(open, "answer")} still missing, out of ${total}. Those stay unrepaired.` : `All ${total} checked.`;
+  document.querySelector("#checkBar i").style.width = `${100 * at / total}%`;
+  $("checkOne").hidden = !g; $("checkEnd").hidden = !!g;
+  $("stopCheck").textContent = g ? "Stop checking" : "Look over the painting";
+  for (const b of $("check").querySelectorAll("button")) b.disabled = !ready;
+  if (!g) {
+    $("checkEnd").textContent = "The app can miss damage. Look over the whole painting, and use Lasso damage or Outline an area for anything it left out. Then press Repair.";
+    return;
+  }
+  $("checkName").textContent = `${KINDS[g.kind].name}, ${g.place}` + (g.part ? ", one piece" : g.marks.length > 1 ? `, ${plural(g.marks.length, "mark")}` : "");
+  $("checkNote").textContent = g.kind === "might_be_painted" ? "This looks like something the artist painted. Look closely." : byId[g.marks[0]].note;
+  $("yes").setAttribute("aria-pressed", saidYes(g));
+  $("no").setAttribute("aria-pressed", saidNo(g));
+  $("checkBack").disabled ||= at === 0;
+  $("split").hidden = g.marks.length === 1 && !isLarge(g);
+  $("split").textContent = g.marks.length > 1 ? `Look at these ${g.marks.length} one at a time` : "Go through this piece by piece";
+  $("undoCheck").disabled ||= !history.length;
+  for (const id of CHECKS) $(id).setAttribute("aria-pressed", tool === id);
+  $("checkSizeBox").hidden = tool !== "brushAdd" && tool !== "brushCut";
+  $("hideColours").setAttribute("aria-pressed", check.bare);
+}
+$("yes").onclick = () => answer(true);
+$("no").onclick = () => answer(false);
+$("checkBack").onclick = () => goTo(check.at - 1);
+$("checkSkip").onclick = () => goTo(check.at + 1);
+$("split").onclick = () => {
+  const g = check.list[check.at];
+  if (g.marks.length === 1) {
+    const parts = pieces(g);
+    for (const p of parts) hold(p, p.said ? 0 : 1);
+    check.list.splice(check.at, 1, ...parts);
+    return goTo(check.at);
+  }
+  const single = g.marks.filter(id => boxes[id]).sort((a, b) => boxes[b][4] - boxes[a][4]);
+  check.list.splice(check.at, 1, ...single.map(id => ({ ...g, marks: [id] })));
+  goTo(check.at);
+};
+for (const id of CHECKS) $(id).onclick = () => { tool = tool === id ? "check" : id; refresh(); };
+$("closer").onclick = () => { check.zoom = Math.min(8, check.zoom * 1.6); fit(); draw(); };
+$("further").onclick = () => { check.zoom = Math.max(0.1, check.zoom / 1.6); fit(); draw(); };
+$("hideColours").onclick = () => { check.bare = !check.bare; refresh(); };
+addEventListener("keydown", event => {
+  if (!check || busy || event.ctrlKey && event.key !== "z" || event.metaKey && event.key !== "z" || event.altKey || event.target.matches("input[type=text], select")) return;
+  const button = { y: "yes", n: "no", s: "checkSkip", b: "checkBack", h: "hideColours", z: "undoCheck", Escape: "stopCheck" }[event.key.length === 1 ? event.key.toLowerCase() : event.key];
+  if (!button || $("checkOne").hidden && button !== "stopCheck") return;
+  event.preventDefault(); $(button).click();
+});
+
 $("repair").onclick = () => work(async () => {
+  if (check) stopCheck();
   const chosen = marks.filter(m => approved.has(m.id)).map(m => m.id);
-  await get("/repair", { method: "POST", body: JSON.stringify({ level, approved: chosen, added: toRuns(added, 1), areas: areas.map(({ runs, repair }) => ({ runs, repair })), amount: +$("amount").value }) });
+  await get("/repair", { method: "POST", body: JSON.stringify({ level, approved: chosen, added: toRuns(added, 1), removed: toRuns(removed.map((v, i) => v | held[i] & !added[i]), 1), areas: areas.map(({ runs, repair }) => ({ runs, repair })), amount: +$("amount").value }) });
   await finish();
   hasRepair = true;
   await loadResult();
@@ -674,8 +918,36 @@ $("saveReport").onclick = () => download("/report?strength=" + $("varnish").valu
 function fit() {
   if (!W) return;
   const room = document.querySelector("main").getBoundingClientRect();
-  const scale = Math.min((room.width - 40) / W, (Math.max(room.height, 400) - 40) / H);
+  const [wide, tall] = [room.width - 40, Math.max(room.height, 400) - 40];
+  const whole = Math.min(wide / W, tall / H), g = check?.list[check.at];
+  let scale = whole, middle = null;
+  if (g) {
+    // Show some of the painting around the mark, and never less than a seventh of it, so it is clear what it lies on.
+    const [left, top, right, bottom] = around(g), side = Math.max(W, H) / 7;
+    scale = Math.min(wide / Math.max(side, 1.6 * (right - left)), tall / Math.max(side, 1.6 * (bottom - top)));
+    scale = Math.max(whole, scale * check.zoom);
+    middle = [(left + right) / 2, (top + bottom) / 2];
+  }
   for (const c of [$("picture"), $("overlay")]) { c.style.width = W * scale + "px"; c.style.height = H * scale + "px"; }
+  if (middle) showClose(scale, middle, wide / scale, tall / scale);
+}
+// The page works with a smaller copy of the photo, so when it is enlarged, fetch that part with all its detail.
+function showClose(scale, [x, y], wide, tall) {
+  const main = document.querySelector("main"), stage = $("stage"), photo = before, mine = check;
+  main.scrollLeft = stage.offsetLeft + x * scale - main.clientWidth / 2;
+  main.scrollTop = stage.offsetTop + y * scale - main.clientHeight / 2;
+  const left = Math.floor(Math.max(0, x - wide)), top = Math.floor(Math.max(0, y - tall));
+  const w = Math.ceil(Math.min(W, x + wide)) - left, h = Math.ceil(Math.min(H, y + tall)) - top, turn = check.turn = (check.turn || 0) + 1;
+  const picture = new Image();
+  picture.onload = () => {
+    if (check !== mine || check.turn !== turn || before !== photo) return;
+    const close = $("close");
+    close.src = picture.src;
+    Object.assign(close.style, { left: left * scale + "px", top: top * scale + "px", width: w * scale + "px", height: h * scale + "px" });
+    check.close = true; close.hidden = view !== "marks";
+  };
+  check.close = false; $("close").hidden = true;
+  picture.src = `/close?x=${left}&y=${top}&w=${w}&h=${h}&photo=${photoNumber}`;
 }
 addEventListener("resize", fit);
 </script>
