@@ -4,7 +4,8 @@
     python -m restoration.detector.speck_test speck_net     # the separate speck model
 
 The marks are on 30 paintings from The Met that no model was trained on. A good detector gives
-higher scores to the specks than to the look-alikes. See docs/development.md for how the marks were chosen.
+higher scores to the specks than to the look-alikes. See docs/development.md for how
+the marks were chosen.
 """
 
 import argparse
