@@ -371,7 +371,7 @@ async function loadMarks(name) {
   return info;
 }
 const plural = (n, thing) => `${n} ${thing}${n === 1 ? "" : "s"}`;
-function countMarks() { say(marks.length ? `Found ${plural(marks.length, "possible mark")}` + (groups.length < marks.length ? `, in ${plural(groups.length, "group")}.` : ".") : "No damage found." + (heldBack ? " Thorough would have repainted most of this painting, so it shows the same marks as Careful." : "")); }
+function countMarks() { say((marks.length ? `Found ${plural(marks.length, "possible mark")}` + (groups.length < marks.length ? `, in ${plural(groups.length, "group")}.` : ".") : "No damage found.") + (heldBack ? " Thorough would have repainted most of this painting, so it shows the same marks as Careful." : "")); }
 for (const name of ["careful", "thorough"]) $(name).onclick = () => {
   if (name !== level) work(async () => { await loadMarks(name); view = "marks"; countMarks(); });
 };
