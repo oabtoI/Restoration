@@ -20,7 +20,8 @@ BAND = 28  # only bands up to twice this wide are narrowed, never large areas of
 SMALL_SIDE = (
     SIDE // 2
 )  # slanted lines can be wider than a split, and are easier to see at half the size
-SPEAR = 151  # pixels at that size: a slanted line at least this long is a question for a person
+SPEAR = 151  # pixels at that size: a slanted line is looked for in pieces this long
+HALF = 0.5  # of the longest side: a slanted line at least this long is a question for a person
 SLANT = 12  # degrees away from straight up or straight across
 SURELY = 9  # grey levels: how much it has to differ along its whole length
 EDGE = 2  # pixels beside the split that are repaired with it
@@ -47,10 +48,11 @@ def narrow(image: np.ndarray, found: np.ndarray) -> np.ndarray:
 
 
 def slanted(image: np.ndarray, found: np.ndarray) -> np.ndarray:
-    """Long, straight lines that run at a slant, such as a painted spear.
+    """Very long, straight lines that run at a slant, such as a painted spear.
 
     Wood splits along its grain and canvas along its threads, which is almost always straight up or
-    straight across. So a person should decide about these.
+    straight across, and cracks at a slant are short or wander. So a person should decide about
+    these.
     """
     small = at_side(image, SMALL_SIDE)
     contrast = apart(small).clip(-MOST, MOST)
@@ -59,6 +61,10 @@ def slanted(image: np.ndarray, found: np.ndarray) -> np.ndarray:
     )
     strong = np.max([_ridges(contrast, SPEAR, aside, angles) for aside in (2, 4)], axis=0) > SURELY
     ask = cv2.dilate(strong.astype(np.uint8), _disc(EDGE + 1))
+    _, names, stats, _ = cv2.connectedComponentsWithStats(ask)
+    long = np.hypot(stats[:, 2], stats[:, 3]) >= HALF * max(ask.shape)
+    long[0] = False
+    ask = long[names].astype(np.uint8)
     return found & (cv2.resize(ask, found.shape[::-1], interpolation=cv2.INTER_NEAREST) > 0)
 
 

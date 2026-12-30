@@ -19,7 +19,7 @@ from scipy import ndimage
 
 from restoration.app.analyse import GROW, LEVELS, WEIGHTS_DIR, load_networks
 from restoration.second_look.lines import STANDS_OUT, apart, narrow, slanted
-from restoration.second_look.model import KINDS, PAINTED, UNSURE, Trees, near
+from restoration.second_look.model import KINDS, PAINTED, Trees, near
 from restoration.second_look.strokes import at_side, find_strokes
 
 MAPS = Path("outputs/second_look")
@@ -161,9 +161,8 @@ def outcome(job: tuple[Path, np.ndarray], cutoffs: dict[str, float]) -> dict[str
     found = suspected(scores, cutoffs) & painting
     strokes = find_strokes(image, scores, suspected(scores, cutoffs))
     doubtful = near(strokes.map, likely < PAINTED) & found
-    unsure = near(strokes.map, likely < UNSURE)
     sure = narrow(image, found)
-    asked = doubtful | (slanted(image, found) & unsure)
+    asked = doubtful | slanted(image, found)
     kept = found & sure & ~asked
     damage = np.isin(labels, DAMAGE)
     healthy = painting & ~grown((labels != 0) & painting, 5)

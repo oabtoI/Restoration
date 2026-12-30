@@ -14,7 +14,6 @@ from scipy import ndimage
 from restoration.second_look.strokes import at_side, find_strokes
 
 PAINTED = 0.1  # a stroke less likely than this to be damage is almost surely brushwork
-UNSURE = 0.4  # not enough by itself to leave a stroke alone, only if it is slanted too
 REACH = 8  # pixels: a doubt covers the marked paint this close to the stroke
 KINDS = ("missing_paint", "thin_lines")
 
@@ -53,13 +52,9 @@ def load_trees(path: Path, level: str) -> Trees:
 
 
 def might_be_painted(
-    trees: Trees,
-    image: np.ndarray,
-    scores: dict[str, np.ndarray],
-    found: np.ndarray,
-    below: float = PAINTED,
+    trees: Trees, image: np.ndarray, scores: dict[str, np.ndarray], found: np.ndarray
 ) -> np.ndarray:
-    """True on the part of `found` that is less likely than `below` to be damage."""
+    """True on the part of `found` that is almost surely brushwork."""
     small = at_side(image)
     size = small.shape[1::-1]
     low = {k: cv2.resize(scores[k], size, interpolation=cv2.INTER_AREA) for k in KINDS}
@@ -67,7 +62,7 @@ def might_be_painted(
     strokes = find_strokes(small, low, here)
     if not len(strokes.features):
         return np.zeros(found.shape, bool)
-    doubtful = near(strokes.map, trees.damage(strokes.features) < below)
+    doubtful = near(strokes.map, trees.damage(strokes.features) < PAINTED)
     back = cv2.resize(doubtful.astype(np.uint8), found.shape[::-1], interpolation=cv2.INTER_NEAREST)
     return (back > 0) & found
 

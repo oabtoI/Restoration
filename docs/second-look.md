@@ -10,8 +10,8 @@ app could understand the picture before repairing it. Now each suspected mark ge
   about stays a normal mark.
 - **Only the split itself.** The damage model marks a wide band around a thin split. The app now finds the split
   inside the band and leaves out the plain paint around it. Anything in the band that stands out is still repaired.
-- **Long slanted lines.** Wood and canvas mostly split straight up or straight across. A long, straight line at a
-  slant that also looks like brushwork may be a painted spear, so the app asks about it.
+- **Long slanted lines.** Wood and canvas mostly split straight up or straight across. A straight line at a slant
+  that is at least half as long as the photo may be a painted spear, so the app asks about it.
 
 - **Holding Thorough back.** A repair is copied from the paint around it. If Thorough would repair more than 60% of
   a photo, there is too little left to copy, so it shows Careful's marks instead and says so.

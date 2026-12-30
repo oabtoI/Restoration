@@ -51,12 +51,13 @@ def test_only_the_split_is_repaired_and_whatever_stands_out_beside_it():
 def test_a_painted_spear_is_a_question_and_an_upright_split_is_not():
     image = canvas(1400)
     cv2.line(image, (300, 200), (900, 1200), (40, 40, 40), 5)
+    cv2.line(image, (1100, 200), (1300, 500), (40, 40, 40), 5)  # a short one, like a scratch
     image[100:1300, 1500:1504] = 40
     found = np.ones(image.shape[:2], bool)
     found[:, 1800:] = False
     ask = slanted(image, found)
     assert ask[700, 600] and ask[450, 450]
-    assert not ask[:, 1400:].any() and ask.mean() < 0.02
+    assert not ask[:, 1050:].any() and ask.mean() < 0.02
 
 
 def test_large_losses_and_marks_with_no_split_are_left_as_they_are():

@@ -20,7 +20,7 @@ from restoration.detector.train import predict
 from restoration.haze.model import HazeNet, guess_haze
 from restoration.repair.restore import EDGE, Haze
 from restoration.second_look.lines import narrow, slanted
-from restoration.second_look.model import UNSURE, Trees, load_trees, might_be_painted
+from restoration.second_look.model import Trees, load_trees, might_be_painted
 from restoration.varnish.colour import NO_VARNISH, Varnish
 from restoration.varnish.model import VarnishNet, guess_varnish
 from restoration.wear.areas import find_areas, join_background
@@ -209,8 +209,7 @@ def look_again(
     """
     everything = found.map > 0
     doubtful = might_be_painted(trees, image, scores, everything)
-    unsure = might_be_painted(trees, image, scores, everything, UNSURE)
-    doubtful |= slanted(image, everything) & unsure
+    doubtful |= slanted(image, everything)
     sure = narrow(image, everything)
     count, names, stats, _ = cv2.connectedComponentsWithStats(doubtful.astype(np.uint8))
     asked = stats[:, 4] >= ASK_SMALLEST
