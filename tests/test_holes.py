@@ -137,3 +137,15 @@ def test_broad_tones_lean_towards_the_first_fill_and_shapes_stay(scene):
     assert 130 < result[70, 100, 0] < 155
     assert result[70, 100, 0] - result[80, 100, 0] > 100
     np.testing.assert_array_equal(result[~holes], painted[~holes])
+
+
+def test_a_colour_the_painting_does_not_have_is_replaced_by_its_own(scene):
+    photo, holes = scene
+    grey = np.full_like(photo, 150)
+    grey[:60] = (70, 90, 160)  # blue, which only one side of the painting may use
+    painted = np.where(holes[..., None], np.uint8([220, 130, 120]), grey)
+    own = np.zeros_like(holes)
+    own[60:] = True
+    result = lean(painted, painted, holes, own)[holes].astype(int)
+    assert np.ptp(result, axis=1).max() <= 3
+    np.testing.assert_array_equal(lean(painted, painted, holes)[~holes], painted[~holes])

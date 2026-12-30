@@ -15,6 +15,7 @@ from collections.abc import Callable
 
 import cv2
 import numpy as np
+from scipy.spatial import cKDTree
 
 from restoration.style.rebuild import MULTIPLE, Painter, Rebuilt, _resize, window
 
@@ -26,7 +27,8 @@ SENTENCE = (
 NEAR = (0.002, 0.006, 0.014, 0.032)  # how far colours are carried, as shares of the longest side
 WORN = 0.3  # inside an outline, count paint as lost where this share of its surroundings is
 TONES = 0.1  # how broad the tones taken from LaMa are, as a share of the loss's width
-LEAN = 0.5  # how far they are followed. LaMa blurs shapes, but gets colours right more often
+LEAN = 0.5  # how far their lightness is followed. LaMa blurs shapes, but its tones are safer
+REACH = 0.3  # paint this near a loss lends it its colours, as a share of the loss's width
 MOST = 60  # a larger difference in colour is an edge that has moved, not a wrong tone
 
 
@@ -62,7 +64,7 @@ def fill_holes(
     result = photo.copy()
     tones = None if own is None else own[view]
     joined = join(photo[view], whole[view], holes[view], tones)
-    result[view] = lean(joined, first[view], holes[view])
+    result[view] = lean(joined, first[view], holes[view], tones)
     return Rebuilt(result, holes.copy())
 
 
@@ -91,19 +93,48 @@ def join(
     return np.where(holes[..., None], mixed.clip(0, 255).round(), old).astype(np.uint8)
 
 
-def lean(painted: np.ndarray, first: np.ndarray, holes: np.ndarray) -> np.ndarray:
-    """Move the broad tones inside the holes part of the way to those of `first`.
+def lean(
+    painted: np.ndarray, first: np.ndarray, holes: np.ndarray, own: np.ndarray | None = None
+) -> np.ndarray:
+    """Hold what was painted in the holes to the painting's own colours. Its shapes stay.
 
-    The model likes bright, warm, glossy paint. Its shapes stay, because only broad tones move.
+    The model likes bright, warm, glossy paint: pink cheeks on a grey face. So the broad lightness
+    moves part of the way to that of `first`, and the broad colour all the way. Then every spot
+    takes its colour from the paint near the holes that comes closest to it. The price is that a
+    colour found only inside the holes, such as red lips, comes out duller than it was.
+    With `own`, only the paint that it marks lends its colour.
     """
     if not holes.any():
         return painted.copy()
-    size = max(1.0, TONES * float(np.sqrt(holes.sum())))
+    width = float(np.sqrt(holes.sum()))
+    size = max(1.0, TONES * width)
     inside = holes.astype(np.float32)[..., None]
     weight = np.maximum(cv2.GaussianBlur(inside, (0, 0), size), 1e-4)[..., None]
-    apart = (first.astype(np.float32) - painted) * inside
-    moved = painted + LEAN * cv2.GaussianBlur(apart, (0, 0), size) / weight
-    return np.where(holes[..., None], moved.clip(0, 255).round(), painted).astype(np.uint8)
+    lab = _lab(painted)
+    apart = cv2.GaussianBlur((_lab(first) - lab) * inside, (0, 0), size) / weight
+    moved = (lab + apart * np.float32([LEAN, 1, 1]))[holes]
+
+    away = cv2.distanceTransform((~holes).astype(np.uint8), cv2.DIST_L2, 5)
+    # The blur below mixes in paint up to 5 pixels away, which must not come from the holes.
+    around = (away > 5) & (away <= max(8.0, REACH * width))
+    if own is not None:
+        around &= own
+    if around.any():
+        # Slightly blurred, so that single grains of paint don't count as colours.
+        paint = cv2.GaussianBlur(_lab(painted), (0, 0), 1.5)[around]
+        paint = np.random.default_rng(0).permutation(paint)[:20_000]
+        unlike = np.float32([0.5, 1, 1])  # lightness counts half
+        alike = min(24, len(paint))
+        _, nearest = cKDTree(paint * unlike).query(moved * unlike, k=alike, workers=-1)
+        moved[:, 1:] = paint[nearest.reshape(len(moved), alike)][..., 1:].mean(axis=1)
+    result = painted.copy()
+    back = cv2.cvtColor(moved[None].astype(np.float32), cv2.COLOR_LAB2RGB)[0]
+    result[holes] = (back * 255).clip(0, 255).round()
+    return result
+
+
+def _lab(picture: np.ndarray) -> np.ndarray:
+    return cv2.cvtColor(picture.astype(np.float32) / 255, cv2.COLOR_RGB2LAB)
 
 
 def fill_parts(
