@@ -1,0 +1,137 @@
+"""Fill holes in a painting so that its shapes carry on: a jaw, a shoulder, the fold of a sleeve.
+
+LaMa, the app's usual fill, spreads nearby colours and textures. It doesn't know what a chin is.
+The painting model does, so it can continue one across bare canvas. What it paints is a guess.
+
+The two work together. LaMa goes first, so that the model starts from the right colours. Given
+the bare canvas itself, the model takes it for part of the picture and paints more of it.
+
+Only the holes change. Paint that survives between them, however small, stays and steers the
+result: the difference between it and the model's version of the same spot is carried into the
+holes around it, so that colours meet without a seam.
+"""
+
+from collections.abc import Callable
+
+import cv2
+import numpy as np
+
+from restoration.style.rebuild import MULTIPLE, Painter, Rebuilt, _resize, window
+
+# Never mention damage here, not even to say that it's gone: the model then paints flaking paint.
+SENTENCE = (
+    "A fine, well kept oil painting. Smooth, whole paint with soft brushwork and natural light."
+)
+NEAR = (0.002, 0.006, 0.014, 0.032)  # how far colours are carried, as shares of the longest side
+WORN = 0.3  # inside an outline, count paint as lost where this share of its surroundings is
+MOST = 60  # a larger difference in colour is an edge that has moved, not a wrong tone
+
+
+def fill_holes(
+    photo: np.ndarray,
+    holes: np.ndarray,
+    first: np.ndarray,
+    painter: Painter,
+    *,
+    sentence: str = SENTENCE,
+    seed: int = 0,
+    side: int = 768,
+) -> Rebuilt:
+    """Repaint where `holes` is True, starting from `first`, the photo as LaMa filled it.
+
+    `side` is the longest side of what the model works on.
+    """
+    if holes.dtype != bool or holes.shape != photo.shape[:2]:
+        raise ValueError("holes must be True or False for every pixel of the photo")
+    if first.shape != photo.shape:
+        raise ValueError("first must be the same size as the photo")
+    if not holes.any():
+        return Rebuilt(photo.copy(), np.zeros_like(holes))
+    view = window(holes, MULTIPLE)
+    small, small_holes = _resize(first[view], holes[view], side)
+    painted = painter(small, small_holes, sentence, None, seed)
+    height, width = holes[view].shape
+    way = cv2.INTER_AREA if width < painted.shape[1] else cv2.INTER_CUBIC
+    whole = photo.copy()
+    whole[view] = cv2.resize(painted, (width, height), interpolation=way)
+    result = photo.copy()
+    result[view] = join(photo[view], whole[view], holes[view])
+    return Rebuilt(result, holes.copy())
+
+
+def join(photo: np.ndarray, painted: np.ndarray, holes: np.ndarray) -> np.ndarray:
+    """Put `painted` into the holes, shifted to the colours of the paint that survives nearby.
+
+    `painted` must also cover the paint around the holes, because the two are compared there.
+    """
+    known = (~holes).astype(np.float32)
+    old, new = photo.astype(np.float32), painted.astype(np.float32)
+    apart = (old - new).clip(-MOST, MOST) * known[..., None]
+    shift, done = np.zeros_like(new), np.zeros_like(known)
+    # The nearest paint counts most. Look further away only where there is none.
+    for share in NEAR:
+        size = max(1.0, share * max(holes.shape))
+        weight = cv2.GaussianBlur(known, (0, 0), size)
+        carried = cv2.GaussianBlur(apart, (0, 0), size) / np.maximum(weight, 1e-4)[..., None]
+        trust = (4 * weight).clip(0, 1) * (1 - done)
+        shift += carried * trust[..., None]
+        done += trust
+    edge = (2 * cv2.GaussianBlur(holes.astype(np.float32), (0, 0), 0.8)).clip(0, 1) * holes
+    mixed = old * (1 - edge[..., None]) + (new + shift) * edge[..., None]
+    return np.where(holes[..., None], mixed.clip(0, 255).round(), old).astype(np.uint8)
+
+
+def fill_parts(
+    photo: np.ndarray,
+    holes: np.ndarray,
+    parts: list[np.ndarray],
+    fill: Callable[[np.ndarray, np.ndarray], np.ndarray],
+) -> tuple[np.ndarray, np.ndarray]:
+    """Fill each outlined part from its own paint only, and the other holes from all paint.
+
+    A part is what a person outlined as one thing: the hair, or the background beside it. Without
+    outlines, hair spreads over the background and skin into the hair. Returns the filled photo and
+    every pixel that was filled. The filled area is larger than `holes` inside the parts: specks of
+    paint in badly worn spots are stained by the canvas, and mislead the fill.
+    """
+    if any(part.dtype != bool or part.shape != holes.shape for part in parts):
+        raise ValueError("every part must be True or False for every pixel of the photo")
+    longest = max(holes.shape)
+    worn = cv2.GaussianBlur(holes.astype(np.float32), (0, 0), max(1.0, 0.0085 * longest)) > WORN
+    result, filled = photo.copy(), np.zeros_like(holes)
+    left = np.ones_like(holes)
+    for part in parts:
+        own = part & left  # where two outlines overlap, the first one counts
+        left &= ~part
+        lost = (holes | worn) & own
+        paint = own & ~lost
+        if not lost.any():
+            continue
+        if not paint.any():
+            lost, paint = holes & own, own & ~holes  # stained paint is better than none
+        if not lost.any() or not paint.any():
+            left |= own  # no paint of its own to go by
+            continue
+        view = window(lost, 1)
+        hidden = _hide(photo[view], own[view], paint[view]) if paint[view].any() else photo[view]
+        result[view][lost[view]] = fill(hidden, lost[view])[lost[view]]
+        filled |= lost
+    rest = holes & left
+    if rest.any():
+        result[rest] = fill(photo, holes)[rest]
+        filled |= rest
+    return result, filled
+
+
+def _hide(photo: np.ndarray, own: np.ndarray, paint: np.ndarray) -> np.ndarray:
+    """Cover everything outside the part with the part's nearest paint."""
+    kind = cv2.DIST_LABEL_PIXEL
+    _, label = cv2.distanceTransformWithLabels(
+        (~paint).astype(np.uint8), cv2.DIST_L2, 5, labelType=kind
+    )
+    rows, columns = np.nonzero(paint)
+    place = np.zeros(label.max() + 1, np.int64)
+    place[label[paint]] = np.arange(len(rows))
+    nearest = photo[rows[place[label]], columns[place[label]]]
+    soft = cv2.GaussianBlur(nearest, (0, 0), max(1.0, 0.02 * max(own.shape)))
+    return np.where(own[..., None], photo, soft)

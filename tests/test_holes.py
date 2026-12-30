@@ -1,0 +1,81 @@
+import cv2
+import numpy as np
+import pytest
+
+from restoration.style.holes import SENTENCE, fill_holes, fill_parts, join
+
+
+def _average(photo, holes):
+    """Stands in for LaMa: the average colour of the paint that it can see."""
+    result = photo.copy()
+    result[holes] = photo[~holes].mean(axis=0)
+    return result
+
+
+@pytest.fixture
+def scene():
+    """Dark hair on the left, light background on the right, holes across the edge."""
+    photo = np.full((160, 200, 3), 200, np.uint8)
+    photo[:, :100] = 30
+    holes = np.zeros((160, 200), bool)
+    holes[60:100, 70:130] = True
+    return photo, holes
+
+
+def test_paint_outside_the_holes_never_changes(scene):
+    photo, holes = scene
+
+    def painter(picture, mask, sentence, look, seed):
+        return np.full_like(picture, 90)
+
+    result = fill_holes(photo, holes, _average(photo, holes), painter)
+    np.testing.assert_array_equal(result.picture[~holes], photo[~holes])
+    assert (result.picture[holes] != photo[holes]).any()
+
+
+def test_the_painter_starts_from_the_first_fill(scene):
+    photo, holes = scene
+    seen = []
+
+    def painter(picture, mask, sentence, look, seed):
+        seen.append(picture[mask].mean())
+        return picture
+
+    first = photo.copy()
+    first[holes] = 77
+    fill_holes(photo, holes, first, painter)
+    assert seen[0] == pytest.approx(77, abs=3)
+
+
+def test_the_sentence_never_mentions_damage():
+    words = ("damage", "missing", "restor", "crack", "canvas", "lost", "worn")
+    assert not any(word in SENTENCE.lower() for word in words)
+
+
+def test_join_takes_the_tone_of_the_paint_around_the_hole():
+    ramp = np.linspace(60, 180, 200, dtype=np.float32)
+    photo = np.repeat(np.tile(ramp, (160, 1))[..., None], 3, axis=2).astype(np.uint8)
+    holes = np.zeros((160, 200), bool)
+    cv2.circle(mask := holes.astype(np.uint8), (100, 80), 12, 1, -1)
+    holes = mask > 0
+    result = join(photo, photo - 25, holes)
+    assert np.abs(result.astype(int) - photo)[holes].mean() < 3
+
+
+def test_each_part_is_filled_from_its_own_paint(scene):
+    photo, holes = scene
+    hair = np.zeros_like(holes)
+    hair[:, :100] = True
+    result, filled = fill_parts(photo, holes, [hair, ~hair], _average)
+    assert np.abs(result[holes & hair].astype(int) - 30).max() <= 2
+    assert np.abs(result[holes & ~hair].astype(int) - 200).max() <= 2
+    assert filled[holes].all()
+
+
+def test_a_part_with_no_paint_left_is_filled_with_the_rest(scene):
+    photo, holes = scene
+    inside = np.zeros_like(holes)
+    inside[70:90, 80:120] = True
+    result, filled = fill_parts(photo, holes, [inside], _average)
+    assert filled[holes].all()
+    np.testing.assert_array_equal(result[~filled], photo[~filled])
