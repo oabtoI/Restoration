@@ -18,6 +18,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 from restoration.style.rebuild import MULTIPLE, Painter, Rebuilt, _resize, window
+from restoration.style.surface import add_surface
 
 # Never mention damage here, not even to say that it's gone: the model then paints flaking paint.
 SENTENCE = (
@@ -65,7 +66,7 @@ def fill_holes(
     tones = None if own is None else own[view]
     joined = join(photo[view], whole[view], holes[view], tones)
     result[view] = lean(joined, first[view], holes[view], tones)
-    return Rebuilt(result, holes.copy())
+    return Rebuilt(add_surface(result, holes, own, seed), holes.copy())
 
 
 def join(

@@ -35,6 +35,18 @@ about 16 GB. It needs about 14 GB of memory. Without a GPU, one picture took two
 4-core cloud computer. On a free Kaggle T4, six versions took 19 minutes, including the download.
 The T4 ran out of memory at 1024 pixels, so the pictures were painted at 768 and enlarged.
 
+### On a Mac with 8 GB
+
+`style/painter_mac.py` runs the same model with its weights rounded to 4 bits, a 2.3 GB download,
+through Apple's MLX. **It has not run on a Mac yet**, so its speed and memory there are unknown. On a
+Linux computer, with the heavy arithmetic handed to PyTorch, it painted nearly the same picture as
+`painter.py` from the same seed. It can only use a sentence that was read ahead of time on a larger
+computer, with `python -m restoration.style.painter_mac words.safetensors`.
+
+```bash
+pip install -e ".[mac]" && pip install --no-deps "mflux==0.25.0"
+```
+
 ## In the app
 
 A rebuild is one of many believable answers, so the app offers a choice:
