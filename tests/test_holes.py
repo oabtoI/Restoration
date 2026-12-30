@@ -115,3 +115,15 @@ def test_colours_are_carried_only_from_the_same_part(scene):
     painted = np.full_like(photo, 30)
     result = join(photo, painted, holes & hair, hair & ~holes)
     assert result[holes & hair].max() <= 32
+
+
+def test_a_loss_that_is_not_chosen_stays_with_lama(scene):
+    photo, holes = scene
+
+    def painter(*_):
+        raise AssertionError("nothing was chosen")
+
+    result = fill_and_paint(
+        photo, holes, [], _average, painter, choose=lambda _, lost: np.zeros_like(lost)
+    )
+    np.testing.assert_array_equal(result.picture, _average(photo, holes))

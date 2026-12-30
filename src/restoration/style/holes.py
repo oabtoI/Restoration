@@ -137,16 +137,20 @@ def fill_and_paint(
     fill: Callable[[np.ndarray, np.ndarray], np.ndarray],
     painter: Painter,
     *,
+    choose: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
     sentence: str = SENTENCE,
     seed: int = 0,
 ) -> Rebuilt:
     """The whole recipe: LaMa for specks and scratches, the painting model for the large losses.
 
     The model doesn't keep to an outline that it's only shown. So it paints one part at a time,
-    while everything outside that part is locked.
+    while everything outside that part is locked. `choose` can leave more of the large losses to
+    LaMa, as `choose.for_the_painter` does. Without it, the model paints them all.
     """
     first, filled = fill_parts(photo, holes, parts, fill)
     large = large_losses(holes)
+    if choose is not None:
+        large = choose(first, filled & large)
     result = first.copy()
     left = np.ones_like(holes)
     areas = []
