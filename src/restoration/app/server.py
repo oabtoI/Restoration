@@ -215,6 +215,7 @@ class Handler(BaseHTTPRequestHandler):
                 {
                     "size": shown_size(s.photo),
                     "full_size": s.photo.shape[1::-1],
+                    "held_back": level == "thorough" and s.analysis.held_back,
                     "marks": [
                         {
                             "id": m.id,

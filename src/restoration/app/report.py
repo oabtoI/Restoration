@@ -14,7 +14,7 @@ import cv2
 import numpy as np
 from PIL import Image
 
-from restoration.app.analyse import FADED, WORN, Mark, Marks
+from restoration.app.analyse import FADED, PAINTED, WORN, Mark, Marks
 from restoration.app.pictures import encode, for_screen, shown_size, shrink_map
 from restoration.repair.record import GUESSED, METHODS, RECOVERED, Repair
 from restoration.varnish.colour import Varnish, remove_varnish
@@ -25,6 +25,7 @@ KINDS = {
     "missing_paint": ("Missing paint", (255, 90, 79)),
     "thin_lines": ("Cracks and scratches", (255, 194, 71)),
     "specks": ("Specks", (79, 195, 255)),
+    PAINTED: ("Might be painted", (186, 230, 60)),
     FADED: ("Faded patches", (95, 224, 160)),
     WORN: ("Worn paint", (255, 154, 213)),
 }
