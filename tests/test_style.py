@@ -5,6 +5,7 @@ import pytest
 from PIL import Image
 
 from restoration.style.finish import finish, keep_light, match_detail
+from restoration.style.hairline import soften
 from restoration.style.rebuild import LABEL, Rebuilt, clean_square, rebuild, save, window
 
 
@@ -78,9 +79,9 @@ def test_the_reference_is_only_clean_paint():
 def test_the_sentence_mentions_the_second_picture_only_if_there_is_one():
     photo, painter = noisy(), FakePainter()
     mask = box(photo.shape[:2], 50, 130, 60, 90)
-    rebuild(photo, mask, ~mask, "hair", painter)
+    rebuild(photo, mask, ~mask, "hair", painter, use_reference=True)
     assert painter.reference is not None and "second picture" in painter.sentence
-    rebuild(photo, mask, np.zeros_like(mask), "hair", painter)
+    rebuild(photo, mask, np.zeros_like(mask), "hair", painter, use_reference=True)
     assert painter.reference is None and "second picture" not in painter.sentence
 
 
@@ -117,3 +118,21 @@ def test_the_saved_file_says_it_is_a_guess(tmp_path):
     assert json.loads(saved.text["Restoration"])["seed"] == 3
     guessed = np.asarray(Image.open(tmp_path / "hair-guessed.png"))
     assert np.array_equal(guessed > 0, mask)
+
+
+def test_the_hairline_changes_only_its_strip_and_counts_as_a_guess():
+    photo = noisy()
+    hair = box(photo.shape[:2], 0, 60, 0, 160)
+    strip = box(photo.shape[:2], 45, 75, 20, 140)
+    result = soften(Rebuilt(photo, hair), strip, FakePainter())
+    assert np.array_equal(result.picture[~strip], photo[~strip])
+    assert not np.array_equal(result.picture[strip], photo[strip])
+    assert np.array_equal(result.guessed, hair | strip)
+
+
+def test_the_hairline_keeps_the_step_from_dark_hair_to_pale_skin():
+    photo = np.full((200, 200, 3), 200, np.uint8)
+    photo[:100] = 30
+    strip = box((200, 200), 80, 120, 20, 180)
+    same = soften(Rebuilt(photo, strip), strip, lambda image, *rest: image).picture
+    assert same[90, 100, 0] < 45 and same[110, 100, 0] > 185

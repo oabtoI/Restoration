@@ -1,7 +1,7 @@
 # Learning from approvals
 
 When someone approves or rejects a mark, the app learns from it. It never approves anything by itself: it
-offers *Approve the likely ones*, and draws marks it doubts more faintly.
+offers *Approve the likely damage*, and draws marks it doubts more faintly.
 
 ## How it works
 
@@ -17,7 +17,7 @@ It was as good as boosted trees in a first comparison, needs no extra package, a
 of a second.
 
 **It does not learn from its own guesses.** In a first try, accepting its 15 suggestions made it suggest 120 more.
-Now only marks a person clicked count fully. Accepted suggestions and *Reject the rest* teach nothing on the open
+Now only marks a person clicked count fully. Accepted suggestions and *Say the rest isn't damage* teach nothing on the open
 painting, and count for a fifth on later ones. So do marks left without an answer, as a weak "no". Without that,
 someone who only ever approves would teach it to approve everything.
 
@@ -74,6 +74,7 @@ that folder, and nothing is sent anywhere. *Forget what it learned* deletes the 
 | `where`, `ids`, `kinds` | The map of suggested marks, and what each one is |
 | `answers`, `clicked` | 1 for yes, 0 for no, -1 for no answer, and whether the person clicked it |
 | `final` | The exact area that was filled in, after all corrections by hand |
+| `unsure` | Pieces of an approved mark that got no answer. They are not in `final`, but nobody called them healthy |
 | `features`, `names` | The 26 numbers for each mark |
 
 `final` is there so that the damage model itself can be trained on corrected masks later. The

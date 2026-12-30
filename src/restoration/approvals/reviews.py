@@ -23,7 +23,7 @@ FOLDER = Path("data/approvals")
 TEST_LIST = Path(__file__).parents[3] / "splits" / "real_damage.json"
 PAINTING = 10.0  # one reviewed painting pulls as hard as this many answers
 # How much a mark counts if the person didn't click it or its group: an app suggestion that was
-# accepted, or part of "Reject the rest". A mark with no answer is a weak "no" in the same way.
+# accepted, or part of "Say the rest isn't damage". No answer at all is a weak "no" in the same way.
 WEAK = 0.2
 YES, NO, NO_ANSWER = 1, 0, -1
 
@@ -42,6 +42,7 @@ class Review:
     ids: np.ndarray  # the numbers of the marks in `where`
     where: np.ndarray  # height x width, the number of the mark at each pixel
     final: np.ndarray  # height x width, True on what was filled in, after every correction by hand
+    unsure: np.ndarray  # height x width, True on pieces of an approved mark that got no answer
 
 
 def is_test_painting(fingerprint: str) -> bool:
@@ -62,10 +63,10 @@ def save_review(review: Review, photo: np.ndarray, folder: Path | None = None) -
     picture = io.BytesIO()
     Image.fromarray(small).save(picture, "JPEG", quality=95)
     parts = {**vars(review), "names": np.array(NAMES)}
-    for name in ("where", "final"):
+    for name in ("where", "final", "unsure"):
         layer = parts[name].astype(np.int32)
         parts[name] = cv2.resize(layer, size, interpolation=cv2.INTER_NEAREST)
-    parts["final"] = parts["final"] > 0
+    parts |= {name: parts[name] > 0 for name in ("final", "unsure")}
     parts["photo"] = np.frombuffer(picture.getvalue(), np.uint8)
     path = folder / f"{review.fingerprint[:16]}.npz"
     unfinished = path.with_suffix(".part")

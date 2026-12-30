@@ -205,6 +205,39 @@ def test_only_what_was_approved_changes_from_start_to_finish(client):
         client("/change-map")
 
 
+def test_what_was_trimmed_from_a_mark_stays_as_it_was(client):
+    client("/photo", png(photo()))
+    mark = separate_marks(score_maps(), CUTOFFS).map == 1
+    row = int(np.flatnonzero(mark.any(axis=1))[0])
+    trimmed = np.zeros((200, 240), bool)
+    trimmed[: row + 5] = True
+    wanted = {
+        "level": "thorough",
+        "approved": [1],
+        "removed": [0, (row + 5) * 240],
+        "added": [2 * 240 + 3, 4],  # painted back on afterwards
+    }
+    client("/repair", json.dumps(wanted).encode())
+    result = np.asarray(Image.open(io.BytesIO(client("/download?strength=0"))))
+    expected = mark & ~trimmed
+    assert expected.any() and expected.sum() < mark.sum()
+    expected[2, 3:7] = True
+    assert np.array_equal((result != photo()).any(axis=2), expected)
+    assert "Trimmed from the marks by hand" in client("/report").decode()
+
+
+def test_a_close_up_is_part_of_the_photo(client):
+    y, x = np.mgrid[:200, :240]
+    slopes = np.stack([x, y, x // 2 + y // 2], axis=-1).astype(np.uint8)
+    client("/photo", png(slopes))
+    close = np.asarray(Image.open(io.BytesIO(client("/close?x=20&y=30&w=60&h=40"))))
+    assert close.shape == (40, 60, 3)
+    assert np.abs(close.astype(int) - slopes[30:70, 20:80]).max() < 12
+    for box in ("x=200&y=0&w=60&h=40", "x=0&y=0&w=0&h=9", "x=-1&y=0&w=5&h=5", "x=a&y=0&w=5&h=5"):
+        with pytest.raises(urllib.error.HTTPError, match="400"):
+            client("/close?" + box)
+
+
 def test_worn_paint_changes_only_where_it_was_approved(client):
     client("/photo", png(photo()))
     wanted = {"level": "thorough", "approved": [1, 5], "amount": 1.5}
@@ -353,3 +386,19 @@ def test_answers_are_saved_only_when_asked_and_teach_the_next_painting(client):
     forgotten = suggest([], [])
     assert forgotten["reviewed"] == 0 and "4" not in forgotten["chances"]
     assert not reviews.read_reviews()
+
+
+def test_a_mark_that_was_mostly_trimmed_away_teaches_nothing(client):
+    client("/photo", png(photo()))
+    first = separate_marks(score_maps(), CUTOFFS).map == 1
+    most, bit = first.copy(), first.copy()
+    most[:28] = False
+    bit[22:] = False
+    for trimmed, answer in ((most, -1), (bit, 1)):
+        runs = app.to_runs(trimmed)
+        wanted = {"level": "thorough", "approved": [1], "removed": runs, "unsure": runs}
+        client("/repair", json.dumps({**wanted, "clicked": [1], "learn": True}).encode())
+        (saved,) = reviews.read_reviews()
+        assert saved.answers.tolist() == [answer, -1, -1, -1]
+        assert np.array_equal(saved.final, first & ~trimmed)
+        assert np.array_equal(saved.unsure, trimmed)

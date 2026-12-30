@@ -2,7 +2,8 @@
 
     python -m restoration.app.server
 
-Runs only on your own computer. Photos stay in memory and are never uploaded anywhere.
+Runs only on your own computer. Photos stay in memory and the app never uploads them. To rebuild
+lost hair, it can save part of a photo in a notebook, for you to run on Kaggle yourself.
 """
 
 import argparse
@@ -11,6 +12,7 @@ import json
 import threading
 import traceback
 import webbrowser
+from dataclasses import dataclass
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -23,6 +25,7 @@ from PIL import Image, ImageCms, ImageOps, UnidentifiedImageError
 from restoration.app.analyse import LEVELS, WEIGHTS_DIR, Analysis, analyse, describable
 from restoration.app.groups import group_marks
 from restoration.app.pictures import encode, for_screen, map_for_screen, shown_size
+from restoration.app.rebuild import Versions, add_hair, ask_for_versions, open_versions
 from restoration.app.report import Decision, Original, change_map, report, shares
 from restoration.approvals.learn import Taste, load_taste
 from restoration.approvals.reviews import (
@@ -50,6 +53,15 @@ PRACTISED = {"missing_paint", "thin_lines"}  # the kinds that `approvals.practis
 SOFT_EDGE = 3  # an outline grows by this many pixels on screen, to cover the soft edge of damage
 
 
+@dataclass(frozen=True)
+class Answers:
+    """What a person said about the marks, besides approving some, to learn from."""
+
+    rejected: set[int]
+    clicked: set[int]  # answered by hand, not by accepting a suggestion
+    unsure: np.ndarray | None = None  # pieces of an approved mark that got no answer, on screen
+
+
 class Session:
     """The one photo being worked on. Slow steps run in the background, one at a time."""
 
@@ -68,6 +80,7 @@ class Session:
         self.reviewed = 0  # how many paintings it learned from
         self.kinds: set[str] = set()  # the kinds of mark answered in those
         self.saved = False  # whether the answers for this photo were kept to learn from
+        self.versions: Versions | None = None  # of lost hair, to pick from
         self.busy = False
         self.status, self.error = "", ""
 
@@ -95,6 +108,11 @@ class Session:
             "best": best,
         }
 
+    @property
+    def result(self) -> Decision | None:
+        """The last repair, with the version of the hair that was picked, if there is one."""
+        return add_hair(self.photo, self.analysis, self.repaired, self.versions)
+
     def start(self, job, *args) -> bool:
         with self.lock:
             if self.busy:
@@ -117,7 +135,7 @@ class Session:
         self.status = "Opening the photo"
         photo = read_photo(data)  # if this fails, the painting already open stays open
         original = Original.of(data, name)
-        self.analysis = self.repaired = None
+        self.analysis = self.repaired = self.versions = None
         self.photo, self.original = photo, original
         analysis = analyse(self.photo, say=self.say)
         self.remember()
@@ -130,20 +148,25 @@ class Session:
         self.reviewed = len(reviews)
         self.kinds = {str(k) for r in reviews for k in np.unique(r.kinds[r.answers != NO_ANSWER])}
 
-    def keep_answers(self, rejected: set[int], clicked: set[int]) -> None:
+    def keep_answers(self, given: Answers) -> None:
         """Save what was approved and rejected for the last repair, to learn from."""
         done, analysis = self.repaired, self.analysis
         marks = describable(done.marks)
-        answers = [
-            YES if m.id in done.approved else NO if m.id in rejected else NO_ANSWER for m in marks
-        ]
-        if (
-            done.level not in analysis.described
-            or set(answers) <= {NO_ANSWER}
-            and not done.by_hand.any()
-        ):
-            return
+        final = done.marks.mask(done.approved)
+        if done.left_out is not None:
+            final &= ~done.left_out
+        final |= done.by_hand
         ids = np.array([m.id for m in marks], int)
+        repaired = np.bincount(done.marks.map[final], minlength=ids.max(initial=0) + 1)
+        answers = [
+            # An approved mark that was mostly trimmed away says neither yes nor no.
+            (YES if repaired[m.id] >= m.area / 2 else NO_ANSWER)
+            if m.id in done.approved
+            else (NO if m.id in given.rejected else NO_ANSWER)
+            for m in marks
+        ]
+        if done.level not in analysis.described or not (done.approved or given.rejected):
+            return
         review = Review(
             fingerprint=self.original.fingerprint,
             name=self.original.name,
@@ -151,10 +174,11 @@ class Session:
             features=analysis.described[done.level],
             kinds=np.array([m.kind for m in marks], dtype=str),
             answers=np.array(answers, int),
-            clicked=np.isin(ids, list(clicked)),
+            clicked=np.isin(ids, list(given.clicked)),
             ids=ids,
             where=np.where(np.isin(done.marks.map, ids), done.marks.map, 0),
-            final=done.marks.mask(done.approved) | done.by_hand,
+            final=final,
+            unsure=self.full_size(given.unsure) & ~final,
         )
         save_review(review, self.photo)
         self.saved = True
@@ -194,19 +218,18 @@ class Session:
         approved: set[int],
         added: np.ndarray | None,
         amount: float = 1.0,
-        rejected: frozenset[int] = frozenset(),
-        clicked: frozenset[int] = frozenset(),
-        learn: bool = False,
+        removed: np.ndarray | None = None,
+        answers: Answers | None = None,
     ) -> None:
+        """`added` and `removed` are what a person drew, at the size used on screen."""
         self.say("Repairing")
         marks = self.analysis.levels[level]
         mask, faded = marks.mask(approved), marks.faded(approved)
-        by_hand = np.zeros(mask.shape, bool)
-        if added is not None:
-            size = mask.shape[::-1]
-            by_hand = cv2.resize(added.astype(np.uint8), size, interpolation=cv2.INTER_NEAREST) > 0
-            mask |= by_hand
-        photo, worn, wear = self.photo, marks.worn_paint(approved), self.analysis.wear
+        by_hand, left_out = self.full_size(added), self.full_size(removed)
+        mask = mask & ~left_out | by_hand
+        faded &= ~left_out
+        worn = marks.worn_paint(approved) & ~left_out
+        photo, wear = self.photo, self.analysis.wear
         first = None
         if wear is not None and worn.any():
             # Worn paint comes first, so that holes in it are filled from repaired paint.
@@ -222,13 +245,29 @@ class Session:
             lambda done, total: self.say(f"Repairing, part {done} of {total}"),
         )
         repair = first.then(repair) if first else repair
-        self.repaired = Decision(level, marks, frozenset(approved), by_hand, repair)
+        trimmed = left_out & (
+            marks.mask(approved) | marks.faded(approved) | marks.worn_paint(approved)
+        )
+        self.repaired = Decision(level, marks, frozenset(approved), by_hand, repair, trimmed)
         self.saved = False
-        if learn and not is_test_painting(self.original.fingerprint):
+        if answers and not is_test_painting(self.original.fingerprint):
             try:
-                self.keep_answers(set(rejected), set(clicked))
+                self.keep_answers(answers)
             except OSError:  # a full disk must not cost anyone their repair
                 traceback.print_exc()
+
+    def full_size(self, shown: np.ndarray | None) -> np.ndarray:
+        """A mask drawn on screen, at the size of the photo."""
+        height, width = self.photo.shape[:2]
+        if shown is None:
+            return np.zeros((height, width), bool)
+        size = (width, height)
+        return cv2.resize(shown.astype(np.uint8), size, interpolation=cv2.INTER_NEAREST) > 0
+
+    def open_versions(self, data: bytes) -> None:
+        self.say("Fitting the versions into the painting")
+        original = self.original.fingerprint
+        self.versions = open_versions(data, original, self.photo, self.analysis, self.repaired)
 
     def say(self, text: str) -> None:
         self.status = text
@@ -280,15 +319,19 @@ class Handler(BaseHTTPRequestHandler):
             self._send_json({"busy": s.busy, "status": s.status, "error": s.error})
         elif s.photo is not None and url.path == "/before":
             self._send(for_screen(s.photo), "image/jpeg")
-        elif s.repaired is not None and url.path == "/after":
-            self._send(for_screen(s.repaired.repair.picture), "image/jpeg")
-        elif s.repaired is not None and url.path == "/changes":
-            self._send(map_for_screen(s.repaired.repair.certainty().astype(np.int32)), "image/png")
-        elif s.repaired is not None and url.path == "/shares":
-            self._send_json(shares(s.repaired.repair))
-        elif s.repaired is not None and url.path == "/change-map":
-            picture = encode(change_map(s.photo, s.repaired.repair), ".png")
-            self._send(picture, "image/png", download="change-map.png")
+        elif s.photo is not None and url.path == "/close":
+            self._close(parse_qs(url.query))
+        elif url.path in ("/after", "/changes", "/shares", "/change-map"):
+            self._changes(url.path)
+        elif s.versions is not None and url.path == "/versions":
+            v = s.versions
+            self._send_json({"count": len(v.pictures), "picked": v.picked, "look": v.job.look})
+        elif s.versions is not None and url.path == "/version":
+            n = parse_qs(url.query).get("n", [""])[0]
+            if n.isdecimal() and int(n) <= len(s.versions.pictures):
+                self._send(for_screen(s.versions.close_up(int(n))), "image/jpeg")
+            else:
+                self.send_error(HTTPStatus.BAD_REQUEST, "There is no such version")
         elif s.analysis is None:
             self.send_error(HTTPStatus.NOT_FOUND)
         elif url.path == "/learned":
@@ -329,16 +372,48 @@ class Handler(BaseHTTPRequestHandler):
             elif url.path == "/curves":
                 self._send_json(varnish_curves(s.analysis, strength))
             elif url.path == "/report":
-                page = report(s.photo, s.original, s.repaired, s.analysis.varnish, strength)
+                page = report(s.photo, s.original, s.result, s.analysis.varnish, strength)
                 self._send(
                     page.encode(), "text/html; charset=utf-8", download="restoration-report.html"
                 )
             else:
-                result = s.photo if s.repaired is None else s.repaired.repair.picture
+                decision = s.result
+                result = s.photo if decision is None else decision.repair.picture
                 picture = encode(remove_varnish(result, s.analysis.varnish, strength), ".png")
                 self._send(picture, "image/png", download="restored.png")
         else:
             self.send_error(HTTPStatus.NOT_FOUND)
+
+    def _close(self, query: dict[str, list[str]]) -> None:
+        """Part of the photo with all its detail. The box is measured at the size used on screen."""
+        photo = self.session.photo
+        width, height = shown_size(photo)
+        try:
+            left, top, wide, tall = (int(query[name][0]) for name in ("x", "y", "w", "h"))
+        except (KeyError, ValueError):
+            left = top = wide = tall = -1
+        if not (0 <= left < left + wide <= width and 0 <= top < top + tall <= height):
+            self.send_error(HTTPStatus.BAD_REQUEST, "That is not a part of the painting")
+            return
+        down, across = photo.shape[0] / height, photo.shape[1] / width
+        rows = slice(round(top * down), round((top + tall) * down))
+        cols = slice(round(left * across), round((left + wide) * across))
+        self._send(for_screen(photo[rows, cols]), "image/jpeg")
+
+    def _changes(self, path: str) -> None:
+        photo, decision = self.session.photo, self.session.result
+        if decision is None:
+            self.send_error(HTTPStatus.NOT_FOUND)
+        elif path == "/after":
+            self._send(for_screen(decision.repair.picture), "image/jpeg")
+        elif path == "/changes":
+            certainty = decision.repair.certainty().astype(np.int32)
+            self._send(map_for_screen(certainty), "image/png")
+        elif path == "/shares":
+            self._send_json(shares(decision.repair))
+        else:
+            picture = encode(change_map(photo, decision.repair), ".png")
+            self._send(picture, "image/png", download="change-map.png")
 
     def do_POST(self) -> None:
         if not self._is_local():
@@ -365,6 +440,14 @@ class Handler(BaseHTTPRequestHandler):
             s.remember()
             self._send_json({})
             return
+        elif self.path == "/notebook" and s.analysis is not None:
+            self._notebook(body)
+            return
+        elif self.path == "/versions" and s.analysis is not None:
+            started = s.start(s.open_versions, body)
+        elif self.path == "/pick" and s.versions is not None:
+            self._pick(body)
+            return
         elif self.path == "/repair" and s.analysis is not None:
             try:
                 wanted = json.loads(body)
@@ -372,17 +455,22 @@ class Handler(BaseHTTPRequestHandler):
                 if level not in LEVELS:
                     raise ValueError("unknown level")
                 approved = {int(i) for i in wanted["approved"]}
-                rejected = {int(i) for i in wanted.get("rejected", [])} - approved
-                clicked = {int(i) for i in wanted.get("clicked", [])}
-                learn = bool(wanted.get("learn", False))
                 added = self._added(wanted.get("added", []), wanted.get("areas", []))
+                removed = self._added(wanted.get("removed", []), [])
+                answers = None
+                if wanted.get("learn", False):
+                    answers = Answers(
+                        {int(i) for i in wanted.get("rejected", [])} - approved,
+                        {int(i) for i in wanted.get("clicked", [])},
+                        self._added(wanted.get("unsure", []), []),
+                    )
                 amount = float(wanted.get("amount", 1))
                 if not 0 <= amount <= 2:
                     raise ValueError("the amount must be from 0 to 2")
             except (ValueError, KeyError, TypeError):
                 self.send_error(HTTPStatus.BAD_REQUEST, "Could not read what you approved")
                 return
-            started = s.start(s.repair, level, approved, added, amount, rejected, clicked, learn)
+            started = s.start(s.repair, level, approved, added, amount, removed, answers)
         else:
             self.send_error(HTTPStatus.NOT_FOUND)
             return
@@ -430,6 +518,37 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(HTTPStatus.CONFLICT, "Another photo was opened")
         else:
             self._send_json(found)
+
+    def _notebook(self, body: bytes) -> None:
+        s = self.session
+        if s.busy:
+            self.send_error(HTTPStatus.CONFLICT, "Still working on the last step")
+            return
+        try:
+            wanted = json.loads(body)
+            marked = [s.full_size(self._added(wanted[n], [])) for n in ("hair", "hairline")]
+            count, look = int(wanted["count"]), str(wanted["look"])
+            page = ask_for_versions(
+                s.original.fingerprint, s.photo, s.analysis, s.repaired, *marked, look, count
+            )
+        except (KeyError, TypeError):
+            self.send_error(HTTPStatus.BAD_REQUEST, "Could not read what you marked")
+        except ValueError as error:
+            self.send_error(HTTPStatus.BAD_REQUEST, str(error))
+        else:
+            self._send(page, "application/x-ipynb+json", download="rebuild-hair.ipynb")
+
+    def _pick(self, body: bytes) -> None:
+        versions = self.session.versions
+        try:
+            n = json.loads(body)["version"]
+            if type(n) is not int or not 0 <= n <= len(versions.pictures):
+                raise ValueError("no such version")
+        except (ValueError, KeyError, TypeError):
+            self.send_error(HTTPStatus.BAD_REQUEST, "There is no such version")
+            return
+        self.session.versions = versions.pick(n)
+        self._send_json({})
 
     def _added(self, runs: list[int], areas: list[dict]) -> np.ndarray | None:
         """Damage a person painted on or outlined, at the size used on screen.

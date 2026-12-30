@@ -29,24 +29,29 @@ A page opens in your browser.
 
 1. **Drop a photo on the page**, or click to choose one. It can be a JPEG, PNG, TIFF or WebP. Export
    iPhone HEIC photos as JPEG first.
-2. **Approve the damage.** Click a mark to approve its whole group, or switch to one mark at a time.
-   For anything missed, choose *Outline an area* and click it, or paint over it.
+2. **Approve the damage.** *Check marks one by one* goes through the marks close up. Say yes or no to
+   each, and fix its shape with a lasso or brush. Or click a mark to approve its whole group at once.
+   For anything missed, lasso it, paint over it, or choose *Outline an area* and click it.
    *Careful* gives the fewest false alarms. *Thorough* finds more, and suits badly damaged paintings.
-   Reject what isn't damage, and the app learns from both. *Approve the likely ones* accepts its guesses.
+   The app learns from your answers. *Approve the likely damage* accepts its guesses.
 3. **Press Repair**, then drag the line to compare before and after. A slider undoes yellowed varnish.
 4. **See what changed.** Blue areas were recovered from paint that still shows. Orange areas are guesses.
-5. **Save** the full-size picture, the change map, or a report of what was suggested, approved and
+5. **Lost hair?** Mark it, describe it, and save a notebook that paints a few versions on Kaggle. Then
+   open them in the app and pick one, or keep the original.
+6. **Save** the full-size picture, the change map, or a report of what was suggested, approved and
    changed. Photos over 4000 pixels on the longest side are shrunk to that.
 
 The trained models are included. The first photo also downloads DINOv2 and LaMa, about 180 MB, and
 *Outline an area* downloads SAM 2, another 185 MB. Without a GPU, each photo takes a minute or more to
-check, and a few minutes to repair if there is a lot to do. Photos stay on your computer.
+check, and a few minutes to repair if there is a lot to do. The app never uploads
+your photo. If you rebuild lost hair, the part around the hair goes to Kaggle in the notebook you import.
 
 | What it does | How well | Details |
 | --- | --- | --- |
 | Finds missing paint and cracks | Finds 77% and 52% of it on paintings it never saw, set to Thorough (F1 of 0.52 and 0.34) | [more-artworks.md](docs/more-artworks.md) |
 | Outlines what you click | One click overlaps real missing paint by 0.34 (IoU) on average, so check each outline | [outline.md](docs/outline.md) |
 | Leaves healthy paint alone | Wrongly flags 0.3% of it as missing paint, set to Careful | [false-alarms.md](docs/false-alarms.md) |
+| Lets you check every mark | Yes or no, close up, with a lasso and brush to fix the shape | [checking.md](docs/checking.md) |
 | Finds specks | Ranks a real speck above a look-alike 87% of the time | [specks.md](docs/specks.md) |
 | Repairs approved damage | Keeps over 90% of the paint's texture | [repair.md](docs/repair.md) |
 | Repairs faded patches | Halves the colour error of the old repair, on made-up haze only | [haze.md](docs/haze.md) |
@@ -56,6 +61,19 @@ check, and a few minutes to repair if there is a lot to do. Photos stay on your 
 | Repairs worn paint | Finds 90% of grey wear and 82% of rubbed threads, set to Thorough, on made-up wear. Still misses some real wear | [wear.md](docs/wear.md) |
 | Shows what changed | Labels every repaired pixel as recovered or guessed | [changes.md](docs/changes.md) |
 | Undoes yellowed varnish | Removes about a third of the colour error, on made-up varnish only | [varnish.md](docs/varnish.md) |
+
+## Related work
+
+Restoring paintings on a computer is an active research area, and this project is not the first to do it.
+
+- [Physical restoration of a painting with a digitally constructed mask](https://doi.org/10.1038/s41586-025-09045-4)
+  (Alex Kachkine, MIT, Nature 2025) also starts from a digital repair. It prints the repair on a thin, removable film
+  and fixes that to the real painting. This project only changes a photo, and shares no code with it.
+- [DiffuMural](https://arxiv.org/abs/2504.09513) (2025) trains an image generator to repair damaged murals from
+  Dunhuang.
+
+This project is about the decisions in between: a person approves or corrects every mark, and each change is labelled as
+recovered or guessed.
 
 ## Data
 
@@ -111,8 +129,9 @@ pixels wide, and 58% of the average area ended up marked, so those are kept but 
 
 ## Rebuilding lost hair
 
-A test, not in the app yet: an AI model repaints hair whose paint is gone, in the style of the same
-painting. Every result is labelled as a guess. See [docs/style.md](docs/style.md).
+Where hair is worn away completely, the app can offer a few versions of it to pick from, or you can keep
+the original. An AI model paints them on Kaggle, from a notebook that the app saves for you. Every
+version is labelled as a guess. See [docs/style.md](docs/style.md).
 
 ## How damage is scored
 

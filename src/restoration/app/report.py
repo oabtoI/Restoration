@@ -49,6 +49,16 @@ class Original:
 
 
 @dataclass(frozen=True)
+class Rebuild:
+    """The version of lost hair that a person picked."""
+
+    look: str  # their description of the hair
+    picked: int  # from 1
+    offered: int
+    hairline: bool  # True if a strip of skin beside the hair was repainted too
+
+
+@dataclass(frozen=True)
 class Decision:
     """What a person approved, and the repair that was made from it."""
 
@@ -57,6 +67,8 @@ class Decision:
     approved: frozenset[int]
     by_hand: np.ndarray  # True where a person added damage that no mark covered
     repair: Repair
+    left_out: np.ndarray | None = None  # True where a person trimmed a mark
+    rebuild: Rebuild | None = None
 
 
 def shares(repair: Repair) -> dict[str, float]:
@@ -123,7 +135,7 @@ def report(
     ]
     parts.append("</div>")
     if decision is not None:
-        parts += [_methods(decision.repair), _decisions(decision)]
+        parts += [_methods(decision.repair), _rebuild(decision.rebuild), _decisions(decision)]
     parts += [_varnish(strength), LIMITS]
     if decision is not None:
         parts.append(_every_mark(decision))
@@ -146,6 +158,9 @@ def _marks(photo: np.ndarray, decision: Decision) -> bytes:
     for m in marks.marks:
         colours[m.id] = _kind(m.kind)[1]
         solid[m.id] = 0.85 if m.id in decision.approved else 0.35
+    if decision.left_out is not None:
+        trimmed = shrink_map(decision.left_out.astype(np.int32)) > 0
+        where = np.where(trimmed, 0, where)
     by_hand = shrink_map(decision.by_hand.astype(np.int32)) > 0
     colour, share = colours[where], solid[where]
     colour[by_hand], share[by_hand] = OTHER_COLOUR, 0.85
@@ -224,6 +239,22 @@ def _methods(repair: Repair) -> str:
     )
 
 
+def _rebuild(rebuild: Rebuild | None) -> str:
+    if rebuild is None:
+        return ""
+    strip = (
+        " A thin strip of skin along the hairline was repainted too." if rebuild.hairline else ""
+    )
+    return (
+        "<h2>Rebuilt hair</h2><p>The hair was too worn to recover, so an AI painting model "
+        "(FLUX.2 klein 4B) invented it from this description, which a person typed: "
+        f"<q>{escape(rebuild.look)}</q>.{strip}</p>"
+        f"<p>A person was shown {rebuild.offered} version{'s' * (rebuild.offered != 1)} and the "
+        f"original, and picked version {rebuild.picked}. Other versions were just as possible, so "
+        "this hair says nothing about how the sitter really looked.</p>"
+    )
+
+
 def _decisions(decision: Decision) -> str:
     rows = []
     for kind in dict.fromkeys([*KINDS, *(m.kind for m in decision.marks.marks)]):
@@ -231,6 +262,7 @@ def _decisions(decision: Decision) -> str:
         yes = sum(m.id in decision.approved for m in marks)
         rows.append([_kind(kind)[0], str(len(marks)), str(yes), str(len(marks) - yes)])
     by_hand = decision.by_hand.mean()
+    trimmed = 0 if decision.left_out is None else decision.left_out.mean()
     shown = [_kind(kind) for kind in dict.fromkeys(m.kind for m in decision.marks.marks)]
     if by_hand:
         shown.append(("Added by hand", OTHER_COLOUR))
@@ -245,6 +277,11 @@ def _decisions(decision: Decision) -> str:
         f"<p class=key>{key}</p>"
         + _table(["Kind of damage", "Suggested", "Approved", "Not approved"], rows)
         + (f"<p>Added by hand: {percent(by_hand)} of the photo.</p>" if by_hand else "")
+        + (
+            f"<p>Trimmed from the marks by hand: {percent(trimmed)} of the photo.</p>"
+            if trimmed
+            else ""
+        )
     )
 
 

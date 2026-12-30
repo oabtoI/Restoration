@@ -29,7 +29,7 @@ def review(features, answers, fingerprint="a" * 64):
     ids = np.arange(len(answers)) + 1
     kinds = np.full(len(answers), "thin_lines")
     clicked = np.ones(len(answers), bool)
-    parts = features, kinds, np.array(answers), clicked, ids, where, where > 0
+    parts = features, kinds, np.array(answers), clicked, ids, where, where > 0, where < 0
     return Review(fingerprint, "a painting.jpg", "careful", *parts)
 
 
