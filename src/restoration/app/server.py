@@ -43,6 +43,7 @@ from restoration.approvals.reviews import (
 from restoration.repair.restore import restore
 from restoration.repair.rubbed import repair_worn
 from restoration.select.outline import Outliner, load_sam
+from restoration.style.versions import HAIR_KIND, PART_KIND
 from restoration.varnish.colour import remove_varnish
 
 PAGE = Path(__file__).with_name("page.html")
@@ -531,15 +532,16 @@ class Handler(BaseHTTPRequestHandler):
             wanted = json.loads(body)
             marked = [s.full_size(self._added(wanted[n], [])) for n in ("hair", "hairline")]
             count, look = int(wanted["count"]), str(wanted["look"])
+            kind = PART_KIND if wanted.get("kind") == PART_KIND else HAIR_KIND
             page = ask_for_versions(
-                s.original.fingerprint, s.photo, s.analysis, s.repaired, *marked, look, count
+                s.original.fingerprint, s.photo, s.analysis, s.repaired, *marked, look, count, kind
             )
         except (KeyError, TypeError):
             self.send_error(HTTPStatus.BAD_REQUEST, "Could not read what you marked")
         except ValueError as error:
             self.send_error(HTTPStatus.BAD_REQUEST, str(error))
         else:
-            self._send(page, "application/x-ipynb+json", download="rebuild-hair.ipynb")
+            self._send(page, "application/x-ipynb+json", download="rebuild-lost-part.ipynb")
 
     def _pick(self, body: bytes) -> None:
         versions = self.session.versions

@@ -57,9 +57,10 @@ METHODS = {
         guessed=True,
     ),
     How.REBUILT: Method(
-        "Lost hair rebuilt",
-        "A description a person typed, and the light and dark that still showed. An AI painting "
-        "model invented the hair, and a person picked this version. It isn't the artist's work.",
+        "Lost part rebuilt",
+        "The paint around it, any light and dark that still showed, and any description a person "
+        "typed. An AI painting model invented what is here, and a person picked this version. It "
+        "isn't the artist's work.",
         guessed=True,
     ),
 }

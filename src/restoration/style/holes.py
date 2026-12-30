@@ -146,7 +146,7 @@ def fill_and_paint(
     while everything outside that part is locked.
     """
     first, filled = fill_parts(photo, holes, parts, fill)
-    large = _large(holes)
+    large = large_losses(holes)
     result = first.copy()
     left = np.ones_like(holes)
     areas = []
@@ -162,7 +162,7 @@ def fill_and_paint(
     return Rebuilt(result, filled)
 
 
-def _large(holes: np.ndarray) -> np.ndarray:
+def large_losses(holes: np.ndarray) -> np.ndarray:
     """Badly worn spots with some room around them, but not lone specks and scratches."""
     size = max(1.0, 0.0085 * max(holes.shape))
     worn = cv2.GaussianBlur(holes.astype(np.float32), (0, 0), size) > WORN

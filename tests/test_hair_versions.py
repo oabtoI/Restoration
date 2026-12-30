@@ -62,7 +62,7 @@ def test_a_version_changes_the_picture_only_once_it_is_picked(client):  # noqa: 
     certainty = np.asarray(Image.open(io.BytesIO(client("/changes"))))[..., 0]
     assert np.array_equal(certainty == GUESSED, area)
     page = client("/report").decode()
-    assert "picked version 2" in page and "shown 2 versions" in page and "Lost hair rebuilt" in page
+    assert "picked version 2" in page and "shown 2 versions" in page and "Lost part rebuilt" in page
     assert "dark &lt;b&gt;brown" in page and "strip of skin" in page
 
     client("/pick", b'{"version": 1}')
@@ -117,6 +117,18 @@ def test_a_notebook_needs_hair_a_description_and_a_fair_number(client, changes):
     client("/photo", png(photo()))
     with pytest.raises(urllib.error.HTTPError, match="400"):
         client("/notebook", wanted(**changes))
+
+
+def test_a_part_is_rebuilt_only_inside_its_outline(client):  # noqa: F811
+    client("/photo", png(photo()))
+    book = client("/notebook", wanted(kind="part", look="", hairline=[]))
+    job = job_in(book)
+    assert read_job(job).kind == "part"
+    client("/versions", painted(job))
+    client("/pick", b'{"version": 1}')
+    assert np.array_equal(picture(client)[~HAIR], photo()[~HAIR])
+    page = client("/report").decode()
+    assert "Rebuilt part" in page and "the paint around it" in page and "hair" not in page.lower()
 
 
 def test_a_version_that_does_not_exist_cannot_be_picked(client):  # noqa: F811

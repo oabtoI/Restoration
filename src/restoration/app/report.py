@@ -50,12 +50,13 @@ class Original:
 
 @dataclass(frozen=True)
 class Rebuild:
-    """The version of lost hair that a person picked."""
+    """The version of lost hair, or of another lost part, that a person picked."""
 
-    look: str  # their description of the hair
+    look: str  # their description of it, which can be empty for a part
     picked: int  # from 1
     offered: int
     hairline: bool  # True if a strip of skin beside the hair was repainted too
+    hair: bool = True  # False for any other part
 
 
 @dataclass(frozen=True)
@@ -245,13 +246,20 @@ def _rebuild(rebuild: Rebuild | None) -> str:
     strip = (
         " A thin strip of skin along the hairline was repainted too." if rebuild.hairline else ""
     )
+    title, was = (
+        ("Rebuilt hair", "The hair was too worn to recover")
+        if rebuild.hair
+        else ("Rebuilt part", "Part of the painting was lost")
+    )
+    source = "the paint around it"
+    if rebuild.look:
+        source = f"this description, which a person typed: <q>{escape(rebuild.look)}</q>"
     return (
-        "<h2>Rebuilt hair</h2><p>The hair was too worn to recover, so an AI painting model "
-        "(FLUX.2 klein 4B) invented it from this description, which a person typed: "
-        f"<q>{escape(rebuild.look)}</q>.{strip}</p>"
+        f"<h2>{title}</h2><p>{was}, so an AI painting model (FLUX.2 klein 4B) invented it from "
+        f"{source}.{strip}</p>"
         f"<p>A person was shown {rebuild.offered} version{'s' * (rebuild.offered != 1)} and the "
         f"original, and picked version {rebuild.picked}. Other versions were just as possible, so "
-        "this hair says nothing about how the sitter really looked.</p>"
+        "this part says nothing about how the painting really looked.</p>"
     )
 
 

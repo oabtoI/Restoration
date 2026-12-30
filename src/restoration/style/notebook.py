@@ -6,12 +6,12 @@ import json
 BIGGEST = 1_000_000  # bytes. Kaggle doesn't import a larger notebook
 PLACE = "/kaggle/temp/restoration"
 
-START = """# Rebuild lost hair
+START = """# Rebuild {what}
 
-This notebook paints {count} versions of the hair you marked, so that you can pick one in the app.
+This notebook paints {count} versions of {what} you marked, so that you can pick one in the app.
 
-**Everything it paints is a guess.** The original hair is gone, so this is believable hair, not \
-the artist's.
+**Everything it paints is a guess.** The original paint is gone, so this is a believable \
+version, not the artist's.
 
 **Before you run it**, open the panel on the right side of the page:
 1. Under **Accelerator**, choose **GPU T4 x2**.
@@ -61,14 +61,14 @@ for n, picture in enumerate(pictures):
 sheet"""
 
 
-def notebook(files: dict[str, bytes], count: int) -> bytes:
+def notebook(files: dict[str, bytes], count: int, what: str = "the hair") -> bytes:
     """`files` are the files of a job."""
     inside = json.dumps({name: base64.b64encode(data).decode() for name, data in files.items()})
     cells = [
-        _words(START.format(count=count)),
+        _words(START.format(count=count, what=what)),
         _code(CHECK),
         _code(INSTALL),
-        _words("**The part of your painting around the hair**, and what you marked on it."),
+        _words("**This part of your painting**, and what you marked on it."),
         _code(UNPACK.format(files=inside), hidden=True),
         _words("**Paint the versions.** This first downloads the painting model, about 16 GB."),
         _code(PAINT),

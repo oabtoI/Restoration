@@ -177,27 +177,29 @@
   <button class="main" id="repair" hidden disabled>Repair</button>
 
   <section id="hairBox" hidden>
-    <h2>Lost hair</h2>
-    <p class="quiet">Where hair has worn away completely, nobody can know what was there. An AI model can paint a few guesses, and you pick one or keep the original.</p>
+    <h2>Rebuild a lost part</h2>
+    <p class="quiet">Where hair, a jaw or a fold has worn away completely, nobody can know what was there. An AI model can paint a few guesses, and you pick one or keep the original.</p>
     <div class="row" style="margin-top:8px">
-      <button id="hairStart" aria-expanded="false" aria-controls="hairForm">Mark lost hair</button>
+      <button id="hairStart" aria-expanded="false" aria-controls="hairForm">Mark a lost part</button>
       <label class="file">Open versions<input type="file" id="versionsFile" accept=".zip"></label>
     </div>
     <div id="hairForm" class="card" hidden>
-      <p class="quiet">Repair the rest of the painting first. Then paint over all of the lost hair. If it meets the face, also paint a thin strip along the hairline, half on the hair and half on the skin. Everything you paint here becomes a guess.</p>
+      <label>What is lost?<select id="kind"><option value="hair">Hair<option value="part">Something else, such as a jaw or a sleeve</select></label>
+      <p class="quiet" id="hairHelp">Repair the rest of the painting first. Then paint over all of the lost hair. If it meets the face, also paint a thin strip along the hairline, half on the hair and half on the skin. Everything you paint here becomes a guess.</p>
+      <p class="quiet" id="partHelp" hidden>Repair the painting first. Then paint over one part, and stay inside its edge: its own paint sets the colours, and nothing outside it changes. Only the large losses inside become a guess. For plain areas such as sky or cloth, the usual repair is often better.</p>
       <div class="row" role="group" aria-label="What to mark">
         <button id="hair" aria-pressed="false">Hair</button>
         <button id="hairline" aria-pressed="false">Hairline</button>
         <button id="unhair" aria-pressed="false">Erase</button>
       </div>
       <div><label for="hairSize">Brush size</label><input type="range" id="hairSize" min="2" max="80" value="25"></div>
-      <label>Describe the hair<input type="text" id="look" maxlength="200" placeholder="dark brown, softly waved, pinned up"></label>
+      <label><span id="lookLabel">Describe the hair</span><input type="text" id="look" maxlength="200" placeholder="dark brown, softly waved, pinned up"></label>
       <label>Versions to paint<select id="count"><option>2<option>3<option selected>4<option>5<option>6</select></label>
       <button id="saveNotebook">Save a notebook for Kaggle</button>
       <p class="quiet">The painting model is too big for most computers, so it runs free on Kaggle and takes about half an hour. At <a href="https://www.kaggle.com/code" target="_blank" rel="noopener">kaggle.com/code</a>, click New Notebook, then File, then Import Notebook, and choose the saved file. It explains the rest. When it’s done, open the versions here.</p>
-      <p class="quiet">The part of your photo around the hair is inside the notebook, so it goes to Kaggle. Nothing is sent until you import it there.</p>
+      <p class="quiet">The part of your photo around it is inside the notebook, so it goes to Kaggle. Nothing is sent until you import it there.</p>
     </div>
-    <div id="versions" role="group" aria-label="Versions of the hair" hidden></div>
+    <div id="versions" role="group" aria-label="Versions" hidden></div>
   </section>
 
   <section id="varnishBox" hidden>
@@ -473,8 +475,8 @@ function refresh() {
     $("kinds").querySelectorAll(`[data-kind=${kind}] .item button`)[n]?.focus();
   }
   refreshAreas(ready); refreshSuggestions(ready);
-  for (const id of ["hairStart", "versionsFile", "look", "count", ...HAIR_TOOLS]) $(id).disabled = !ready;
-  $("saveNotebook").disabled = !ready || !$("look").value.trim() || !hairMap.some(v => v & 1);
+  for (const id of ["hairStart", "versionsFile", "look", "count", "kind", ...HAIR_TOOLS]) $(id).disabled = !ready;
+  $("saveNotebook").disabled = !ready || ($("kind").value === "hair" && !$("look").value.trim()) || !hairMap.some(v => v & 1);
   for (const id of HAIR_TOOLS) $(id).setAttribute("aria-pressed", tool === id);
   $("hairStart").setAttribute("aria-expanded", !$("hairForm").hidden);
   $("versions").querySelectorAll("button").forEach((button, n) => { button.disabled = !ready; button.setAttribute("aria-pressed", n === versions?.picked); });
@@ -573,7 +575,7 @@ $("approveInside").onclick = () => addArea(markedInside(), "marks only");
 $("approveArea").onclick = () => addArea(pending.choices[pending.pick], "repaint all");
 $("approveHair").onclick = () => {
   for (let i = 0; i < hairMap.length; i++) if (pending.mask[i]) hairMap[i] |= 1;
-  dropOutline(); $("hairForm").hidden = false; setTool("hair"); say("Marked as lost hair. Describe it to go on."); $("look").focus();
+  dropOutline(); $("kind").value = "hair"; $("kind").onchange(); $("hairForm").hidden = false; setTool("hair"); say("Marked as lost hair. Describe it to go on."); $("look").focus();
 };
 addEventListener("keydown", event => { if (event.key === "Escape" && pending && !busy) { dropOutline(); refresh(); } });
 
@@ -895,13 +897,22 @@ $("hairStart").onclick = () => {
   setTool(open ? "hair" : "pick");
 };
 $("look").oninput = refresh;
+$("kind").onchange = () => {
+  const part = $("kind").value === "part";
+  $("partHelp").hidden = !part; $("hairHelp").hidden = $("hairline").hidden = part;
+  $("hair").textContent = part ? "Part" : "Hair";
+  $("lookLabel").textContent = part ? "Describe it, if you like" : "Describe the hair";
+  $("look").placeholder = part ? "a young woman’s chin and neck, with a soft shadow" : "dark brown, softly waved, pinned up";
+  if (part) { for (let i = 0; i < hairMap.length; i++) hairMap[i] &= 1; if (tool === "hairline") setTool("hair"); draw(); }
+  refresh();
+};
 $("saveNotebook").onclick = () => work(async () => {
   say("Making the notebook…");
-  const wanted = { hair: toRuns(hairMap, 1), hairline: toRuns(hairMap, 2), look: $("look").value, count: +$("count").value };
+  const wanted = { hair: toRuns(hairMap, 1), hairline: toRuns(hairMap, 2), look: $("look").value, kind: $("kind").value, count: +$("count").value };
   const url = URL.createObjectURL(await (await get("/notebook", { method: "POST", body: JSON.stringify(wanted) })).blob());
-  download(url, "rebuild-hair.ipynb");
+  download(url, "rebuild-lost-part.ipynb");
   setTimeout(() => URL.revokeObjectURL(url), 60000);
-  say("Saved rebuild-hair.ipynb. Import it on Kaggle.");
+  say("Saved rebuild-lost-part.ipynb. Import it on Kaggle.");
 });
 $("versionsFile").onchange = () => {
   const file = $("versionsFile").files[0];
@@ -936,7 +947,7 @@ function pickVersion(n) {
     await get("/pick", { method: "POST", body: JSON.stringify({ version: n }) });
     versions.picked = n;
     await loadPick();
-    say(n ? `Version ${n} is in the painting. Drag the line to compare.` : "Kept the original hair.");
+    say(n ? `Version ${n} is in the painting. Drag the line to compare.` : "Kept the original.");
   });
 }
 let hasRepair = false;  // whether anything but the hair was repaired
