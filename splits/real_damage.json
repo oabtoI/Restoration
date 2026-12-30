@@ -1,0 +1,661 @@
+{
+ "use": "Testing only. Never train on these.",
+ "paintings": [
+  {
+   "id": "doctor",
+   "title": "Dr. Ancus Marcius Hoffar",
+   "artist": "Unidentified",
+   "date": "ca. 1840",
+   "medium": "oil on canvas mounted on paperboard",
+   "museum": "Smithsonian American Art Museum",
+   "page": "https://americanart.si.edu/collections/search/artwork/?id=24764",
+   "image": "https://smithsonian-open-access.s3-us-west-2.amazonaws.com/media/saam/SAAM-1980.30.2_1.jpg",
+   "licence": "CC0 1.0",
+   "damage": "chipped paint along every edge, scattered losses, worn background",
+   "sha256": "7d4e24bfc0b0672677da6ab38f0862d459a0c578a1b44d2d1c9ff49f835fd251",
+   "leave": [
+    {
+     "why": "healthy face",
+     "corners": [[0.38, 0.14], [0.6, 0.14], [0.62, 0.33], [0.53, 0.42], [0.42, 0.38]]
+    },
+    {
+     "why": "healthy shirt and cross",
+     "corners": [[0.41, 0.49], [0.64, 0.49], [0.57, 0.78]]
+    }
+   ]
+  },
+  {
+   "id": "boy",
+   "title": "Portrait of a Boy",
+   "artist": "Charles T. Webber, born Cayuga Lake, NY 1825-died Cincinnati, OH 1911",
+   "date": "1868",
+   "medium": "oil on canvas",
+   "museum": "Smithsonian American Art Museum",
+   "page": "https://americanart.si.edu/collections/search/artwork/?id=27015",
+   "image": "https://smithsonian-open-access.s3-us-west-2.amazonaws.com/media/saam/SAAM-1975.41.1_1.jpg",
+   "licence": "CC0 1.0",
+   "damage": "wide drying cracks all over the background and coat",
+   "sha256": "6580fe773ba97fb5539d55d22ca31653364529a7560ddb43fec7949107d61389",
+   "leave": [
+    {
+     "why": "healthy face",
+     "corners": [[0.33, 0.13], [0.6, 0.13], [0.66, 0.3], [0.62, 0.5], [0.45, 0.57], [0.32, 0.45], [0.3, 0.3]]
+    }
+   ]
+  },
+  {
+   "id": "oval-man",
+   "title": "Portrait of a Man",
+   "artist": "Unidentified",
+   "date": "ca. 1835",
+   "medium": "oil on canvas",
+   "museum": "Smithsonian American Art Museum",
+   "page": "https://americanart.si.edu/collections/search/artwork/?id=25096",
+   "image": "https://smithsonian-open-access.s3-us-west-2.amazonaws.com/media/saam/SAAM-1975.41.2_1.jpg",
+   "licence": "CC0 1.0",
+   "damage": "fine cracks all over, worn canvas showing in the face, scraped rim",
+   "sha256": "f3a870f7386381cbc349b42608848f2bbde4724b6f5cf0a6cd469b03c1cd5b50",
+   "leave": [
+    {
+     "why": "behind the painting",
+     "corners": [[0, 0], [0.4, 0], [0.16, 0.12], [0.03, 0.3], [0, 0.45]]
+    },
+    {
+     "why": "behind the painting",
+     "corners": [[1, 0], [0.62, 0], [0.84, 0.12], [0.97, 0.3], [1, 0.45]]
+    },
+    {
+     "why": "behind the painting",
+     "corners": [[0, 1], [0.4, 1], [0.16, 0.88], [0.03, 0.7], [0, 0.55]]
+    },
+    {
+     "why": "behind the painting",
+     "corners": [[1, 1], [0.62, 1], [0.84, 0.88], [0.97, 0.7], [1, 0.55]]
+    },
+    {
+     "why": "behind the painting",
+     "corners": [[0, 0.98], [1, 0.98], [1, 1], [0, 1]]
+    },
+    {
+     "why": "healthy face",
+     "corners": [[0.32, 0.2], [0.62, 0.2], [0.66, 0.42], [0.45, 0.6], [0.33, 0.5]]
+    }
+   ]
+  },
+  {
+   "id": "young-artist",
+   "title": "Portrait of the Artist, Age 23",
+   "artist": "William Edgar Marshall, born New York City 1837-died New York City 1906",
+   "date": "ca. 1860",
+   "medium": "oil on canvas",
+   "museum": "Smithsonian American Art Museum",
+   "page": "https://americanart.si.edu/collections/search/artwork/?id=16343",
+   "image": "https://smithsonian-open-access.s3-us-west-2.amazonaws.com/media/saam/SAAM-1909.7.43_1.jpg",
+   "licence": "CC0 1.0",
+   "damage": "dark paint worn off in streaks across the background",
+   "sha256": "60739332bd91221f85e7d83a599e804e1df0ff4c30d273b815788df6201cb4fc",
+   "leave": [
+    {
+     "why": "healthy face",
+     "corners": [[0.33, 0.18], [0.52, 0.18], [0.6, 0.34], [0.48, 0.45], [0.37, 0.45], [0.33, 0.3]]
+    }
+   ]
+  },
+  {
+   "id": "green-shirt",
+   "title": "Edward Meyer Kern?",
+   "artist": "Unidentified",
+   "date": "ca. 1850",
+   "medium": "oil on canvas mounted on linen",
+   "museum": "Smithsonian American Art Museum",
+   "page": "https://americanart.si.edu/collections/search/artwork/?id=25051",
+   "image": "https://smithsonian-open-access.s3-us-west-2.amazonaws.com/media/saam/SAAM-1979.5.3_1.jpg",
+   "licence": "CC0 1.0",
+   "damage": "yellowed varnish, crease lines from the stretcher, worn edges",
+   "sha256": "15d4880c7abed13a59e166d485b98c96d284fcc577512d2c85bd9ad42fd3a96a",
+   "leave": [
+    {
+     "why": "healthy face",
+     "corners": [[0.36, 0.18], [0.55, 0.18], [0.55, 0.42], [0.44, 0.47], [0.34, 0.4]]
+    },
+    {
+     "why": "painted pocket and hand",
+     "corners": [[0.31, 0.76], [0.41, 0.76], [0.41, 0.84], [0.31, 0.84]]
+    },
+    {
+     "why": "painted tie",
+     "corners": [[0.47, 0.53], [0.55, 0.53], [0.55, 0.6], [0.47, 0.6]]
+    }
+   ]
+  },
+  {
+   "id": "warrior",
+   "title": "Aúh-ka-nah-paw-wáh, Earth Standing, an Old and Valiant Warrior",
+   "artist": "George Catlin, born Wilkes-Barre, PA 1796-died Jersey City, NJ 1872",
+   "date": "1831",
+   "medium": "oil on canvas",
+   "museum": "Smithsonian American Art Museum",
+   "page": "https://americanart.si.edu/collections/search/artwork/?id=4046",
+   "image": "https://smithsonian-open-access.s3-us-west-2.amazonaws.com/media/saam/SAAM-1985.66.227_1.jpg",
+   "licence": "CC0 1.0",
+   "damage": "small flakes missing all over, a white bloom on dark areas",
+   "sha256": "95caf8772bd9b944a3b5c3292a1c22f9de66534ebe62fce358bc011571353572",
+   "leave": [
+    {
+     "why": "healthy eyes",
+     "corners": [[0.4, 0.27], [0.7, 0.27], [0.7, 0.36], [0.4, 0.36]]
+    },
+    {
+     "why": "healthy nose and mouth",
+     "corners": [[0.46, 0.36], [0.64, 0.36], [0.64, 0.47], [0.46, 0.47]]
+    },
+    {
+     "why": "painted medal and beads",
+     "corners": [[0.46, 0.72], [0.69, 0.72], [0.69, 0.96], [0.46, 0.96]]
+    }
+   ]
+  },
+  {
+   "id": "walter",
+   "title": "Walter Shirlaw",
+   "artist": "Frank Duveneck, born Covington, KY 1848-died Cincinnati, OH 1919",
+   "date": "ca. 1873",
+   "medium": "oil on canvas",
+   "museum": "Smithsonian American Art Museum",
+   "page": "https://americanart.si.edu/collections/search/artwork/?id=7655",
+   "image": "https://smithsonian-open-access.s3-us-west-2.amazonaws.com/media/saam/SAAM-1913.11.5_2.jpg",
+   "licence": "CC0 1.0",
+   "damage": "fine cracks, scratches, worn lower edge",
+   "sha256": "0f304bcbf01a3a67d7b9f54139831613ec04aa3ab068a7f8b6cd00acb64b2c03",
+   "leave": [
+    {
+     "why": "healthy face",
+     "corners": [[0.43, 0.16], [0.7, 0.16], [0.72, 0.4], [0.58, 0.56], [0.42, 0.45]]
+    },
+    {
+     "why": "painted white shirt",
+     "corners": [[0.42, 0.74], [0.55, 0.74], [0.55, 0.95], [0.42, 0.95]]
+    }
+   ]
+  },
+  {
+   "id": "stable",
+   "title": "The Stable",
+   "artist": "Albert Pinkham Ryder, born New Bedford, MA 1847-died New York City 1917",
+   "date": "ca. 1875",
+   "medium": "oil on canvas",
+   "museum": "Smithsonian American Art Museum",
+   "page": "https://americanart.si.edu/collections/search/artwork/?id=114097",
+   "image": "https://smithsonian-open-access.s3-us-west-2.amazonaws.com/media/saam/SAAM-2020.20.241_1.jpg",
+   "licence": "CC0 1.0",
+   "damage": "cracks all over, white losses along the edges, very dark varnish",
+   "sha256": "94acc1d626ed42b2511b2dbd7c440400e8e46761709cca4594e652ce4a130b19",
+   "leave": [
+    {
+     "why": "painted white horse",
+     "corners": [[0.34, 0.42], [0.53, 0.42], [0.51, 0.8], [0.41, 0.8]]
+    }
+   ]
+  },
+  {
+   "id": "anthony",
+   "title": "St. Anthony with the Christ Child",
+   "artist": "",
+   "date": "ca. 1825-1840",
+   "medium": "water-based paint on wood panel",
+   "museum": "Smithsonian American Art Museum",
+   "page": "https://americanart.si.edu/collections/search/artwork/?id=633",
+   "image": "https://smithsonian-open-access.s3-us-west-2.amazonaws.com/media/saam/SAAM-1986.65.97_1.jpg",
+   "licence": "CC0 1.0",
+   "damage": "paint flaked off in patches, worn all over",
+   "sha256": "7c7578fdd35b8adba51f87dae09318f33fcd8942818658f66856bfeb47fadb1e",
+   "leave": [
+    {
+     "why": "behind the painting",
+     "corners": [[0, 0], [1, 0], [1, 0.07], [0, 0.07]]
+    },
+    {
+     "why": "behind the painting",
+     "corners": [[0, 0.935], [1, 0.935], [1, 1], [0, 1]]
+    },
+    {
+     "why": "behind the painting",
+     "corners": [[0, 0.07], [0.055, 0.07], [0.055, 0.935], [0, 0.935]]
+    },
+    {
+     "why": "behind the painting",
+     "corners": [[0.9, 0.07], [1, 0.07], [1, 0.935], [0.9, 0.935]]
+    },
+    {
+     "why": "healthy faces",
+     "corners": [[0.3, 0.2], [0.56, 0.2], [0.56, 0.4], [0.3, 0.4]]
+    }
+   ]
+  },
+  {
+   "id": "angels",
+   "title": "Nuestra Señora de los Desamparados (Our Lady of the Forsaken)",
+   "artist": "Spanish Painter",
+   "date": "18th century",
+   "medium": "Oil on canvas (relined)",
+   "museum": "The Metropolitan Museum of Art",
+   "page": "https://www.metmuseum.org/art/collection/search/236111",
+   "image": "https://storage.googleapis.com/gcs-public-data--met/236111/0.jpg",
+   "licence": "CC0 1.0",
+   "damage": "rubbed canvas threads, scratches, worn edges",
+   "sha256": "399c65f686fda0d690022dee8239e45ad115354c005e5d37b2b51c738d3a1e00",
+   "leave": [
+    {
+     "why": "behind the painting",
+     "corners": [[0, 0], [0.035, 0], [0.035, 1], [0, 1]]
+    },
+    {
+     "why": "behind the painting",
+     "corners": [[0.968, 0], [1, 0], [1, 1], [0.968, 1]]
+    },
+    {
+     "why": "behind the painting",
+     "corners": [[0, 0.985], [1, 0.985], [1, 1], [0, 1]]
+    },
+    {
+     "why": "healthy faces",
+     "corners": [[0.17, 0.08], [0.29, 0.08], [0.29, 0.19], [0.17, 0.19]]
+    },
+    {
+     "why": "healthy faces",
+     "corners": [[0.68, 0.1], [0.79, 0.1], [0.79, 0.21], [0.68, 0.21]]
+    },
+    {
+     "why": "healthy faces",
+     "corners": [[0.42, 0.17], [0.54, 0.17], [0.54, 0.28], [0.42, 0.28]]
+    }
+   ]
+  },
+  {
+   "id": "lucy",
+   "title": "Saint Lucy",
+   "artist": "",
+   "date": "18th century",
+   "medium": "Oil on canvas (relined)",
+   "museum": "The Metropolitan Museum of Art",
+   "page": "https://www.metmuseum.org/art/collection/search/232204",
+   "image": "https://storage.googleapis.com/gcs-public-data--met/232204/0.jpg",
+   "licence": "CC0 1.0",
+   "damage": "losses near the lower edge, scratches, faint stains",
+   "sha256": "d04c738668d4ea7b88a7e0e98914b0e5da584d7829f211f4bb2116c7c9aa6759",
+   "leave": [
+    {
+     "why": "behind the painting",
+     "corners": [[0, 0], [0.008, 0], [0.008, 1], [0, 1]]
+    },
+    {
+     "why": "behind the painting",
+     "corners": [[0.985, 0], [1, 0], [1, 1], [0.985, 1]]
+    },
+    {
+     "why": "behind the painting",
+     "corners": [[0, 0], [1, 0], [1, 0.008], [0, 0.008]]
+    },
+    {
+     "why": "healthy face",
+     "corners": [[0.41, 0.1], [0.58, 0.1], [0.58, 0.22], [0.41, 0.22]]
+    },
+    {
+     "why": "painted gold flowers",
+     "corners": [[0.15, 0.25], [0.85, 0.25], [0.85, 0.9], [0.15, 0.9]]
+    }
+   ]
+  },
+  {
+   "id": "moonlight",
+   "title": "Moonlight Marine",
+   "artist": "Albert Pinkham Ryder",
+   "date": "1870–90",
+   "medium": "Oil and possibly wax on wood panel",
+   "museum": "The Metropolitan Museum of Art",
+   "page": "https://www.metmuseum.org/art/collection/search/11979",
+   "image": "https://storage.googleapis.com/gcs-public-data--met/11979/0.jpg",
+   "licence": "CC0 1.0",
+   "damage": "wide drying cracks across sky and boats",
+   "sha256": "69f0c8944e47104ba34253b55d485b0b516fa4994bcf1680170acb7c116c6a5f",
+   "leave": [
+    {
+     "why": "frame",
+     "corners": [[0, 0], [1, 0], [1, 0.018], [0, 0.018]]
+    },
+    {
+     "why": "frame",
+     "corners": [[0, 0.968], [1, 0.968], [1, 1], [0, 1]]
+    },
+    {
+     "why": "frame",
+     "corners": [[0, 0.018], [0.018, 0.018], [0.018, 0.968], [0, 0.968]]
+    },
+    {
+     "why": "frame",
+     "corners": [[0.982, 0.018], [1, 0.018], [1, 0.968], [0.982, 0.968]]
+    }
+   ]
+  },
+  {
+   "id": "temple",
+   "title": "The Presentation in the Temple",
+   "artist": "Byzantine Painter",
+   "date": "15th century",
+   "medium": "Tempera on wood, gold ground",
+   "museum": "The Metropolitan Museum of Art",
+   "page": "https://www.metmuseum.org/art/collection/search/435828",
+   "image": "https://storage.googleapis.com/gcs-public-data--met/435828/0.jpg",
+   "licence": "CC0 1.0",
+   "damage": "paint and gold lost along the bottom and edges, dark grime",
+   "sha256": "4f01c03fb49ffa651ebb0b9052cee6bc5964be4c0914b87e4d4b9205992f9cf3",
+   "leave": [
+    {
+     "why": "frame",
+     "corners": [[0, 0], [1, 0], [1, 0.05], [0, 0.05]]
+    },
+    {
+     "why": "frame",
+     "corners": [[0, 0.95], [1, 0.95], [1, 1], [0, 1]]
+    },
+    {
+     "why": "frame",
+     "corners": [[0, 0.05], [0.05, 0.05], [0.05, 0.95], [0, 0.95]]
+    },
+    {
+     "why": "frame",
+     "corners": [[0.945, 0.05], [1, 0.05], [1, 0.95], [0.945, 0.95]]
+    },
+    {
+     "why": "painted halo and face",
+     "corners": [[0.13, 0.39], [0.245, 0.39], [0.245, 0.49], [0.13, 0.49]]
+    },
+    {
+     "why": "painted scroll",
+     "corners": [[0.36, 0.59], [0.43, 0.59], [0.43, 0.72], [0.36, 0.72]]
+    }
+   ]
+  },
+  {
+   "id": "bishop",
+   "title": "Saint Louis of Toulouse",
+   "artist": "Cosmè Tura (Cosimo di Domenico di Bonaventura)",
+   "date": "1484?",
+   "medium": "Tempera on canvas, stretched over wood, transferred from wood, gold ground",
+   "museum": "The Metropolitan Museum of Art",
+   "page": "https://www.metmuseum.org/art/collection/search/437850",
+   "image": "https://storage.googleapis.com/gcs-public-data--met/437850/0.jpg",
+   "licence": "CC0 1.0",
+   "damage": "blue paint lost from the background around the figure, worn throughout",
+   "sha256": "2f328cb7f941096e120504bebe98ed9b4e0c4e5cbdaf55bde598259933d81fdd",
+   "leave": [
+    {
+     "why": "healthy figure and gold ground",
+     "corners": [[0.13, 0.2], [0.3, 0.03], [0.7, 0.03], [0.87, 0.2], [0.87, 0.975], [0.13, 0.975]]
+    }
+   ]
+  },
+  {
+   "id": "guadalupe",
+   "title": "Our Lady of Guadalupe",
+   "artist": "Pedro Antonio Fresquís, born 1749-died 1831",
+   "date": "ca. 1780-1830",
+   "medium": "water-based paint on wood",
+   "museum": "Smithsonian American Art Museum",
+   "page": "https://americanart.si.edu/collections/search/artwork/?id=8646",
+   "image": "https://smithsonian-open-access.s3-us-west-2.amazonaws.com/media/saam/SAAM-1986.65.113_1.jpg",
+   "licence": "CC0 1.0",
+   "damage": "a long split in the wood, cracks and worn paint across the pale ground",
+   "sha256": "98ff7bc5c76f895379cbb9652f3256157a8ae5d46676626e3ce58bce46efb8ba",
+   "leave": [
+    {
+     "why": "behind the painting",
+     "corners": [[0, 0], [1, 0], [1, 0.02], [0, 0.02]]
+    },
+    {
+     "why": "behind the painting",
+     "corners": [[0, 0.955], [1, 0.955], [1, 1], [0, 1]]
+    },
+    {
+     "why": "behind the painting",
+     "corners": [[0, 0.02], [0.085, 0.02], [0.085, 0.955], [0, 0.955]]
+    },
+    {
+     "why": "behind the painting",
+     "corners": [[0.93, 0.02], [1, 0.02], [1, 0.955], [0.93, 0.955]]
+    },
+    {
+     "why": "behind the painting",
+     "corners": [[0, 0], [0.14, 0], [0.14, 0.215], [0, 0.215]]
+    },
+    {
+     "why": "behind the painting",
+     "corners": [[0.86, 0], [1, 0], [1, 0.215], [0.86, 0.215]]
+    },
+    {
+     "why": "healthy face",
+     "corners": [[0.42, 0.25], [0.56, 0.25], [0.56, 0.35], [0.42, 0.35]]
+    },
+    {
+     "why": "painted flowers",
+     "corners": [[0.23, 0.1], [0.34, 0.1], [0.34, 0.17], [0.23, 0.17]]
+    },
+    {
+     "why": "painted flowers",
+     "corners": [[0.7, 0.1], [0.8, 0.1], [0.8, 0.17], [0.7, 0.17]]
+    },
+    {
+     "why": "painted flowers",
+     "corners": [[0.14, 0.82], [0.31, 0.82], [0.31, 0.92], [0.14, 0.92]]
+    },
+    {
+     "why": "painted flowers",
+     "corners": [[0.7, 0.82], [0.88, 0.82], [0.88, 0.92], [0.7, 0.92]]
+    },
+    {
+     "why": "painted flowers",
+     "corners": [[0.8, 0.27], [0.88, 0.27], [0.88, 0.33], [0.8, 0.33]]
+    }
+   ]
+  },
+  {
+   "id": "george",
+   "title": "Saint George",
+   "artist": "Russian Painter",
+   "date": "16th century",
+   "medium": "Tempera on wood",
+   "museum": "The Metropolitan Museum of Art",
+   "page": "https://www.metmuseum.org/art/collection/search/437558",
+   "image": "https://storage.googleapis.com/gcs-public-data--met/437558/0.jpg",
+   "licence": "CC0 1.0",
+   "damage": "cracks all over the white ground, in a small low-quality photo",
+   "sha256": "12f597a046a0d790916b4b069ccd4f9609660d8f49658c95115e5881b3be7b67",
+   "leave": [
+    {
+     "why": "plain border",
+     "corners": [[0, 0], [1, 0], [1, 0.078], [0, 0.078]]
+    },
+    {
+     "why": "plain border",
+     "corners": [[0, 0.93], [1, 0.93], [1, 1], [0, 1]]
+    },
+    {
+     "why": "plain border",
+     "corners": [[0, 0.078], [0.085, 0.078], [0.085, 0.93], [0, 0.93]]
+    },
+    {
+     "why": "plain border",
+     "corners": [[0.915, 0.078], [1, 0.078], [1, 0.93], [0.915, 0.93]]
+    },
+    {
+     "why": "painted cloak",
+     "corners": [[0.25, 0.25], [0.47, 0.25], [0.45, 0.42], [0.25, 0.45]]
+    },
+    {
+     "why": "painted face",
+     "corners": [[0.55, 0.2], [0.68, 0.2], [0.68, 0.3], [0.55, 0.3]]
+    }
+   ]
+  },
+  {
+   "id": "tobias",
+   "title": "The Archangel Raphael and Tobias",
+   "artist": "Neri di Bicci",
+   "date": "possibly 1457–63",
+   "medium": "Tempera and gold on wood",
+   "museum": "The Metropolitan Museum of Art",
+   "page": "https://www.metmuseum.org/art/collection/search/459014",
+   "image": "https://storage.googleapis.com/gcs-public-data--met/459014/0.jpg",
+   "licence": "CC0 1.0",
+   "damage": "paint worn off the sky and ground, dark grime",
+   "sha256": "9d68ab4814c64a4bd87e39602bec5297aeba888820d9997b5be8a1f82ffaf4ed",
+   "leave": [
+    {
+     "why": "frame and wall",
+     "corners": [[0, 0], [1, 0], [1, 0.095], [0, 0.095]]
+    },
+    {
+     "why": "frame and wall",
+     "corners": [[0, 0.91], [1, 0.91], [1, 1], [0, 1]]
+    },
+    {
+     "why": "frame and wall",
+     "corners": [[0, 0.095], [0.08, 0.095], [0.08, 0.91], [0, 0.91]]
+    },
+    {
+     "why": "frame and wall",
+     "corners": [[0.91, 0.095], [1, 0.095], [1, 0.91], [0.91, 0.91]]
+    },
+    {
+     "why": "healthy faces",
+     "corners": [[0.38, 0.2], [0.65, 0.2], [0.65, 0.4], [0.38, 0.4]]
+    },
+    {
+     "why": "painted fish",
+     "corners": [[0.52, 0.6], [0.8, 0.6], [0.8, 0.7], [0.52, 0.7]]
+    }
+   ]
+  },
+  {
+   "id": "entombment",
+   "title": "The Entombment",
+   "artist": "Master of Forlì",
+   "date": "first half 14th century",
+   "medium": "Tempera on wood, gold ground",
+   "museum": "The Metropolitan Museum of Art",
+   "page": "https://www.metmuseum.org/art/collection/search/459022",
+   "image": "https://storage.googleapis.com/gcs-public-data--met/459022/0.jpg",
+   "licence": "CC0 1.0",
+   "damage": "missing paint down to the pale ground in the lower half, worn gold",
+   "sha256": "d8d5c15bc309a7c0d759072781a7e57a396c42fda0c8d0859abdc62f31e780dd",
+   "leave": [
+    {
+     "why": "wall",
+     "corners": [[0, 0], [1, 0], [1, 0.078], [0, 0.078]]
+    },
+    {
+     "why": "wall",
+     "corners": [[0, 0.945], [1, 0.945], [1, 1], [0, 1]]
+    },
+    {
+     "why": "wall",
+     "corners": [[0, 0.078], [0.14, 0.078], [0.14, 0.945], [0, 0.945]]
+    },
+    {
+     "why": "wall",
+     "corners": [[0.88, 0.078], [1, 0.078], [1, 0.945], [0.88, 0.945]]
+    }
+   ]
+  },
+  {
+   "id": "youth",
+   "title": "Portrait of a Youth with a Surgical Cut in one Eye",
+   "artist": "",
+   "date": "A.D. 190–210",
+   "medium": "Encaustic paint on limewood",
+   "museum": "The Metropolitan Museum of Art",
+   "page": "https://www.metmuseum.org/art/collection/search/547768",
+   "image": "https://storage.googleapis.com/gcs-public-data--met/547768/0.jpg",
+   "licence": "CC0 1.0",
+   "damage": "paint lost around the edges and in streaks across the background",
+   "sha256": "78f9e7e4ba214ed027a327f60b48052960f3d3296501b1bf89c72450de36f18b",
+   "leave": [
+    {
+     "why": "behind the painting",
+     "corners": [[0, 0], [0.1, 0], [0.1, 1], [0, 1]]
+    },
+    {
+     "why": "behind the painting",
+     "corners": [[0.9, 0], [1, 0], [1, 1], [0.9, 1]]
+    },
+    {
+     "why": "behind the painting",
+     "corners": [[0, 0], [1, 0], [1, 0.045], [0, 0.045]]
+    },
+    {
+     "why": "behind the painting",
+     "corners": [[0, 0.955], [1, 0.955], [1, 1], [0, 1]]
+    },
+    {
+     "why": "behind the painting",
+     "corners": [[0, 0], [0.18, 0], [0.18, 0.12], [0, 0.12]]
+    },
+    {
+     "why": "behind the painting",
+     "corners": [[0.8, 0], [1, 0], [1, 0.12], [0.8, 0.12]]
+    },
+    {
+     "why": "healthy eyes",
+     "corners": [[0.34, 0.38], [0.72, 0.38], [0.72, 0.44], [0.34, 0.44]]
+    }
+   ]
+  },
+  {
+   "id": "elderly-lady",
+   "title": "Portrait of an elderly lady with a gold wreath",
+   "artist": "",
+   "date": "A.D. 100–125",
+   "medium": "Encaustic, limewood",
+   "museum": "The Metropolitan Museum of Art",
+   "page": "https://www.metmuseum.org/art/collection/search/547859",
+   "image": "https://storage.googleapis.com/gcs-public-data--met/547859/0.jpg",
+   "licence": "CC0 1.0",
+   "damage": "paint lost at both lower corners, dark stains, splits in the wood",
+   "sha256": "fa475d33fd8d012f9ff3f7d5ff183376e226151cb47e07c7edd437bba4ef0f6f",
+   "leave": [
+    {
+     "why": "behind the painting",
+     "corners": [[0, 0], [0.04, 0], [0.04, 1], [0, 1]]
+    },
+    {
+     "why": "behind the painting",
+     "corners": [[0.945, 0], [1, 0], [1, 1], [0.945, 1]]
+    },
+    {
+     "why": "behind the painting",
+     "corners": [[0, 0], [1, 0], [1, 0.014], [0, 0.014]]
+    },
+    {
+     "why": "behind the painting",
+     "corners": [[0, 0.97], [1, 0.97], [1, 1], [0, 1]]
+    },
+    {
+     "why": "healthy eyes",
+     "corners": [[0.3, 0.29], [0.68, 0.29], [0.68, 0.36], [0.3, 0.36]]
+    },
+    {
+     "why": "painted gold wreath",
+     "corners": [[0.3, 0.08], [0.8, 0.1], [0.87, 0.37], [0.77, 0.37], [0.72, 0.2], [0.32, 0.15]]
+    },
+    {
+     "why": "painted earrings",
+     "corners": [[0.22, 0.39], [0.28, 0.39], [0.28, 0.48], [0.22, 0.48]]
+    },
+    {
+     "why": "painted earrings",
+     "corners": [[0.72, 0.39], [0.78, 0.39], [0.78, 0.48], [0.72, 0.48]]
+    }
+   ]
+  }
+ ]
+}

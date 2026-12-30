@@ -1,0 +1,189 @@
+{
+ "paintings": 49,
+ "careful": {
+  "marks": 6358,
+  "wrong if everything is approved": 0.4598,
+  "damage score alone, ranking": 0.6971,
+  "after reviewing whole paintings": {
+   "3": {
+    "ranking": 0.7062,
+    "wrong": 0.3844
+   },
+   "5": {
+    "ranking": 0.7138,
+    "wrong": 0.3771
+   },
+   "10": {
+    "ranking": 0.7353,
+    "wrong": 0.349
+   },
+   "20": {
+    "ranking": 0.7546,
+    "wrong": 0.3332
+   },
+   "35": {
+    "ranking": 0.7599,
+    "wrong": 0.3121
+   }
+  },
+  "after answering marks on the painting": {
+   "0": {
+    "ranking": 0.7482,
+    "wrong": 0.3168
+   },
+   "5": {
+    "ranking": 0.782,
+    "wrong": 0.2174
+   },
+   "10": {
+    "ranking": 0.804,
+    "wrong": 0.197
+   },
+   "20": {
+    "ranking": 0.8193,
+    "wrong": 0.1836
+   },
+   "40": {
+    "ranking": 0.8464,
+    "wrong": 0.1573
+   }
+  },
+  "if every suggestion is accepted": {
+   "0": {
+    "damage repaired": 0.9844,
+    "healthy repainted": 0.8778
+   },
+   "5": {
+    "damage repaired": 0.9486,
+    "healthy repainted": 0.7368
+   },
+   "10": {
+    "damage repaired": 0.9487,
+    "healthy repainted": 0.6893
+   },
+   "20": {
+    "damage repaired": 0.9484,
+    "healthy repainted": 0.6396
+   },
+   "40": {
+    "damage repaired": 0.9611,
+    "healthy repainted": 0.5705
+   }
+  },
+  "someone who leaves cracks alone": {
+   "0": {
+    "ranking": 0.726,
+    "wrong": 0.3592
+   },
+   "1": {
+    "ranking": 0.7467,
+    "wrong": 0.3121
+   },
+   "3": {
+    "ranking": 0.7611,
+    "wrong": 0.3133
+   },
+   "5": {
+    "ranking": 0.7737,
+    "wrong": 0.2924
+   },
+   "10": {
+    "ranking": 0.7898,
+    "wrong": 0.2788
+   }
+  }
+ },
+ "thorough": {
+  "marks": 7946,
+  "wrong if everything is approved": 0.6609,
+  "damage score alone, ranking": 0.6924,
+  "after reviewing whole paintings": {
+   "3": {
+    "ranking": 0.714,
+    "wrong": 0.3235
+   },
+   "5": {
+    "ranking": 0.7384,
+    "wrong": 0.3027
+   },
+   "10": {
+    "ranking": 0.7575,
+    "wrong": 0.2888
+   },
+   "20": {
+    "ranking": 0.7705,
+    "wrong": 0.2727
+   },
+   "35": {
+    "ranking": 0.7719,
+    "wrong": 0.2608
+   }
+  },
+  "after answering marks on the painting": {
+   "0": {
+    "ranking": 0.7578,
+    "wrong": 0.2757
+   },
+   "5": {
+    "ranking": 0.7741,
+    "wrong": 0.235
+   },
+   "10": {
+    "ranking": 0.7865,
+    "wrong": 0.218
+   },
+   "20": {
+    "ranking": 0.8031,
+    "wrong": 0.2017
+   },
+   "40": {
+    "ranking": 0.8261,
+    "wrong": 0.1865
+   }
+  },
+  "if every suggestion is accepted": {
+   "0": {
+    "damage repaired": 0.9421,
+    "healthy repainted": 0.7246
+   },
+   "5": {
+    "damage repaired": 0.8995,
+    "healthy repainted": 0.644
+   },
+   "10": {
+    "damage repaired": 0.8813,
+    "healthy repainted": 0.6178
+   },
+   "20": {
+    "damage repaired": 0.902,
+    "healthy repainted": 0.6012
+   },
+   "40": {
+    "damage repaired": 0.9052,
+    "healthy repainted": 0.5595
+   }
+  },
+  "someone who leaves cracks alone": {
+   "0": {
+    "ranking": 0.724,
+    "wrong": 0.2517
+   },
+   "1": {
+    "ranking": 0.7097,
+    "wrong": 0.2186
+   },
+   "3": {
+    "ranking": 0.7256,
+    "wrong": 0.2046
+   },
+   "5": {
+    "ranking": 0.7378,
+    "wrong": 0.1915
+   },
+   "10": {
+    "ranking": 0.765,
+    "wrong": 0.1821
+   }
+  }
+ }
+}

@@ -52,6 +52,18 @@ def choose_cutoff(tables: list[np.ndarray], output: str) -> int:
     return choose({"": np.stack(tables)}, output)[1]
 
 
+def sensitive_cutoff(tables: list[np.ndarray], output: str) -> int:
+    """The cut-off with the best average F2, which counts a miss as worse than a false alarm."""
+    curves = []
+    for table in tables:
+        damaged, healthy = split_table(table, output)
+        if damaged.sum():
+            found = damaged[::-1].cumsum()[::-1]
+            flagged = found + healthy[::-1].cumsum()[::-1]
+            curves.append(5 * found / (flagged + 4 * damaged.sum()))
+    return int(np.mean(curves, axis=0).argmax()) if curves else BINS // 2
+
+
 def gain(before: dict, after: dict, score: str = "f1") -> tuple[float, float, float]:
     """Average gain on the same paintings, with a 95% range."""
     ids = [i for i, row in before["paintings"].items() if row["f1"] is not None]

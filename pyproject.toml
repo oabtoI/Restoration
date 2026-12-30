@@ -11,27 +11,35 @@ dependencies = [
     "certifi",
     "huggingface_hub>=0.24",
     "numpy>=1.24",
-    "opencv-python-headless>=4.8",
+    "opencv-python-headless>=5.0",
     "pillow>=9.5",
     "pyarrow>=14",
     "scipy>=1.10",
 ]
 
 [project.optional-dependencies]
-model = ["torch>=2.4", "transformers>=4.45"]
+model = ["torch>=2.4", "transformers>=4.56"]
 dev = ["pytest>=8", "ruff>=0.6"]
+learn = ["scikit-learn>=1.5"]
+# Then `pip install --no-deps "mflux==0.25.0"`: its own list holds much that the painter never uses.
+mac = [
+    "filelock", "huggingface_hub>=1.1.6", "mlx>=0.32,<0.33", "piexif", "platformdirs", "pyyaml",
+    "regex", "tokenizers", "toml", "torch>=2.6", "tqdm", "transformers>=5",
+]
+style = ["accelerate>=1.1", "diffusers>=0.44", "torch>=2.6", "transformers>=5"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-restoration = ["marking/*.html"]
+restoration = ["marking/*.html", "app/*.html", "app/weights/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 100
+extend-exclude = ["*.ipynb"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
