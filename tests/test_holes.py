@@ -2,7 +2,7 @@ import cv2
 import numpy as np
 import pytest
 
-from restoration.style.holes import SENTENCE, fill_and_paint, fill_holes, fill_parts, join
+from restoration.style.holes import SENTENCE, fill_and_paint, fill_holes, fill_parts, join, lean
 
 
 def _average(photo, holes):
@@ -127,3 +127,13 @@ def test_a_loss_that_is_not_chosen_stays_with_lama(scene):
         photo, holes, [], _average, painter, choose=lambda _, lost: np.zeros_like(lost)
     )
     np.testing.assert_array_equal(result.picture, _average(photo, holes))
+
+
+def test_broad_tones_lean_towards_the_first_fill_and_shapes_stay(scene):
+    photo, holes = scene
+    painted, first = np.full_like(photo, 180), np.full_like(photo, 100)
+    painted[79:81] = 40  # a thin dark stroke
+    result = lean(painted, first, holes)
+    assert 130 < result[70, 100, 0] < 155
+    assert result[70, 100, 0] - result[80, 100, 0] > 100
+    np.testing.assert_array_equal(result[~holes], painted[~holes])

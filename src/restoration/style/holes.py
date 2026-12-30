@@ -25,6 +25,8 @@ SENTENCE = (
 )
 NEAR = (0.002, 0.006, 0.014, 0.032)  # how far colours are carried, as shares of the longest side
 WORN = 0.3  # inside an outline, count paint as lost where this share of its surroundings is
+TONES = 0.1  # how broad the tones taken from LaMa are, as a share of the loss's width
+LEAN = 0.5  # how far they are followed. LaMa blurs shapes, but gets colours right more often
 MOST = 60  # a larger difference in colour is an edge that has moved, not a wrong tone
 
 
@@ -59,7 +61,8 @@ def fill_holes(
     whole[view] = cv2.resize(painted, (width, height), interpolation=way)
     result = photo.copy()
     tones = None if own is None else own[view]
-    result[view] = join(photo[view], whole[view], holes[view], tones)
+    joined = join(photo[view], whole[view], holes[view], tones)
+    result[view] = lean(joined, first[view], holes[view])
     return Rebuilt(result, holes.copy())
 
 
@@ -86,6 +89,21 @@ def join(
     edge = (2 * cv2.GaussianBlur(holes.astype(np.float32), (0, 0), 0.8)).clip(0, 1) * holes
     mixed = old * (1 - edge[..., None]) + (new + shift) * edge[..., None]
     return np.where(holes[..., None], mixed.clip(0, 255).round(), old).astype(np.uint8)
+
+
+def lean(painted: np.ndarray, first: np.ndarray, holes: np.ndarray) -> np.ndarray:
+    """Move the broad tones inside the holes part of the way to those of `first`.
+
+    The model likes bright, warm, glossy paint. Its shapes stay, because only broad tones move.
+    """
+    if not holes.any():
+        return painted.copy()
+    size = max(1.0, TONES * float(np.sqrt(holes.sum())))
+    inside = holes.astype(np.float32)[..., None]
+    weight = np.maximum(cv2.GaussianBlur(inside, (0, 0), size), 1e-4)[..., None]
+    apart = (first.astype(np.float32) - painted) * inside
+    moved = painted + LEAN * cv2.GaussianBlur(apart, (0, 0), size) / weight
+    return np.where(holes[..., None], moved.clip(0, 255).round(), painted).astype(np.uint8)
 
 
 def fill_parts(
