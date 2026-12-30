@@ -33,6 +33,8 @@
   .item button { padding: 2px 10px; font-size: 13.5px; }
   .row.pair { flex-wrap: nowrap; align-items: center; }
   .row.pair button { padding: 4px 9px; font-size: 13px; white-space: nowrap; }
+  .item button[aria-pressed=true] { border-color: #8bb8ff; box-shadow: 0 0 0 1px #8bb8ff; }
+  .item .pair { display: flex; gap: 6px; flex-shrink: 0; }
   .card { margin-top: 10px; padding: 12px; background: #2b2b30; border: 1px solid #45454d; border-radius: 10px; display: flex; flex-direction: column; gap: 10px; }
   .card > div > button { font-size: 13.5px; padding: 6px 12px; }
   input[type=range] { width: 100%; accent-color: #6aa7ff; margin: 6px 0 2px; }
@@ -63,10 +65,25 @@
   <section id="damage" hidden>
     <h2>Suspected damage</h2>
     <p class="quiet" style="margin-bottom:8px">Click a mark to approve it. Only what you approve, shown solid, will be repaired.</p>
+    <div id="suggestBox" class="card" style="margin:0 0 12px" hidden>
+      <p class="quiet" id="suggestText"></p>
+      <div class="row">
+        <button id="suggest"></button>
+        <button id="rejectRest">Reject the rest</button>
+      </div>
+      <label class="quiet"><input type="checkbox" id="learn" checked> Learn from my answers when I press Repair</label>
+      <p class="quiet" id="learnText"></p>
+      <button id="forget" hidden>Forget what it learned</button>
+    </div>
     <div class="row pair" style="margin-bottom:10px" role="group" aria-label="What a click approves">
       <span class="quiet">A click picks</span>
       <button id="byGroup" aria-pressed="true">A group</button>
       <button id="byMark" aria-pressed="false">One mark</button>
+    </div>
+    <div class="row pair" style="margin-bottom:10px" role="group" aria-label="What a click does">
+      <span class="quiet">And</span>
+      <button id="clickApproves" aria-pressed="true">Approves it</button>
+      <button id="clickRejects" aria-pressed="false">Rejects it</button>
     </div>
     <div id="kinds"></div>
     <div class="row" style="margin-top:10px">
@@ -166,6 +183,9 @@ const KINDS = {
   worn_paint: { name: "Worn paint", colour: [255, 154, 213], css: "--worn" },
 };
 let W = 0, H = 0, heldBack = false, marks = [], byId = [], ids = null, added = null, approved = new Set();
+// Marks the person said are not damage. The app learns from both, and `chances` is what it makes of the marks.
+// Only marks in `ownAnswers` teach it now. Learning from its own suggestions would make it ever more sure of itself.
+let rejected = new Set(), ownAnswers = new Set(), rejecting = false, chances = {}, suggestFrom = 1, reviewed = 0, asking = 0;
 let groups = [], groupOf = [], byGroup = true, shownGroup = null;
 // What a person approved with an outline. `repair` says how to repair one, and "fill" (repaint all of it) is the only way so far.
 let areas = [], areaMap = null, nextArea = 1, pending = null, leaveOut = false, outlining = false, clicked = 0;
@@ -259,11 +279,12 @@ addEventListener("drop", event => {
 async function loadMarks(name) {
   const info = await (await get("/marks?level=" + name)).json();
   const map = (await pixels("/map?level=" + name)).data;
-  [W, H] = info.size; level = name; heldBack = info.held_back; approved = new Set(); hovered = 0;
+  [W, H] = info.size; level = name; heldBack = info.held_back; approved = new Set(); rejected = new Set(); ownAnswers = new Set(); chances = {}; hovered = 0;
   marks = info.marks; byId = []; for (const m of marks) byId[m.id] = m;
   groups = info.groups; groupOf = []; shownGroup = null; for (const g of groups) for (const id of g.marks) groupOf[id] = g;
   ids = new Int32Array(W * H);
   for (let i = 0; i < ids.length; i++) ids[i] = map[4 * i] | map[4 * i + 1] << 8 | map[4 * i + 2] << 16;
+  await askSuggestions(); await showLearned();
   return info;
 }
 const plural = (n, thing) => `${n} ${thing}${n === 1 ? "" : "s"}`;
@@ -272,10 +293,27 @@ for (const name of ["careful", "thorough"]) $(name).onclick = () => {
   if (name !== level) work(async () => { await loadMarks(name); view = "marks"; countMarks(); });
 };
 
-function toggleMarks(list) {
-  const every = list.every(id => approved.has(id));
-  for (const id of list) every ? approved.delete(id) : approved.add(id);
+function answer(list, yes, own = true) {
+  // The same answer twice takes it back.
+  const [mine, other] = yes ? [approved, rejected] : [rejected, approved];
+  const every = list.every(id => mine.has(id));
+  for (const id of list) { other.delete(id); every ? mine.delete(id) : mine.add(id); own && !every ? ownAnswers.add(id) : ownAnswers.delete(id); }
   changed();
+}
+async function askSuggestions() {
+  const turn = ++asking;
+  const found = await (await get("/suggest", { method: "POST", body: JSON.stringify({ level, approved: [...approved].filter(id => ownAnswers.has(id)), rejected: [...rejected].filter(id => ownAnswers.has(id)) }) })).json();
+  if (turn === asking) { chances = found.chances; suggestFrom = found.suggest; reviewed = found.reviewed; }
+}
+const unanswered = m => !approved.has(m.id) && !rejected.has(m.id);
+const likely = () => marks.filter(m => unanswered(m) && chances[m.id] >= suggestFrom);
+async function showLearned() {
+  const { paintings, saved, test } = await (await get("/learned")).json();
+  $("learn").disabled = test;
+  $("forget").hidden = !paintings;
+  $("learnText").textContent = test ? "This is one of our test paintings, so nothing is learned from it."
+    : saved ? "Your answers for this painting are saved on this computer."
+    : "Answers and a small copy of the photo are kept on this computer. Reject what isn’t damage too, so it learns both.";
 }
 function groupList(kind, ready) {
   const mine = groups.filter(g => g.kind === kind), list = document.createElement("details");
@@ -288,13 +326,18 @@ function groupList(kind, ready) {
     const name = document.createElement("span");
     name.textContent = `${g.place[0].toUpperCase() + g.place.slice(1)}, ${chosen ? `${chosen} of ` : ""}${plural(g.marks.length, "mark")}`;
     if (byId[g.marks[0]].note) name.textContent += `. ${byId[g.marks[0]].note}`;
-    const button = document.createElement("button");
-    button.textContent = chosen === g.marks.length ? "Reject" : "Approve"; button.disabled = !ready;
-    button.setAttribute("aria-label", `${button.textContent} ${KINDS[kind].name.toLowerCase()}, ${name.textContent}`);
-    button.onclick = () => { focusAfter = [kind, mine.indexOf(g)]; toggleMarks(g.marks); };
+    const pair = document.createElement("div"); pair.className = "pair";
+    for (const [text, yes, set] of [["Approve", true, approved], ["Reject", false, rejected]]) {
+      const button = document.createElement("button");
+      button.textContent = text; button.disabled = !ready;
+      button.setAttribute("aria-pressed", g.marks.every(id => set.has(id)));
+      button.setAttribute("aria-label", `${text} ${KINDS[kind].name.toLowerCase()}, ${name.textContent}`);
+      button.onclick = () => { focusAfter = [kind, 2 * mine.indexOf(g) + !yes]; answer(g.marks, yes); };
+      pair.append(button);
+    }
     const show = on => () => { const next = on ? g : null; if (shownGroup !== next) { shownGroup = next; draw(); } };
     row.onpointerenter = row.onfocusin = show(true); row.onpointerleave = row.onfocusout = show(false);
-    row.append(name, button); list.append(row);
+    row.append(name, pair); list.append(row);
   }
   return list;
 }
@@ -315,9 +358,9 @@ function refresh() {
     const name = document.createElement("span"); name.textContent = k.name;
     const toggle = document.createElement("button");
     const every = all.length > 0 && chosen === all.length;
-    toggle.textContent = every ? "Reject all" : "Approve all";
+    toggle.textContent = every ? "Undo" : "Approve all";
     toggle.disabled = !ready || !all.length;
-    toggle.onclick = () => { for (const m of all) every ? approved.delete(m.id) : approved.add(m.id); changed(); };
+    toggle.onclick = () => { for (const m of all) { rejected.delete(m.id); if (every) { approved.delete(m.id); ownAnswers.delete(m.id); } else { approved.add(m.id); ownAnswers.add(m.id); } } changed(); };
     const count = document.createElement("span"); count.className = "quiet";
     count.textContent = all.length ? `${chosen} of ${all.length} approved` : "None";
     if (kind === "might_be_painted" && all.length) count.textContent += ". These look like brushstrokes or patterns the artist painted. Look closely, and approve only what is damage.";
@@ -332,7 +375,7 @@ function refresh() {
     const [kind, n] = focusAfter; focusAfter = null;
     $("kinds").querySelectorAll(`[data-kind=${kind}] .item button`)[n]?.focus();
   }
-  refreshAreas(ready);
+  refreshAreas(ready); refreshSuggestions(ready);
   const some = areas.length || marks.some(m => approved.has(m.id)) || (added && added.includes(1));
   $("repair").disabled = !ready || !some;
   $("amountBox").hidden = !marks.some(m => m.kind === "worn_paint" && approved.has(m.id));
@@ -340,19 +383,36 @@ function refresh() {
   $("save").disabled = !ready;
   $("levelText").textContent = level === "careful"
     ? "Fewest false alarms. Best for a painting in good condition."
-    : "Finds more, with more false alarms. Best for a badly damaged painting. Switching clears what you approved.";
+    : "Finds more, with more false alarms. Best for a badly damaged painting. Switching clears your answers.";
   $("showCompare").disabled = !after && !+$("varnish").value;
   $("showChanges").disabled = !changes;
   $("saveMap").disabled = !ready || !changes;
   $("saveReport").disabled = !ready || $("showCompare").disabled;
   $("changes").hidden = view !== "changes";
   $("varnishNote").hidden = !+$("varnish").value;
-  for (const [id, on] of [["showMarks", view === "marks"], ["showCompare", view === "compare"], ["showChanges", view === "changes"], ["careful", level === "careful"], ["thorough", level === "thorough"], ["byGroup", byGroup], ["byMark", !byGroup], ["pick", tool === "pick"], ["outline", tool === "outline"], ["brush", tool === "brush"], ["erase", tool === "erase"]]) $(id).setAttribute("aria-pressed", on);
+  for (const [id, on] of [["showMarks", view === "marks"], ["showCompare", view === "compare"], ["showChanges", view === "changes"], ["careful", level === "careful"], ["thorough", level === "thorough"], ["byGroup", byGroup], ["byMark", !byGroup], ["clickApproves", !rejecting], ["clickRejects", rejecting], ["pick", tool === "pick"], ["outline", tool === "outline"], ["brush", tool === "brush"], ["erase", tool === "erase"]]) $(id).setAttribute("aria-pressed", on);
   for (const id of ["divider", "tagBefore", "tagAfter"]) $(id).hidden = view !== "compare";
   $("overlay").style.cursor = view === "compare" ? "ew-resize" : view === "changes" ? "default" : tool === "pick" ? "pointer" : "crosshair";
   draw();
 }
-function changed() { refresh(); }
+async function changed() {
+  refresh();
+  try { await askSuggestions(); refresh(); } catch (error) { say("Something went wrong: " + error.message); }
+}
+function refreshSuggestions(ready) {
+  $("suggestBox").hidden = !marks.length;
+  const now = likely().length, left = marks.filter(unanswered).length, here = ownAnswers.size;
+  const from = [reviewed && plural(reviewed, "earlier painting"), here && plural(here, "answer") + " here"].filter(Boolean).join(" and ");
+  $("suggestText").textContent = (from ? `Learning from ${from}. ` : "Answer about 10 marks, and the app gets better at guessing the rest. ")
+    + (now ? `${plural(now, "more mark")} ${now === 1 ? "looks" : "look"} like damage.` : "No other marks look like damage.");
+  $("suggest").textContent = "Approve the likely ones";
+  $("suggest").disabled = !ready || !now;
+  $("rejectRest").disabled = !ready || !left;
+}
+$("suggest").onclick = () => answer(likely().map(m => m.id), true, false);
+$("rejectRest").onclick = () => answer(marks.filter(unanswered).map(m => m.id), false, false);
+$("forget").onclick = () => work(async () => { await get("/forget", { method: "POST", body: "{}" }); await askSuggestions(); await showLearned(); say("Forgotten."); });
+for (const [id, on] of [["clickApproves", false], ["clickRejects", true]]) $(id).onclick = () => { rejecting = on; if (tool !== "pick") setTool("pick"); else refresh(); };
 
 function refreshAreas(ready) {
   $("outlineBox").hidden = tool !== "outline";
@@ -459,7 +519,7 @@ function draw() {
     const m = byId[ids[i]];
     let colour = null, solid = 0;
     if (added[i] || areaMap[i]) { colour = [192, 139, 255]; solid = 190; }
-    else if (m) { colour = KINDS[m.kind].colour; solid = approved.has(m.id) ? 215 : 95; if (lit.has(m.id)) solid = Math.min(255, solid + 70); }
+    else if (m) { colour = KINDS[m.kind].colour; solid = approved.has(m.id) ? 215 : rejected.has(m.id) ? 0 : chances[m.id] < suggestFrom ? 50 : 95; if (lit.has(m.id)) solid = Math.min(255, solid + 70); }
     if (outlined?.[i]) {
       const x = i % W, edge = x < 2 || x > W - 3 || !outlined[i - 1] || !outlined[i + 1] || !outlined[i - 2] || !outlined[i + 2] || !outlined[i - W] || !outlined[i + W] || !outlined[i - 2 * W] || !outlined[i + 2 * W];
       if (edge) { colour = [255, 255, 255]; solid = 255; }
@@ -507,7 +567,7 @@ $("overlay").onpointerdown = event => {
   $("overlay").setPointerCapture(event.pointerId);
   const [x, y] = place(event);
   if (view === "compare") { split = Math.min(1, Math.max(0, x / W)); last = [x, y]; draw(); }
-  else if (tool === "pick") { const m = markAt(x, y); if (m) toggleMarks(under(m.id)); }
+  else if (tool === "pick") { const m = markAt(x, y); if (m) answer(under(m.id), !rejecting); }
   else if (tool === "outline") {
     if (!outlining && x >= 0 && y >= 0 && x < W && y < H) askOutline([...(pending?.clicks || []), [x, y, !(leaveOut || event.altKey)]]);
   }
@@ -537,8 +597,9 @@ $("repair").onclick = () => work(async () => {
   const runs = [];
   for (let i = 0; i < added.length; i++) if (added[i]) { const start = i; while (i < added.length && added[i]) i++; runs.push(start, i - start); }
   const chosen = marks.filter(m => approved.has(m.id)).map(m => m.id);
-  await get("/repair", { method: "POST", body: JSON.stringify({ level, approved: chosen, added: runs, areas: areas.map(({ runs, repair }) => ({ runs, repair })), amount: +$("amount").value }) });
+  await get("/repair", { method: "POST", body: JSON.stringify({ level, approved: chosen, rejected: [...rejected], clicked: [...ownAnswers], learn: $("learn").checked && !$("learn").disabled, added: runs, areas: areas.map(({ runs, repair }) => ({ runs, repair })), amount: +$("amount").value }) });
   await finish();
+  await showLearned();
   const share = await (await get("/shares")).json();
   for (const name of ["recovered", "guessed"]) $(name + "Share").textContent = percent(share[name]);
   after = await pixels("/after"); changes = (await pixels("/changes")).data; finalCache = null; view = "compare"; split = 0.5;

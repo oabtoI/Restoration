@@ -20,10 +20,23 @@ import cv2
 import numpy as np
 from PIL import Image, ImageCms, ImageOps, UnidentifiedImageError
 
-from restoration.app.analyse import LEVELS, Analysis, analyse
+from restoration.app.analyse import LEVELS, WEIGHTS_DIR, Analysis, analyse, describable
 from restoration.app.groups import group_marks
 from restoration.app.pictures import encode, for_screen, map_for_screen, shown_size
 from restoration.app.report import Decision, Original, change_map, report, shares
+from restoration.approvals.learn import Taste, load_taste
+from restoration.approvals.reviews import (
+    NO,
+    NO_ANSWER,
+    YES,
+    Review,
+    forget_reviews,
+    is_test_painting,
+    learn_from,
+    read_reviews,
+    save_review,
+    spread_out,
+)
 from restoration.repair.restore import restore
 from restoration.repair.rubbed import repair_worn
 from restoration.select.outline import Outliner, load_sam
@@ -32,6 +45,8 @@ from restoration.varnish.colour import remove_varnish
 PAGE = Path(__file__).with_name("page.html")
 LONGEST_SIDE = 4000  # bigger photos are shrunk to this, to keep the wait reasonable
 BIGGEST_UPLOAD = 200_000_000
+SUGGEST = 0.3  # suggest approving a mark that is at least this likely to be damage
+PRACTISED = {"missing_paint", "thin_lines"}  # the kinds that `approvals.practise` learned from
 SOFT_EDGE = 3  # an outline grows by this many pixels on screen, to cover the soft edge of damage
 
 
@@ -49,6 +64,10 @@ class Session:
         self.analysis: Analysis | None = None
         self.original: Original | None = None
         self.repaired: Decision | None = None  # the last repair, and what was approved for it
+        self.taste: Taste | None = None  # learned from every review but the one of this photo
+        self.reviewed = 0  # how many paintings it learned from
+        self.kinds: set[str] = set()  # the kinds of mark answered in those
+        self.saved = False  # whether the answers for this photo were kept to learn from
         self.busy = False
         self.status, self.error = "", ""
 
@@ -100,10 +119,84 @@ class Session:
         original = Original.of(data, name)
         self.analysis = self.repaired = None
         self.photo, self.original = photo, original
-        self.analysis = analyse(self.photo, say=self.say)
+        analysis = analyse(self.photo, say=self.say)
+        self.remember()
+        self.analysis = analysis
+
+    def remember(self) -> None:
+        """Learn from the saved reviews. This photo's own is left out: its answers come live."""
+        reviews = [r for r in read_reviews() if r.fingerprint != self.original.fingerprint]
+        self.taste = learn_from(load_taste(WEIGHTS_DIR / "approvals.npz"), reviews)
+        self.reviewed = len(reviews)
+        self.kinds = {str(k) for r in reviews for k in np.unique(r.kinds[r.answers != NO_ANSWER])}
+
+    def keep_answers(self, rejected: set[int], clicked: set[int]) -> None:
+        """Save what was approved and rejected for the last repair, to learn from."""
+        done, analysis = self.repaired, self.analysis
+        marks = describable(done.marks)
+        answers = [
+            YES if m.id in done.approved else NO if m.id in rejected else NO_ANSWER for m in marks
+        ]
+        if (
+            done.level not in analysis.described
+            or set(answers) <= {NO_ANSWER}
+            and not done.by_hand.any()
+        ):
+            return
+        ids = np.array([m.id for m in marks], int)
+        review = Review(
+            fingerprint=self.original.fingerprint,
+            name=self.original.name,
+            level=done.level,
+            features=analysis.described[done.level],
+            kinds=np.array([m.kind for m in marks], dtype=str),
+            answers=np.array(answers, int),
+            clicked=np.isin(ids, list(clicked)),
+            ids=ids,
+            where=np.where(np.isin(done.marks.map, ids), done.marks.map, 0),
+            final=done.marks.mask(done.approved) | done.by_hand,
+        )
+        save_review(review, self.photo)
+        self.saved = True
+
+    def suggest(self, level: str, approved: set[int], rejected: set[int]) -> dict:
+        """How likely each mark is to be approved, now that some have an answer."""
+        found = self.analysis.levels[level]
+        marks, features = describable(found), self.analysis.described.get(level)
+        if features is None or not marks:
+            return {"chances": {}, "suggest": SUGGEST, "reviewed": self.reviewed}
+        answered = approved | rejected
+        groups = [g.marks for g in group_marks(found, self.analysis.areas)]
+        strength = spread_out(groups, answered)
+        rows = [n for n, m in enumerate(marks) if m.id in answered]
+        ids = [marks[n].id for n in rows]
+        taste = self.taste.after(
+            features[rows],
+            np.array([i in approved for i in ids]),
+            np.array([strength[i] for i in ids]),
+        )
+        chances = taste.chance(features)
+        # The app comes with nothing learned about the other kinds, so a person's answers go first.
+        known = PRACTISED | self.kinds | {marks[n].kind for n in rows}
+        return {
+            "chances": {
+                m.id: round(float(c), 3)
+                for m, c in zip(marks, chances, strict=True)
+                if m.kind in known
+            },
+            "suggest": SUGGEST,
+            "reviewed": self.reviewed,
+        }
 
     def repair(
-        self, level: str, approved: set[int], added: np.ndarray | None, amount: float = 1.0
+        self,
+        level: str,
+        approved: set[int],
+        added: np.ndarray | None,
+        amount: float = 1.0,
+        rejected: frozenset[int] = frozenset(),
+        clicked: frozenset[int] = frozenset(),
+        learn: bool = False,
     ) -> None:
         self.say("Repairing")
         marks = self.analysis.levels[level]
@@ -130,6 +223,12 @@ class Session:
         )
         repair = first.then(repair) if first else repair
         self.repaired = Decision(level, marks, frozenset(approved), by_hand, repair)
+        self.saved = False
+        if learn and not is_test_painting(self.original.fingerprint):
+            try:
+                self.keep_answers(set(rejected), set(clicked))
+            except OSError:  # a full disk must not cost anyone their repair
+                traceback.print_exc()
 
     def say(self, text: str) -> None:
         self.status = text
@@ -192,6 +291,9 @@ class Handler(BaseHTTPRequestHandler):
             self._send(picture, "image/png", download="change-map.png")
         elif s.analysis is None:
             self.send_error(HTTPStatus.NOT_FOUND)
+        elif url.path == "/learned":
+            test = is_test_painting(s.original.fingerprint)
+            self._send_json({"paintings": len(read_reviews()), "saved": s.saved, "test": test})
         elif level not in LEVELS:
             self.send_error(HTTPStatus.BAD_REQUEST, "There is no such level")
         elif url.path == "/marks":
@@ -251,6 +353,18 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path == "/outline" and s.photo is not None:
             self._outline(body)
             return
+        elif self.path == "/suggest" and s.analysis is not None:
+            self._suggest(body)
+            return
+        elif self.path == "/forget" and s.analysis is not None:
+            if s.busy:
+                self.send_error(HTTPStatus.CONFLICT, "Still working on the last step")
+                return
+            forget_reviews()
+            s.saved = False
+            s.remember()
+            self._send_json({})
+            return
         elif self.path == "/repair" and s.analysis is not None:
             try:
                 wanted = json.loads(body)
@@ -258,6 +372,9 @@ class Handler(BaseHTTPRequestHandler):
                 if level not in LEVELS:
                     raise ValueError("unknown level")
                 approved = {int(i) for i in wanted["approved"]}
+                rejected = {int(i) for i in wanted.get("rejected", [])} - approved
+                clicked = {int(i) for i in wanted.get("clicked", [])}
+                learn = bool(wanted.get("learn", False))
                 added = self._added(wanted.get("added", []), wanted.get("areas", []))
                 amount = float(wanted.get("amount", 1))
                 if not 0 <= amount <= 2:
@@ -265,7 +382,7 @@ class Handler(BaseHTTPRequestHandler):
             except (ValueError, KeyError, TypeError):
                 self.send_error(HTTPStatus.BAD_REQUEST, "Could not read what you approved")
                 return
-            started = s.start(s.repair, level, approved, added, amount)
+            started = s.start(s.repair, level, approved, added, amount, rejected, clicked, learn)
         else:
             self.send_error(HTTPStatus.NOT_FOUND)
             return
@@ -273,6 +390,19 @@ class Handler(BaseHTTPRequestHandler):
             self._send_json({})
         else:
             self.send_error(HTTPStatus.CONFLICT, "Still working on the last step")
+
+    def _suggest(self, body: bytes) -> None:
+        try:
+            wanted = json.loads(body)
+            level = wanted["level"]
+            if level not in LEVELS:
+                raise ValueError("unknown level")
+            approved = {int(i) for i in wanted["approved"]}
+            rejected = {int(i) for i in wanted["rejected"]} - approved
+        except (ValueError, KeyError, TypeError):
+            self.send_error(HTTPStatus.BAD_REQUEST, "Could not read your answers")
+            return
+        self._send_json(self.session.suggest(level, approved, rejected))
 
     def _outline(self, body: bytes) -> None:
         s = self.session
