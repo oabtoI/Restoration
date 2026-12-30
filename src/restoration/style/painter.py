@@ -120,6 +120,47 @@ def paint(
     return painted
 
 
+def paint_unseen(
+    image: np.ndarray, mask: np.ndarray, sentence: str, reference: np.ndarray | None, seed: int
+) -> np.ndarray:
+    """Like `paint`, but the model isn't shown what is inside the mask.
+
+    It usually sees the whole picture, and copies whatever is in the hole: bare canvas, or the
+    blur of an earlier fill. Without it, the model has to work out what belongs there.
+    """
+    painter = _painter_for(sentence)
+    usual = painter.prepare_image_latents
+
+    def without_the_hole(*args, **kwargs):
+        patches, places = usual(*args, **kwargs)
+        rows, columns = (int(places[0, :, axis].max()) + 1 for axis in (1, 2))
+        if reference is not None:  # the first patches belong to the picture, at its first moment
+            own = places[0][places[0, :, 0] == places[0, 0, 0]]
+            rows, columns = (int(own[:, axis].max()) + 1 for axis in (1, 2))
+        kept = np.ones(patches.shape[1], bool)
+        kept[: rows * columns] = _seen(mask, rows, columns).ravel()
+        kept = torch.from_numpy(kept).to(patches.device)
+        return patches[:, kept], places[:, kept]
+
+    painter.prepare_image_latents = without_the_hole
+    try:
+        return paint(image, mask, sentence, reference, seed)
+    finally:
+        del painter.prepare_image_latents
+
+
+def _seen(mask: np.ndarray, rows: int, columns: int) -> np.ndarray:
+    """Which patches of the picture are at least half real paint."""
+    share = Image.fromarray(mask.astype(np.float32)).resize((columns, rows), Image.Resampling.BOX)
+    seen = np.asarray(share) <= 0.5
+    return seen if seen.any() else np.ones_like(seen)
+
+
+def _painter_for(sentence: str):
+    _read(sentence)  # first, because reading a new sentence drops the painter
+    return _painter()
+
+
 def _run(image, mask, numbers, reference, seed, size) -> np.ndarray:
     full = image.shape[1::-1]
     with _attention():

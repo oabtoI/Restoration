@@ -25,7 +25,13 @@ from PIL import Image, ImageCms, ImageOps, UnidentifiedImageError
 from restoration.app.analyse import LEVELS, WEIGHTS_DIR, Analysis, analyse, describable
 from restoration.app.groups import group_marks
 from restoration.app.pictures import encode, for_screen, map_for_screen, shown_size
-from restoration.app.rebuild import Versions, add_hair, ask_for_versions, open_versions
+from restoration.app.rebuild import (
+    Versions,
+    add_hair,
+    ask_for_versions,
+    missing_face,
+    open_versions,
+)
 from restoration.app.report import Decision, Original, change_map, report, shares
 from restoration.approvals.learn import Taste, load_taste
 from restoration.approvals.reviews import (
@@ -43,6 +49,7 @@ from restoration.approvals.reviews import (
 from restoration.repair.restore import restore
 from restoration.repair.rubbed import repair_worn
 from restoration.select.outline import Outliner, load_sam
+from restoration.style.versions import HAIR_KIND, PART_KIND
 from restoration.varnish.colour import remove_varnish
 
 PAGE = Path(__file__).with_name("page.html")
@@ -80,7 +87,8 @@ class Session:
         self.reviewed = 0  # how many paintings it learned from
         self.kinds: set[str] = set()  # the kinds of mark answered in those
         self.saved = False  # whether the answers for this photo were kept to learn from
-        self.versions: Versions | None = None  # of lost hair, to pick from
+        self.versions: Versions | None = None  # of a lost part, to pick from
+        self.face: np.ndarray | None = None  # what is lost of a face, if it's a lot
         self.busy = False
         self.status, self.error = "", ""
 
@@ -135,7 +143,7 @@ class Session:
         self.status = "Opening the photo"
         photo = read_photo(data)  # if this fails, the painting already open stays open
         original = Original.of(data, name)
-        self.analysis = self.repaired = self.versions = None
+        self.analysis = self.repaired = self.versions = self.face = None
         self.photo, self.original = photo, original
         analysis = analyse(self.photo, say=self.say)
         self.remember()
@@ -252,6 +260,8 @@ class Session:
             marks.mask(approved) | marks.faded(approved) | marks.worn_paint(approved)
         )
         self.repaired = Decision(level, marks, frozenset(approved), by_hand, repair, trimmed)
+        self.say("Looking for lost parts of faces")
+        self.face = missing_face(self.repaired)
         self.saved = False
         if answers and not is_test_painting(self.original.fingerprint):
             try:
@@ -267,10 +277,26 @@ class Session:
         size = (width, height)
         return cv2.resize(shown.astype(np.uint8), size, interpolation=cv2.INTER_NEAREST) > 0
 
+    def missing_face(self) -> list[int]:
+        """What is lost of a face, as runs at the size used on screen."""
+        if self.face is None:
+            return []
+        size = shown_size(self.photo)
+        shown = cv2.resize(self.face.astype(np.uint8), size, interpolation=cv2.INTER_NEAREST)
+        # A little wider, so that the edge of the loss isn't missed at full size.
+        brush = np.ones((SOFT_EDGE, SOFT_EDGE), np.uint8)
+        return to_runs(cv2.dilate(shown, brush) > 0)
+
     def open_versions(self, data: bytes) -> None:
         self.say("Fitting the versions into the painting")
-        original = self.original.fingerprint
-        self.versions = open_versions(data, original, self.photo, self.analysis, self.repaired)
+        self.versions = open_versions(
+            data,
+            self.original.fingerprint,
+            self.photo,
+            self.analysis,
+            self.repaired,
+            lambda n, total: self.say(f"Fitting in version {n} of {total}"),
+        )
 
     def say(self, text: str) -> None:
         self.status = text
@@ -326,6 +352,8 @@ class Handler(BaseHTTPRequestHandler):
             self._close(parse_qs(url.query))
         elif url.path in ("/after", "/changes", "/shares", "/change-map"):
             self._changes(url.path)
+        elif s.photo is not None and url.path == "/missing-face":
+            self._send_json({"runs": s.missing_face()})
         elif s.versions is not None and url.path == "/versions":
             v = s.versions
             self._send_json({"count": len(v.pictures), "picked": v.picked, "look": v.job.look})
@@ -531,15 +559,16 @@ class Handler(BaseHTTPRequestHandler):
             wanted = json.loads(body)
             marked = [s.full_size(self._added(wanted[n], [])) for n in ("hair", "hairline")]
             count, look = int(wanted["count"]), str(wanted["look"])
+            kind = PART_KIND if wanted.get("kind") == PART_KIND else HAIR_KIND
             page = ask_for_versions(
-                s.original.fingerprint, s.photo, s.analysis, s.repaired, *marked, look, count
+                s.original.fingerprint, s.photo, s.analysis, s.repaired, *marked, look, count, kind
             )
         except (KeyError, TypeError):
             self.send_error(HTTPStatus.BAD_REQUEST, "Could not read what you marked")
         except ValueError as error:
             self.send_error(HTTPStatus.BAD_REQUEST, str(error))
         else:
-            self._send(page, "application/x-ipynb+json", download="rebuild-hair.ipynb")
+            self._send(page, "application/x-ipynb+json", download="rebuild-lost-part.ipynb")
 
     def _pick(self, body: bytes) -> None:
         versions = self.session.versions

@@ -1,4 +1,4 @@
-"""Paint several versions of lost hair on another computer, for a person to choose from.
+"""Paint a few versions of a lost part, such as hair or a jaw, on another computer.
 
     python -m restoration.style.versions job outputs/hair-versions.zip
 
@@ -20,12 +20,17 @@ from PIL import Image
 
 from restoration.style.finish import finish
 from restoration.style.hairline import HAIRLINE, fade_in
+from restoration.style.holes import SENTENCE, join, lean
 from restoration.style.rebuild import HAIR, MULTIPLE, Painter, _resize, window
+from restoration.style.surface import add_surface
 
 SIDE = 768  # the largest picture that a free Kaggle GPU has the memory to paint
 MOST = 6  # versions in one job
 BIGGEST = 300_000_000  # bytes, once a file of versions is unpacked
-MASKS = ("hair", "hairline", "healthy")
+MASKS = ("hair", "hairline", "healthy", "outline")
+HAIR_KIND, PART_KIND = "hair", "part"
+CLOSE = 0.01  # paint this near a loss may be stained by it, as a share of the longest side
+ENOUGH = 0.1  # an outline with less paint of its own, as a share of the loss, can't set the colours
 
 
 @dataclass(frozen=True)
@@ -39,8 +44,11 @@ class Job:
     count: int
     picture: np.ndarray  # the part, at the size it is painted
     healthy: np.ndarray  # True on good paint, at that size too
-    hair: np.ndarray  # True where hair is rebuilt, at full size
+    hair: np.ndarray  # True where the hair or other part is rebuilt, at full size
     hairline: np.ndarray  # True on the strip where hair and skin are blended, at full size
+    outline: np.ndarray  # True inside what a person marked, at full size. For hair, the hair
+    kind: str = HAIR_KIND
+    guided: bool = False  # `picture` shows the colours found under the wear, not the wear itself
 
     @property
     def view(self) -> tuple[slice, slice]:
@@ -48,7 +56,8 @@ class Job:
         return slice(top, top + height), slice(left, left + width)
 
     def files(self) -> dict[str, bytes]:
-        words = {n: getattr(self, n) for n in ("fingerprint", "size", "corner", "look", "count")}
+        names = ("fingerprint", "size", "corner", "look", "count", "kind", "guided")
+        words = {name: getattr(self, name) for name in names}
         found = {"job.json": json.dumps(words).encode(), "picture.jpg": _jpeg(self.picture)}
         return found | {f"{name}.png": _png(getattr(self, name)) for name in MASKS}
 
@@ -61,7 +70,9 @@ def make_job(
     look: str,
     count: int,
     fingerprint: str,
+    guided: bool = False,
 ) -> Job:
+    """`guided` says that `photo` already shows the colours that `recover.py` found in the hair."""
     if not hair.any():
         raise ValueError("no hair is marked")
     view = window(hair | hairline, MULTIPLE)
@@ -69,7 +80,39 @@ def make_job(
     height, width = photo.shape[:2]
     corner = view[1].start, view[0].start
     size = (width, height)
-    return Job(fingerprint, size, corner, look, count, picture, good, hair[view], hairline[view])
+    strip = hairline[view]
+    masks = good, hair[view], strip, hair[view]
+    return Job(fingerprint, size, corner, look, count, picture, *masks, guided=guided)
+
+
+def make_part_job(
+    photo: np.ndarray,
+    lost: np.ndarray,
+    outline: np.ndarray,
+    look: str,
+    count: int,
+    fingerprint: str,
+    view: tuple[slice, slice] | None = None,
+) -> Job:
+    """A job for anything but hair. `photo` is already repaired, and only `lost` is repainted.
+
+    `outline` is what a person marked as one thing. Nothing outside it is touched, and its own
+    paint sets the colours. If it holds hardly any, all paint around it does. `view` is the part of
+    the photo that the model sees. Without it, that is the loss and a margin.
+    """
+    lost = lost & outline
+    if not lost.any():
+        raise ValueError("no lost part is marked")
+    away = cv2.distanceTransform((~lost).astype(np.uint8), cv2.DIST_L2, 5)
+    if (outline & (away > CLOSE * max(lost.shape))).sum() < ENOUGH * lost.sum():
+        outline = np.ones_like(outline)
+    view = view or window(lost, MULTIPLE)
+    picture, good = _resize(photo[view], (outline & ~lost)[view], SIDE)
+    height, width = photo.shape[:2]
+    corner = view[1].start, view[0].start
+    nothing = np.zeros_like(lost[view])
+    masks = good, lost[view], nothing, outline[view]
+    return Job(fingerprint, (width, height), corner, look, count, picture, *masks, PART_KIND)
 
 
 def read_job(files: dict[str, bytes]) -> Job:
@@ -83,11 +126,14 @@ def read_job(files: dict[str, bytes]) -> Job:
         int(words["count"]),
         _picture(files["picture.jpg"]),
         **masks,
+        kind=str(words["kind"]),
+        guided=bool(words.get("guided", False)),
     )
     (width, height), (left, top) = job.size, job.corner
     tall, wide = job.hair.shape
     if (
-        job.hairline.shape != job.hair.shape
+        not job.hairline.shape == job.outline.shape == job.hair.shape
+        or job.kind not in (HAIR_KIND, PART_KIND)
         or job.healthy.shape != job.picture.shape[:2]
         or not (0 <= left <= width - wide and 0 <= top <= height - tall)
         or not 1 <= job.count <= MOST
@@ -97,19 +143,23 @@ def read_job(files: dict[str, bytes]) -> Job:
 
 
 def paint_job(job: Job, painter: Painter, say=print) -> dict[str, bytes]:
-    """Paint every version, and the strip at the hairline of each one."""
+    """Paint every version, and the strip at the hairline of each one.
+
+    For a part, `painter` should be `paint_unseen`, so that it isn't shown the earlier fill.
+    """
+    sentence = HAIR.format(look=job.look) if job.kind == HAIR_KIND else part_sentence(job.look)
     size = job.picture.shape[1::-1]
     hair, line = (_shrink(mask, size) for mask in (job.hair, job.hairline))
     painted, strips = {}, {}
     # All the hair first: changing the sentence means loading an 8 GB model again.
     for n in range(1, job.count + 1):
-        painted[n] = painter(job.picture, hair, HAIR.format(look=job.look), None, n - 1)
+        painted[n] = painter(job.picture, hair, sentence, None, n - 1)
         say(f"Painted version {n} of {job.count}")
     if line.any():
         view = window(line, MULTIPLE)
         sentence = HAIRLINE.format(colour=job.look)
         for n, raw in painted.items():
-            whole = finish(raw, job.picture, hair, job.healthy)
+            whole = finish(raw, job.picture, hair, job.healthy, _light(job))
             small, strip = _resize(whole[view], line[view], SIDE)
             raw_strip = painter(small, strip, sentence, None, n - 1)
             whole[view] = _fit(raw_strip, whole[view].shape[1::-1])
@@ -119,14 +169,38 @@ def paint_job(job: Job, painter: Painter, say=print) -> dict[str, bytes]:
     return job.files() | found | {f"hairline-{n}.png": _png(raw) for n, raw in strips.items()}
 
 
-def fit_in(job: Job, files: dict[str, bytes], part: np.ndarray, healthy: np.ndarray) -> list:
+def _light(job: Job) -> float:
+    """How far to follow the light and dark in the photo. Not at all if the model was shown it."""
+    return 0.0 if job.guided else 0.5
+
+
+def part_sentence(look: str) -> str:
+    """What to paint first, then how. An empty `look` leaves it to the model."""
+    return f"{look[0].upper()}{look[1:]}. {SENTENCE}" if look else SENTENCE
+
+
+def fit_in(
+    job: Job,
+    files: dict[str, bytes],
+    part: np.ndarray,
+    healthy: np.ndarray,
+    say=lambda done, total: None,
+) -> list:
     """Every version, fitted into `part`: the photo now, inside `job.view` and at full size."""
     height, width = job.hair.shape
     results = []
     for n in range(1, job.count + 1):
+        say(n, job.count)
         painted = _fit(_picture(files[f"version-{n}.png"]), (width, height))
+        if job.kind == PART_KIND:
+            # The filled picture from the job, because the photo may still show bare canvas.
+            first = np.where(job.hair[..., None], _fit(job.picture, (width, height)), part)
+            joined = join(first, painted, job.hair, job.outline)
+            calm = lean(joined, first, job.hair, job.outline)
+            results.append(add_surface(calm, job.hair, job.outline, seed=n - 1))
+            continue
         good = healthy & ~job.hair & ~job.hairline
-        result = finish(painted, part, job.hair, good)
+        result = finish(painted, part, job.hair, good, _light(job))
         if f"hairline-{n}.png" in files:
             strip = _fit(_picture(files[f"hairline-{n}.png"]), (width, height))
             result = fade_in(result, job.hairline, strip, max(job.size))
@@ -189,12 +263,13 @@ def main() -> None:
     parser.add_argument("out", type=Path, help="the zip to save")
     parser.add_argument("--versions", type=int, help="paint a different number of versions")
     given = parser.parse_args()
-    from restoration.style.painter import paint
+    from restoration.style.painter import paint, paint_unseen
 
     job = read_job({path.name: path.read_bytes() for path in given.job.iterdir()})
     if given.versions:
         job = replace(job, count=given.versions)
-    files = paint_job(job, paint, lambda text: print(text, flush=True))
+    painter = paint if job.kind == HAIR_KIND else paint_unseen
+    files = paint_job(job, painter, lambda text: print(text, flush=True))
     given.out.parent.mkdir(parents=True, exist_ok=True)
     given.out.write_bytes(pack(files))
     print("Saved", given.out)

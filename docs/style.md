@@ -1,7 +1,8 @@
 # Rebuilding lost paint in the painting's style
 
-**A test outside the app.** `restoration.style` repaints an approved area whose paint is truly gone,
-starting with hair. The other repairs continue the paint around a hole, so they can't draw a curl.
+`restoration.style` repaints an approved area whose paint is truly gone,
+such as hair or part of a face. The other repairs continue the paint around a hole, so they can't
+draw a curl or a mouth.
 
 **Everything it paints is a guess.** The saved picture says so inside the file, and a second picture
 marks the guessed area.
@@ -35,6 +36,45 @@ about 16 GB. It needs about 14 GB of memory. Without a GPU, one picture took two
 4-core cloud computer. On a free Kaggle T4, six versions took 19 minutes, including the download.
 The T4 ran out of memory at 1024 pixels, so the pictures were painted at 768 and enlarged.
 
+### Hair under heavy wear
+
+`style/worn.py` first runs `style/recover.py`, a small network trained on Met paintings with made-up
+wear. It works out the broad colours under the wear, and the painting model paints over those instead
+of over the wear. On the eight test portraits the colour came out 8.6 off, against 21.2 for the worn
+picture. The trained file is in `app/weights/`; `python -m restoration.style.recover --steps 2400`
+makes it again in about half an hour. **The wear in this test is made up**, and one real portrait isn't proof.
+
+### Two fills, and how the app chooses
+
+LaMa is the usual fill. It suits specks, cracks and plain areas such as sky or cloth, where the
+painting model invents things. But it smears a face. `style/choose.py` picks the painting model for
+losses that cover at least a tenth of a clearly visible face, and LaMa keeps the rest. The person
+isn't asked to choose a fill. The change map and report still mark both as guesses, and the report
+says how each was made.
+
+For the painting model's losses, `style/holes.py`:
+
+1. fills them with LaMa first, and shows the model the whole face but not the loss itself,
+2. fits what it painted to the colours of the paint that survives nearby, and
+3. copies the surface of that paint onto it: cracks, canvas weave and fine brushwork
+   (`style/surface.py`).
+
+On eight Met faces with made-up holes, used for tuning, the difference from the real paint fell from
+0.343 with LaMa to 0.302 (a DINOv2 distance, lower is better). On 13 other faces, showing the whole face put
+the eyes, nose and mouth about 40% closer to where they really were. That was one try for each face.
+
+### On a Mac with 8 GB
+
+`style/painter_mac.py` runs the same model with its weights rounded to 4 bits, a 2.3 GB download,
+through Apple's MLX. **It has not run on a Mac yet**, so its speed and memory there are unknown. On a
+Linux computer, with the heavy arithmetic handed to PyTorch, it painted nearly the same picture as
+`painter.py` from the same seed. It can only use a sentence that was read ahead of time on a larger
+computer, with `python -m restoration.style.painter_mac words.safetensors`.
+
+```bash
+pip install -e ".[mac]" && pip install --no-deps "mflux==0.25.0"
+```
+
 ## In the app
 
 A rebuild is one of many believable answers, so the app offers a choice:
@@ -49,6 +89,10 @@ A rebuild is one of many believable answers, so the app offers a choice:
    original. Nothing changes until the person picks one, and they can switch or go back at any time.
 5. The change map shows the hair as guessed. The report gives the description, how many versions were
    offered, and which one was picked.
+
+For a jaw, a sleeve or anything else, the person paints over the part, and the description is
+optional. After a repair, the app also looks for a face that lost a tenth or more. If there is one,
+it offers to paint that part and marks it by itself. This handles one face at a time.
 
 The file only opens on the photo it was made for. It holds everything the app needs, so the app can
 be closed while Kaggle works. If you repair the painting again after opening the versions, the picked
@@ -90,6 +134,10 @@ someone who had seen the real hair, and LaMa can't use words. LaMa often removes
 - The shape of each curl is invented. Different seeds give different hair.
 - Vague colours go wrong: "reddish blond" came out too orange on a Renoir.
 - The outline follows the marked area, so a rough mark gives a cut-out edge.
-- Only hair has been tested, on made-up wear. Don't use it on faces.
+- Hair and faces have been tested, on made-up damage. Hands and folds haven't.
+- **A rebuilt face is not the sitter's.** The model paints a believable face, not the one that was
+  there. We first ruled faces out for that reason. Now they are allowed, but only as versions that a
+  person picks from, and they are always marked as guesses. Say so wherever you show the picture.
+- Fitting versions into a very large photo (4000 pixels) takes up to 40 seconds for each one.
 - The hair masks in `data/hair/` came from MediaPipe's segmenter and a quick look, not careful
   drawing.
