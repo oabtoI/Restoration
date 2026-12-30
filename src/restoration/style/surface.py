@@ -18,6 +18,7 @@ FINE = 1 / 16  # detail smaller than this, as a share of the square, belongs to 
 REACH = 0.8  # how far from the loss to look, as a share of its width
 CALM = 0.35  # the share of nearby squares that count as free of painted edges
 BUSY = 0.6  # how strongly to avoid paint with small shapes in it
+ROUGH = 6.0  # how strongly to avoid paint that is rougher than usual
 SOFTEN = 0.3  # how much of the new paint's own fine detail makes way. More would blur the eyes
 TINT = 0.5  # how much of the surface's colour is copied, beside its light and dark
 CHOICES = 6  # pick among this many good squares, so that one isn't repeated
@@ -81,6 +82,10 @@ def _quilt(relief, lab, lost, paint, whole, side, lap, rng) -> np.ndarray:
     edges += BUSY * _corners(cv2.boxFilter(busy, -1, (side, side), anchor=(0, 0)), side)
     light = relief[..., 0].copy()
     usual = max(float((light[paint] ** 2).mean()), 1e-3)
+    # Nor is anything much rougher than most paint nearby, such as a ribbon beside a smooth face.
+    power = cv2.boxFilter(light**2, -1, (side, side), anchor=(0, 0))
+    rough = np.sqrt(_corners(power, side).clip(0))
+    edges += ROUGH * np.maximum(rough / max(float(np.median(rough[whole])), 1e-3) - 1, 0)
     result, done = relief.copy(), paint.copy()
     covered = ~lost
     rows, columns = np.nonzero(lost)

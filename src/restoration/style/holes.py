@@ -29,6 +29,7 @@ NEAR = (0.002, 0.006, 0.014, 0.032)  # how far colours are carried, as shares of
 WORN = 0.3  # inside an outline, count paint as lost where this share of its surroundings is
 TONES = 0.1  # how broad the tones taken from LaMa are, as a share of the loss's width
 LEAN = 0.5  # how far their lightness is followed. LaMa blurs shapes, but its tones are safer
+ALIKE = 20  # LaMa's tones count for little where their lightness is further off than this
 REACH = 0.3  # paint this near a loss lends it its colours, as a share of the loss's width
 MOST = 60  # a larger difference in colour is an edge that has moved, not a wrong tone
 
@@ -115,7 +116,10 @@ def lean(
     weight = np.maximum(cv2.GaussianBlur(inside, (0, 0), size), 1e-4)[..., None]
     lab = _lab(painted)
     apart = cv2.GaussianBlur((_lab(first) - lab) * inside, (0, 0), size) / weight
-    moved = (lab + apart * np.float32([LEAN, 1, 1]))[holes]
+    # Much lighter or darker than `first` means another shape, such as a cheek where LaMa smeared
+    # the background. Its colours don't belong there.
+    agree = np.exp(-((apart[..., :1] / ALIKE) ** 2))
+    moved = (lab + agree * apart * np.float32([LEAN, 1, 1]))[holes]
 
     away = cv2.distanceTransform((~holes).astype(np.uint8), cv2.DIST_L2, 5)
     # The blur below mixes in paint up to 5 pixels away, which must not come from the holes.

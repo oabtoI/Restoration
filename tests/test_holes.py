@@ -131,10 +131,10 @@ def test_a_loss_that_is_not_chosen_stays_with_lama(scene):
 
 def test_broad_tones_lean_towards_the_first_fill_and_shapes_stay(scene):
     photo, holes = scene
-    painted, first = np.full_like(photo, 180), np.full_like(photo, 100)
+    painted, first = np.full_like(photo, 180), np.full_like(photo, 150)
     painted[79:81] = 40  # a thin dark stroke
     result = lean(painted, first, holes)
-    assert 130 < result[70, 100, 0] < 155
+    assert 155 < result[70, 100, 0] < 176
     assert result[70, 100, 0] - result[80, 100, 0] > 100
     np.testing.assert_array_equal(result[~holes], painted[~holes])
 
@@ -164,3 +164,12 @@ def test_the_painter_sees_the_part_that_frame_picks(scene):
         done = fill_and_paint(photo, holes, [], _average, painter, frame=frame)
         np.testing.assert_array_equal(done.picture[~done.guessed], photo[~done.guessed])
     assert shares[1] < 0.9 * shares[0]  # more of the painting around the same holes
+
+
+def test_tones_are_not_taken_from_a_first_fill_of_another_shape(scene):
+    """LaMa may smear a dark background over a cheek. The cheek must not turn dark or grey."""
+    photo, holes = scene
+    skin = np.uint8([200, 150, 120])
+    painted, first = np.full_like(photo, skin), np.zeros_like(photo)
+    result = lean(painted, first, holes)
+    assert np.abs(result[holes].astype(int) - skin).max() < 12
