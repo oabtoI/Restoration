@@ -17,6 +17,7 @@ OVERLAP = 0.25  # of the square's side
 FINE = 1 / 16  # detail smaller than this, as a share of the square, belongs to the surface
 REACH = 0.8  # how far from the loss to look, as a share of its width
 CALM = 0.35  # the share of nearby squares that count as free of painted edges
+BUSY = 0.6  # how strongly to avoid paint with small shapes in it
 SOFTEN = 0.3  # how much of the new paint's own fine detail makes way. More would blur the eyes
 TINT = 0.5  # how much of the surface's colour is copied, beside its light and dark
 CHOICES = 6  # pick among this many good squares, so that one isn't repeated
@@ -74,6 +75,10 @@ def _quilt(relief, lab, lost, paint, whole, side, lap, rng) -> np.ndarray:
     slope = np.hypot(cv2.Sobel(base, -1, 1, 0), cv2.Sobel(base, -1, 0, 1))
     edge = _corners(cv2.dilate(slope, np.ones((side, side)), anchor=(side - 1, side - 1)), side)
     edges = 3 * np.maximum(edge / max(np.quantile(edge[whole], CALM), 1e-3) - 1, 0)
+    # Hair, lace and other small shapes aren't surface either.
+    shapes = _smooth(lab[..., :1], paint, FINE * side) - _smooth(lab[..., :1], paint, side / 4)
+    busy = cv2.GaussianBlur(np.abs(shapes[..., 0]), (0, 0), side / 4)
+    edges += BUSY * _corners(cv2.boxFilter(busy, -1, (side, side), anchor=(0, 0)), side)
     light = relief[..., 0].copy()
     usual = max(float((light[paint] ** 2).mean()), 1e-3)
     result, done = relief.copy(), paint.copy()

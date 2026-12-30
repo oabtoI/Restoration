@@ -43,3 +43,17 @@ def test_it_only_copies_from_the_parts_own_paint(cracked):
 def test_without_enough_paint_nothing_changes(cracked):
     painted, holes, _ = cracked
     np.testing.assert_array_equal(add_surface(painted, holes, holes), painted)
+
+
+def test_hair_is_not_copied_onto_skin(cracked):
+    """Brown strands and fine-grained skin are equally far away, and equally alike in tone."""
+    painted, holes, _ = cracked
+    strands = 25 * np.sin(np.arange(300) / 2.5)[:, None, None]
+    grain = np.random.default_rng(1).normal(0, 2, (300, 400, 1))
+    picture = np.full((300, 400, 3), 140.0) + grain
+    picture[:, 200:] += strands
+    holes = np.zeros_like(holes)
+    holes[100:200, 150:250] = True
+    picture[holes] = 140
+    result = add_surface(picture.clip(0, 255).astype(np.uint8), holes)
+    assert _roughness(result, holes) < 5
