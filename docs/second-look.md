@@ -45,6 +45,10 @@ Arianna compared it with the older version on the [20 real paintings](real-paint
 answered: 1 was better, 4 were the same and 15 were worse, nearly always because more damage was left. So the app now
 repairs whatever it is unsure about.
 
+On the same 20 paintings, by Claude's eye, the damage is repaired again. Anthony keeps his hat, hand and dots, and
+George's horse keeps its legs and he keeps his spear. What the cautious version saved elsewhere is partly lost again:
+some of Guadalupe's chain and rays, and the elderly lady's earrings and gold leaves.
+
 ## What we tried and left out
 
 We first tried finding the subject, using two ready-made models (Grounding DINO and SAM 2) that find faces, eyes,
