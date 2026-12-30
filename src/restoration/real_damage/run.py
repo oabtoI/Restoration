@@ -35,10 +35,12 @@ PHOTOS_DIR = Path("data/real_damage")
 OUTPUT_DIR = Path("outputs/real_damage")
 MOSTLY = 0.5  # a mark is rejected if more than this share of it is in a `leave` zone
 SHOWN_SIDE = 1600
+PAINTED = "might_be_painted"
 COLOURS = {  # red, green and blue. Kinds that aren't listed are drawn in white
     "missing_paint": (255, 60, 60),
     "thin_lines": (60, 160, 255),
     "specks": (255, 210, 0),
+    "might_be_painted": (190, 230, 60),
     "faded_patches": (200, 90, 255),
     "worn_paint": (60, 200, 140),
 }
@@ -74,10 +76,15 @@ def zone_mask(zones: list[dict], shape: tuple[int, int]) -> np.ndarray:
     return mask > 0
 
 
-def choose(marks, leave: np.ndarray) -> set[int]:
-    """The marks a person would plausibly approve: all but those mostly in a `leave` zone."""
+def choose(marks, leave: np.ndarray, skip: tuple[str, ...] = (PAINTED,)) -> set[int]:
+    """The marks a person would plausibly approve: all but those mostly in a `leave` zone.
+
+    The marks the app itself doubts are left alone too, as nobody is here to answer.
+    """
     approved = set()
     for mark in marks.marks:
+        if mark.kind in skip:
+            continue
         left, top, width, height = mark.box
         box = np.s_[top : top + height, left : left + width]
         found = np.any([layer[box] == mark.id for layer in layers_of(marks)], axis=0)
@@ -115,7 +122,9 @@ def save_sheet(folder: Path, levels: list) -> None:
     cv2.imwrite(str(folder / "sheet.jpg"), np.hstack(pictures), [cv2.IMWRITE_JPEG_QUALITY, 88])
 
 
-def test_one(painting: dict, folder: Path, threads: int, only_look: bool, levels: list) -> dict:
+def test_one(
+    painting: dict, folder: Path, threads: int, only_look: bool, levels: list, skip=()
+) -> dict:
     """Open one photo in the app, approve, repair at each setting, and save the pictures."""
     import torch
 
@@ -138,7 +147,7 @@ def test_one(painting: dict, folder: Path, threads: int, only_look: bool, levels
     leave = zone_mask(painting.get("leave", []), session.photo.shape[:2])
     for level in levels:
         marks = session.analysis.levels[level]
-        approved = choose(marks, leave)
+        approved = choose(marks, leave, (PAINTED, *skip))
         save(folder / f"{level}-marked.jpg", draw_marks(session.photo, marks, approved))
         if not only_look:
             started = time.time()
@@ -185,6 +194,7 @@ def main() -> None:
     parser.add_argument("--name", required=True, help="a folder name for this version of the app")
     parser.add_argument("--only", nargs="*", help="ids of the paintings to run, instead of all")
     parser.add_argument("--levels", nargs="*", default=["careful", "thorough"])
+    parser.add_argument("--skip", nargs="*", default=[], help="kinds of damage to leave alone")
     parser.add_argument("--look", action="store_true", help="find the damage but don't repair it")
     parser.add_argument("--workers", type=int, default=1, help="each needs up to 4 GB of memory")
     # One painting at a time on every core is about twice as fast as one painting on each core.
@@ -195,7 +205,12 @@ def main() -> None:
     for painting in paintings:
         download(painting)
     job = partial(
-        test_one, folder=folder, threads=args.threads, only_look=args.look, levels=args.levels
+        test_one,
+        folder=folder,
+        threads=args.threads,
+        only_look=args.look,
+        levels=args.levels,
+        skip=args.skip,
     )
     with ProcessPoolExecutor(args.workers) as pool:
         list(pool.map(job, paintings))

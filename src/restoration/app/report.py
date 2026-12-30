@@ -14,7 +14,7 @@ import cv2
 import numpy as np
 from PIL import Image
 
-from restoration.app.analyse import FADED, WORN, Mark, Marks
+from restoration.app.analyse import FADED, PAINTED, WORN, Mark, Marks
 from restoration.app.pictures import encode, for_screen, shown_size, shrink_map
 from restoration.repair.record import GUESSED, METHODS, RECOVERED, Repair
 from restoration.varnish.colour import Varnish, remove_varnish
@@ -25,6 +25,7 @@ KINDS = {
     "missing_paint": ("Missing paint", (255, 90, 79)),
     "thin_lines": ("Cracks and scratches", (255, 194, 71)),
     "specks": ("Specks", (79, 195, 255)),
+    PAINTED: ("Might be painted", (186, 230, 60)),
     FADED: ("Faded patches", (95, 224, 160)),
     WORN: ("Worn paint", (255, 154, 213)),
 }
@@ -66,6 +67,7 @@ class Decision:
     approved: frozenset[int]
     by_hand: np.ndarray  # True where a person added damage that no mark covered
     repair: Repair
+    left_out: np.ndarray | None = None  # True where a person trimmed a mark
     rebuild: Rebuild | None = None
 
 
@@ -156,6 +158,9 @@ def _marks(photo: np.ndarray, decision: Decision) -> bytes:
     for m in marks.marks:
         colours[m.id] = _kind(m.kind)[1]
         solid[m.id] = 0.85 if m.id in decision.approved else 0.35
+    if decision.left_out is not None:
+        trimmed = shrink_map(decision.left_out.astype(np.int32)) > 0
+        where = np.where(trimmed, 0, where)
     by_hand = shrink_map(decision.by_hand.astype(np.int32)) > 0
     colour, share = colours[where], solid[where]
     colour[by_hand], share[by_hand] = OTHER_COLOUR, 0.85
@@ -257,6 +262,7 @@ def _decisions(decision: Decision) -> str:
         yes = sum(m.id in decision.approved for m in marks)
         rows.append([_kind(kind)[0], str(len(marks)), str(yes), str(len(marks) - yes)])
     by_hand = decision.by_hand.mean()
+    trimmed = 0 if decision.left_out is None else decision.left_out.mean()
     shown = [_kind(kind) for kind in dict.fromkeys(m.kind for m in decision.marks.marks)]
     if by_hand:
         shown.append(("Added by hand", OTHER_COLOUR))
@@ -271,6 +277,11 @@ def _decisions(decision: Decision) -> str:
         f"<p class=key>{key}</p>"
         + _table(["Kind of damage", "Suggested", "Approved", "Not approved"], rows)
         + (f"<p>Added by hand: {percent(by_hand)} of the photo.</p>" if by_hand else "")
+        + (
+            f"<p>Trimmed from the marks by hand: {percent(trimmed)} of the photo.</p>"
+            if trimmed
+            else ""
+        )
     )
 
 

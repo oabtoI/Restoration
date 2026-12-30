@@ -18,9 +18,12 @@ from restoration.app.analyse import (  # noqa: E402
     Wear,
     add_faded,
     add_worn,
+    describable,
     separate_marks,
 )
 from restoration.app.groups import group_marks  # noqa: E402
+from restoration.approvals import reviews  # noqa: E402
+from restoration.approvals.describe import describe  # noqa: E402
 from restoration.repair import restore  # noqa: E402
 from restoration.repair.record import GUESSED  # noqa: E402
 from restoration.varnish.colour import Varnish, remove_varnish  # noqa: E402
@@ -114,13 +117,21 @@ def test_scattered_wear_in_one_area_is_one_mark_under_the_others():
 
 
 @pytest.fixture
-def client(monkeypatch):
+def client(monkeypatch, tmp_path):
+    monkeypatch.setattr(reviews, "FOLDER", tmp_path / "approvals")
+
     def pretend_analysis(photo, say):
         fewer = {**CUTOFFS, "thin_lines": 0.8}
         cutoffs = dict(zip(LEVELS, (fewer, CUTOFFS), strict=True))
         levels = {name: separate_marks(score_maps(), c) for name, c in cutoffs.items()}
         levels["thorough"] = add_worn(levels["thorough"], WORN, np.zeros((200, 240)), 0.4)
-        return Analysis(levels, VARNISH, wear=Wear(WORN, np.ones((20, 24, 8), np.float32)))
+        described = {
+            name: describe(photo, found.map, describable(found), score_maps())
+            for name, found in levels.items()
+        }
+        return Analysis(
+            levels, VARNISH, described=described, wear=Wear(WORN, np.ones((20, 24, 8), np.float32))
+        )
 
     def pretend_fill(image, mask, progress):
         result = image.copy()
@@ -192,6 +203,39 @@ def test_only_what_was_approved_changes_from_start_to_finish(client):
     client("/photo", png(photo()))
     with pytest.raises(urllib.error.HTTPError):
         client("/change-map")
+
+
+def test_what_was_trimmed_from_a_mark_stays_as_it_was(client):
+    client("/photo", png(photo()))
+    mark = separate_marks(score_maps(), CUTOFFS).map == 1
+    row = int(np.flatnonzero(mark.any(axis=1))[0])
+    trimmed = np.zeros((200, 240), bool)
+    trimmed[: row + 5] = True
+    wanted = {
+        "level": "thorough",
+        "approved": [1],
+        "removed": [0, (row + 5) * 240],
+        "added": [2 * 240 + 3, 4],  # painted back on afterwards
+    }
+    client("/repair", json.dumps(wanted).encode())
+    result = np.asarray(Image.open(io.BytesIO(client("/download?strength=0"))))
+    expected = mark & ~trimmed
+    assert expected.any() and expected.sum() < mark.sum()
+    expected[2, 3:7] = True
+    assert np.array_equal((result != photo()).any(axis=2), expected)
+    assert "Trimmed from the marks by hand" in client("/report").decode()
+
+
+def test_a_close_up_is_part_of_the_photo(client):
+    y, x = np.mgrid[:200, :240]
+    slopes = np.stack([x, y, x // 2 + y // 2], axis=-1).astype(np.uint8)
+    client("/photo", png(slopes))
+    close = np.asarray(Image.open(io.BytesIO(client("/close?x=20&y=30&w=60&h=40"))))
+    assert close.shape == (40, 60, 3)
+    assert np.abs(close.astype(int) - slopes[30:70, 20:80]).max() < 12
+    for box in ("x=200&y=0&w=60&h=40", "x=0&y=0&w=0&h=9", "x=-1&y=0&w=5&h=5", "x=a&y=0&w=5&h=5"):
+        with pytest.raises(urllib.error.HTTPError, match="400"):
+            client("/close?" + box)
 
 
 def test_worn_paint_changes_only_where_it_was_approved(client):
@@ -304,3 +348,61 @@ def test_runs_describe_a_mask_exactly():
     mask[0, 3:] = mask[1, :2] = mask[3, 4] = True
     assert app.to_runs(mask) == [3, 4, 19, 1]
     assert app.to_runs(np.zeros((4, 5), bool)) == []
+
+
+def test_answers_are_saved_only_when_asked_and_teach_the_next_painting(client):
+    client("/photo", png(photo()))
+
+    def suggest(yes, no):
+        wanted = {"level": "thorough", "approved": yes, "rejected": no}
+        return json.loads(client("/suggest", json.dumps(wanted).encode()))
+
+    before = suggest([], [])
+    # Marks 1 to 4 are missing paint, two cracks and a speck. Mark 5 is worn paint.
+    assert set(before["chances"]) == {"1", "2", "3"} and before["reviewed"] == 0
+    after = suggest([1, 4], [2])
+    assert after["chances"]["2"] < before["chances"]["2"]
+    assert "4" in after["chances"]  # there is something to go on for specks now
+
+    wanted = {"level": "thorough", "approved": [1], "rejected": [2, 4], "added": [45700, 10]}
+    wanted["clicked"] = [1, 2]
+    client("/repair", json.dumps(wanted).encode())
+    assert json.loads(client("/learned")) == {"paintings": 0, "saved": False, "test": False}
+    client("/repair", json.dumps({**wanted, "learn": True}).encode())
+    assert json.loads(client("/status"))["error"] == ""
+    assert json.loads(client("/learned")) == {"paintings": 1, "saved": True, "test": False}
+    (saved,) = reviews.read_reviews()
+    assert saved.answers.tolist() == [1, 0, -1, 0]
+    assert saved.clicked.tolist() == [True, True, False, False]
+    first = separate_marks(score_maps(), CUTOFFS).map == 1
+    assert saved.final[first].all() and saved.final.sum() == first.sum() + 10
+
+    # The same photo doesn't learn from itself, but another one does.
+    client("/photo", png(photo()))
+    assert suggest([], [])["reviewed"] == 0
+    client("/photo", png(photo()[:, ::-1]))
+    # The speck was never clicked, only turned down with the rest, so specks are still unknown.
+    assert suggest([], [])["reviewed"] == 1 and "4" not in suggest([], [])["chances"]
+    client("/repair", json.dumps({**wanted, "learn": True, "clicked": [4]}).encode())
+    client("/photo", png(photo()[::-1]))
+    assert suggest([], [])["reviewed"] == 2 and "4" in suggest([], [])["chances"]
+    client("/forget", b"{}")
+    forgotten = suggest([], [])
+    assert forgotten["reviewed"] == 0 and "4" not in forgotten["chances"]
+    assert not reviews.read_reviews()
+
+
+def test_a_mark_that_was_mostly_trimmed_away_teaches_nothing(client):
+    client("/photo", png(photo()))
+    first = separate_marks(score_maps(), CUTOFFS).map == 1
+    most, bit = first.copy(), first.copy()
+    most[:28] = False
+    bit[22:] = False
+    for trimmed, answer in ((most, -1), (bit, 1)):
+        runs = app.to_runs(trimmed)
+        wanted = {"level": "thorough", "approved": [1], "removed": runs, "unsure": runs}
+        client("/repair", json.dumps({**wanted, "clicked": [1], "learn": True}).encode())
+        (saved,) = reviews.read_reviews()
+        assert saved.answers.tolist() == [answer, -1, -1, -1]
+        assert np.array_equal(saved.final, first & ~trimmed)
+        assert np.array_equal(saved.unsure, trimmed)

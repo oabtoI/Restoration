@@ -12,6 +12,7 @@ import cv2
 import numpy as np
 import torch
 
+from restoration.approvals.describe import describe
 from restoration.baselines.unusualness import load_model, patch_features
 from restoration.detector.model import DetailNet
 from restoration.detector.prepare import prepare
@@ -19,6 +20,8 @@ from restoration.detector.specks import SpeckNet, find_specks
 from restoration.detector.train import predict
 from restoration.haze.model import HazeNet, guess_haze
 from restoration.repair.restore import EDGE, Haze
+from restoration.second_look.lines import narrow, slanted
+from restoration.second_look.model import Trees, load_trees, might_be_painted
 from restoration.varnish.colour import NO_VARNISH, Varnish
 from restoration.varnish.model import VarnishNet, guess_varnish
 from restoration.wear.areas import find_areas, join_background
@@ -28,6 +31,7 @@ WEIGHTS_DIR = Path(__file__).with_name("weights")
 LEVELS = ("careful", "thorough")  # fewest false alarms, or fewest misses
 KINDS = ("missing_paint", "thin_lines", "specks")
 FADED = "faded_patches"  # found by its own model, and allowed to lie under the other kinds
+PAINTED = "might_be_painted"  # suspected damage that looks like brushwork, for a person to decide
 WORN = "worn_paint"  # the same, and split by area, such as the head and the background
 SMALLEST = {"missing_paint": 30, "thin_lines": 40, "specks": 3}  # pixels of the photo
 GROW = {"missing_paint": 3, "thin_lines": 2, "specks": 2}  # repairs need to cover soft edges too
@@ -35,6 +39,8 @@ WORN_EDGE = 0.1  # wear fainter than this is left out of a mark
 WORN_SMALLEST = 0.004  # share of the photo
 VERY_WORN = 0.4  # with this share of the background worn, suggest repairing all of it
 LOOK = 700  # pixels on the longest side when DINOv2 describes the parts of a painting
+MOST_MARKED = 0.6  # of the photo. With more than this repaired, there is too little left to copy
+ASK_SMALLEST = 12  # pixels, once a doubtful piece has been cut out of a mark
 STRIP, MARGIN = 1024, 32  # the speck model reads a big photo in pieces that overlap
 
 
@@ -97,6 +103,8 @@ class Analysis:
     haze: Haze | None = None
     wear: Wear | None = None
     areas: np.ndarray | None = None  # which large area each pixel is on, from `find_areas`
+    held_back: bool = False  # Thorough marked too much, so it shows what Careful found
+    described: dict[str, np.ndarray] = field(default_factory=dict)  # for `describable` marks
 
 
 @dataclass(frozen=True)
@@ -108,22 +116,24 @@ class Models:
     cutoffs: dict[str, dict[str, float]]  # for each of LEVELS
     haze_models: list = field(default_factory=list)
     wear_models: list = field(default_factory=list)
+    trees: dict[str, Trees] = field(default_factory=dict)  # for each of LEVELS
 
 
 @lru_cache(maxsize=1)
 def load_models() -> Models:
     return Models(
         backbone=load_model(),
-        detectors=_load("detector", DetailNet),
-        speck_models=_load("specks", SpeckNet),
-        varnish_models=_load("varnish", VarnishNet),
+        detectors=load_networks("detector", DetailNet),
+        speck_models=load_networks("specks", SpeckNet),
+        varnish_models=load_networks("varnish", VarnishNet),
         cutoffs=json.loads((WEIGHTS_DIR / "cutoffs.json").read_text()),
-        haze_models=_load("haze", HazeNet),
-        wear_models=_load("wear", WearNet),
+        haze_models=load_networks("haze", HazeNet),
+        wear_models=load_networks("wear", WearNet),
+        trees={level: load_trees(WEIGHTS_DIR / "second_look.npz", level) for level in LEVELS},
     )
 
 
-def _load(name: str, network) -> list:
+def load_networks(name: str, network) -> list:
     models = []
     for weights in torch.load(WEIGHTS_DIR / f"{name}.pt"):
         model = network()
@@ -147,7 +157,16 @@ def analyse(image: np.ndarray, models: Models | None = None, say=lambda text: No
     scores["specks"] = np.mean([_specks(m, image) for m in models.speck_models], axis=0)
     say("Checking for yellowed varnish")
     varnish = guess_varnish(models.varnish_models, image) if models.varnish_models else NO_VARNISH
-    levels = {level: separate_marks(scores, models.cutoffs[level]) for level in LEVELS}
+    levels, held_back = both_levels(scores, models.cutoffs)
+    if models.trees:
+        say("Taking a second look at each mark")
+        levels = {
+            level: look_again(marks, image, scores, models.trees["careful" if held_back else level])
+            for level, marks in levels.items()
+        }
+    described = {
+        level: describe(image, marks.map, marks.marks, scores) for level, marks in levels.items()
+    }
     haze = wear = areas = None
     if models.wear_models:
         say("Looking for worn paint")
@@ -168,7 +187,61 @@ def analyse(image: np.ndarray, models: Models | None = None, say=lambda text: No
         if wear:
             marks = add_worn(marks, wear.strength, areas, models.cutoffs[level][WORN], behind)
         levels[level] = marks
-    return Analysis(levels, varnish, haze, wear, areas)
+    return Analysis(levels, varnish, haze, wear, areas, held_back, described)
+
+
+def describable(marks: Marks) -> list[Mark]:
+    """The marks that `describe` measures, in the same order. Faded and worn areas are not."""
+    return [m for m in marks.marks if m.kind not in (FADED, WORN)]
+
+
+def both_levels(
+    scores: dict[str, np.ndarray], cutoffs: dict[str, dict[str, float]]
+) -> tuple[dict[str, Marks], bool]:
+    """The marks for each level, and whether Thorough had to be held back to Careful's marks.
+
+    A repair is copied from the paint around it. When most of a painting would be repaired, what
+    comes out is no longer the painting.
+    """
+    levels = {level: separate_marks(scores, cutoffs[level]) for level in LEVELS}
+    held_back = (levels["thorough"].map > 0).mean() > MOST_MARKED
+    if held_back:
+        levels["thorough"] = levels["careful"]
+    return levels, bool(held_back)
+
+
+def look_again(
+    found: Marks, image: np.ndarray, scores: dict[str, np.ndarray], trees: Trees
+) -> Marks:
+    """Cut away healthy paint beside thin splits, and set aside what is almost surely painted.
+
+    Anything the app is unsure about stays a normal mark, so that damage is not left behind.
+    """
+    everything = found.map > 0
+    doubtful = might_be_painted(trees, image, scores, everything)
+    doubtful |= slanted(image, everything)
+    sure = narrow(image, everything)
+    count, names, stats, _ = cv2.connectedComponentsWithStats(doubtful.astype(np.uint8))
+    asked = stats[:, 4] >= ASK_SMALLEST
+    asked[0] = False
+    where = np.where(sure & ~doubtful, found.map, 0)
+    # Number the marks that are left from 1 again, and the doubtful ones after them.
+    areas = np.bincount(where.ravel(), minlength=len(found.marks) + 1)
+    left = [m for m in found.marks if areas[m.id]]
+    new_id = np.zeros(len(found.marks) + 1, np.int32)
+    new_id[[m.id for m in left]] = np.arange(len(left)) + 1
+    ask_id = np.zeros(count, np.int32)
+    ask_id[asked] = np.arange(asked.sum()) + len(left) + 1
+    where = np.where(asked[names], ask_id[names], new_id[where])
+    marks = [replace(m, id=int(new_id[m.id]), area=int(areas[m.id])) for m in left]
+    before = {m.id: m.confidence for m in found.marks}
+    came_from = np.zeros(count, np.int32)
+    came_from[names.ravel()] = found.map.ravel()
+    marks += [
+        Mark(int(ask_id[n]), PAINTED, before[int(came_from[n])], (0,) * 4, int(stats[n, 4]))
+        for n in np.flatnonzero(asked)
+    ]
+    return Marks(_with_boxes(marks, where), where)
 
 
 def add_faded(found: Marks, strength: np.ndarray, cutoff: float) -> Marks:
