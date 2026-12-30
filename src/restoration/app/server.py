@@ -2,7 +2,8 @@
 
     python -m restoration.app.server
 
-Runs only on your own computer. Photos stay in memory and are never uploaded anywhere.
+Runs only on your own computer. Photos stay in memory and the app never uploads them. To rebuild
+lost hair, it can save part of a photo in a notebook, for you to run on Kaggle yourself.
 """
 
 import argparse
@@ -23,6 +24,7 @@ from PIL import Image, ImageCms, ImageOps, UnidentifiedImageError
 from restoration.app.analyse import LEVELS, Analysis, analyse
 from restoration.app.groups import group_marks
 from restoration.app.pictures import encode, for_screen, map_for_screen, shown_size
+from restoration.app.rebuild import Versions, add_hair, ask_for_versions, open_versions
 from restoration.app.report import Decision, Original, change_map, report, shares
 from restoration.repair.restore import restore
 from restoration.repair.rubbed import repair_worn
@@ -49,6 +51,7 @@ class Session:
         self.analysis: Analysis | None = None
         self.original: Original | None = None
         self.repaired: Decision | None = None  # the last repair, and what was approved for it
+        self.versions: Versions | None = None  # of lost hair, to pick from
         self.busy = False
         self.status, self.error = "", ""
 
@@ -76,6 +79,11 @@ class Session:
             "best": best,
         }
 
+    @property
+    def result(self) -> Decision | None:
+        """The last repair, with the version of the hair that was picked, if there is one."""
+        return add_hair(self.photo, self.analysis, self.repaired, self.versions)
+
     def start(self, job, *args) -> bool:
         with self.lock:
             if self.busy:
@@ -98,7 +106,7 @@ class Session:
         self.status = "Opening the photo"
         photo = read_photo(data)  # if this fails, the painting already open stays open
         original = Original.of(data, name)
-        self.analysis = self.repaired = None
+        self.analysis = self.repaired = self.versions = None
         self.photo, self.original = photo, original
         self.analysis = analyse(self.photo, say=self.say)
 
@@ -130,6 +138,11 @@ class Session:
         )
         repair = first.then(repair) if first else repair
         self.repaired = Decision(level, marks, frozenset(approved), by_hand, repair)
+
+    def open_versions(self, data: bytes) -> None:
+        self.say("Fitting the versions into the painting")
+        original = self.original.fingerprint
+        self.versions = open_versions(data, original, self.photo, self.analysis, self.repaired)
 
     def say(self, text: str) -> None:
         self.status = text
@@ -181,15 +194,17 @@ class Handler(BaseHTTPRequestHandler):
             self._send_json({"busy": s.busy, "status": s.status, "error": s.error})
         elif s.photo is not None and url.path == "/before":
             self._send(for_screen(s.photo), "image/jpeg")
-        elif s.repaired is not None and url.path == "/after":
-            self._send(for_screen(s.repaired.repair.picture), "image/jpeg")
-        elif s.repaired is not None and url.path == "/changes":
-            self._send(map_for_screen(s.repaired.repair.certainty().astype(np.int32)), "image/png")
-        elif s.repaired is not None and url.path == "/shares":
-            self._send_json(shares(s.repaired.repair))
-        elif s.repaired is not None and url.path == "/change-map":
-            picture = encode(change_map(s.photo, s.repaired.repair), ".png")
-            self._send(picture, "image/png", download="change-map.png")
+        elif url.path in ("/after", "/changes", "/shares", "/change-map"):
+            self._changes(url.path)
+        elif s.versions is not None and url.path == "/versions":
+            v = s.versions
+            self._send_json({"count": len(v.pictures), "picked": v.picked, "look": v.job.look})
+        elif s.versions is not None and url.path == "/version":
+            n = parse_qs(url.query).get("n", [""])[0]
+            if n.isdecimal() and int(n) <= len(s.versions.pictures):
+                self._send(for_screen(s.versions.close_up(int(n))), "image/jpeg")
+            else:
+                self.send_error(HTTPStatus.BAD_REQUEST, "There is no such version")
         elif s.analysis is None:
             self.send_error(HTTPStatus.NOT_FOUND)
         elif level not in LEVELS:
@@ -226,16 +241,32 @@ class Handler(BaseHTTPRequestHandler):
             elif url.path == "/curves":
                 self._send_json(varnish_curves(s.analysis, strength))
             elif url.path == "/report":
-                page = report(s.photo, s.original, s.repaired, s.analysis.varnish, strength)
+                page = report(s.photo, s.original, s.result, s.analysis.varnish, strength)
                 self._send(
                     page.encode(), "text/html; charset=utf-8", download="restoration-report.html"
                 )
             else:
-                result = s.photo if s.repaired is None else s.repaired.repair.picture
+                decision = s.result
+                result = s.photo if decision is None else decision.repair.picture
                 picture = encode(remove_varnish(result, s.analysis.varnish, strength), ".png")
                 self._send(picture, "image/png", download="restored.png")
         else:
             self.send_error(HTTPStatus.NOT_FOUND)
+
+    def _changes(self, path: str) -> None:
+        photo, decision = self.session.photo, self.session.result
+        if decision is None:
+            self.send_error(HTTPStatus.NOT_FOUND)
+        elif path == "/after":
+            self._send(for_screen(decision.repair.picture), "image/jpeg")
+        elif path == "/changes":
+            certainty = decision.repair.certainty().astype(np.int32)
+            self._send(map_for_screen(certainty), "image/png")
+        elif path == "/shares":
+            self._send_json(shares(decision.repair))
+        else:
+            picture = encode(change_map(photo, decision.repair), ".png")
+            self._send(picture, "image/png", download="change-map.png")
 
     def do_POST(self) -> None:
         if not self._is_local():
@@ -249,6 +280,14 @@ class Handler(BaseHTTPRequestHandler):
             started = s.start(s.open_photo, body, unquote(self.headers.get("X-File-Name", "")))
         elif self.path == "/outline" and s.photo is not None:
             self._outline(body)
+            return
+        elif self.path == "/notebook" and s.analysis is not None:
+            self._notebook(body)
+            return
+        elif self.path == "/versions" and s.analysis is not None:
+            started = s.start(s.open_versions, body)
+        elif self.path == "/pick" and s.versions is not None:
+            self._pick(body)
             return
         elif self.path == "/repair" and s.analysis is not None:
             try:
@@ -299,6 +338,44 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(HTTPStatus.CONFLICT, "Another photo was opened")
         else:
             self._send_json(found)
+
+    def _notebook(self, body: bytes) -> None:
+        s = self.session
+        if s.busy:
+            self.send_error(HTTPStatus.CONFLICT, "Still working on the last step")
+            return
+        try:
+            wanted = json.loads(body)
+            marked = [self._full_size(self._added(wanted[n], [])) for n in ("hair", "hairline")]
+            count, look = int(wanted["count"]), str(wanted["look"])
+            page = ask_for_versions(
+                s.original.fingerprint, s.photo, s.analysis, s.repaired, *marked, look, count
+            )
+        except (KeyError, TypeError):
+            self.send_error(HTTPStatus.BAD_REQUEST, "Could not read what you marked")
+        except ValueError as error:
+            self.send_error(HTTPStatus.BAD_REQUEST, str(error))
+        else:
+            self._send(page, "application/x-ipynb+json", download="rebuild-hair.ipynb")
+
+    def _pick(self, body: bytes) -> None:
+        versions = self.session.versions
+        try:
+            n = json.loads(body)["version"]
+            if type(n) is not int or not 0 <= n <= len(versions.pictures):
+                raise ValueError("no such version")
+        except (ValueError, KeyError, TypeError):
+            self.send_error(HTTPStatus.BAD_REQUEST, "There is no such version")
+            return
+        self.session.versions = versions.pick(n)
+        self._send_json({})
+
+    def _full_size(self, shown: np.ndarray | None) -> np.ndarray:
+        height, width = self.session.photo.shape[:2]
+        if shown is None:
+            return np.zeros((height, width), bool)
+        size = (width, height)
+        return cv2.resize(shown.astype(np.uint8), size, interpolation=cv2.INTER_NEAREST) > 0
 
     def _added(self, runs: list[int], areas: list[dict]) -> np.ndarray | None:
         """Damage a person painted on or outlined, at the size used on screen.

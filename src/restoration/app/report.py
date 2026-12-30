@@ -48,6 +48,16 @@ class Original:
 
 
 @dataclass(frozen=True)
+class Rebuild:
+    """The version of lost hair that a person picked."""
+
+    look: str  # their description of the hair
+    picked: int  # from 1
+    offered: int
+    hairline: bool  # True if a strip of skin beside the hair was repainted too
+
+
+@dataclass(frozen=True)
 class Decision:
     """What a person approved, and the repair that was made from it."""
 
@@ -56,6 +66,7 @@ class Decision:
     approved: frozenset[int]
     by_hand: np.ndarray  # True where a person added damage that no mark covered
     repair: Repair
+    rebuild: Rebuild | None = None
 
 
 def shares(repair: Repair) -> dict[str, float]:
@@ -122,7 +133,7 @@ def report(
     ]
     parts.append("</div>")
     if decision is not None:
-        parts += [_methods(decision.repair), _decisions(decision)]
+        parts += [_methods(decision.repair), _rebuild(decision.rebuild), _decisions(decision)]
     parts += [_varnish(strength), LIMITS]
     if decision is not None:
         parts.append(_every_mark(decision))
@@ -220,6 +231,22 @@ def _methods(repair: Repair) -> str:
     head = ["What was done", "How sure", "Share of photo", "Based on"]
     return "<h2>How the changes were made</h2>" + (
         _table(head, rows) if rows else "<p>Nothing changed.</p>"
+    )
+
+
+def _rebuild(rebuild: Rebuild | None) -> str:
+    if rebuild is None:
+        return ""
+    strip = (
+        " A thin strip of skin along the hairline was repainted too." if rebuild.hairline else ""
+    )
+    return (
+        "<h2>Rebuilt hair</h2><p>The hair was too worn to recover, so an AI painting model "
+        "(FLUX.2 klein 4B) invented it from this description, which a person typed: "
+        f"<q>{escape(rebuild.look)}</q>.{strip}</p>"
+        f"<p>A person was shown {rebuild.offered} version{'s' * (rebuild.offered != 1)} and the "
+        f"original, and picked version {rebuild.picked}. Other versions were just as possible, so "
+        "this hair says nothing about how the sitter really looked.</p>"
     )
 
 

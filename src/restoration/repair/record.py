@@ -22,6 +22,7 @@ class How(IntEnum):
     FILLED = 2
     WORN_CALMED = 3
     WORN_RECOLOURED = 4
+    REBUILT = 5
 
 
 @dataclass(frozen=True)
@@ -53,6 +54,12 @@ METHODS = {
         "Worn paint recoloured",
         "The light and dark still showing at the same spot, with colour taken from similar clean "
         "paint in this painting. A model judged what is similar and how worn it was.",
+        guessed=True,
+    ),
+    How.REBUILT: Method(
+        "Lost hair rebuilt",
+        "A description a person typed, and the light and dark that still showed. An AI painting "
+        "model invented the hair, and a person picked this version. It isn't the artist's work.",
         guessed=True,
     ),
 }
