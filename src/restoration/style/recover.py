@@ -27,7 +27,7 @@ from restoration.varnish.colour import to_lab
 from restoration.varnish.paintings import read_group
 from restoration.wear.colour import add_wear, random_wear, rub_through
 
-WEIGHTS = Path(__file__).with_name("recover.pt")
+WEIGHTS = Path(__file__).parents[1] / "app" / "weights" / "recover.pt"
 PROGRESS = Path("outputs/recover-progress.pt")
 SIDE = 256  # practice pictures
 LONGEST = 384  # the damaged part is looked at in this size

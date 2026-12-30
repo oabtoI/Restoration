@@ -2,8 +2,12 @@
 
 The versions are painted on Kaggle, because the model needs a large GPU. The app writes a notebook
 that holds the part of the photo around it, and later opens the file the notebook makes.
+
+The app decides by itself which losses the usual fill can't do well, such as half a face, and offers
+versions of those. The person never has to know that there are two kinds of fill.
 """
 
+import traceback
 from dataclasses import dataclass, replace
 
 import numpy as np
@@ -11,6 +15,8 @@ import numpy as np
 from restoration.app.analyse import LEVELS, WORN_EDGE, Analysis
 from restoration.app.report import Decision, Rebuild
 from restoration.repair.record import How, Repair, recorded
+from restoration.repair.restore import restore
+from restoration.style.choose import Face, find_faces, for_the_painter, whole_face
 from restoration.style.holes import large_losses
 from restoration.style.notebook import notebook
 from restoration.style.versions import (
@@ -70,10 +76,17 @@ def ask_for_versions(
     if kind == PART_KIND:
         lost = lost_inside(photo, repaired, hair)
         now = photo if repaired is None else repaired.repair.picture
-        job = make_part_job(now, lost, hair, look, count, fingerprint)
+        if repaired is None or not (repaired.repair.how[lost] == How.FILLED).all():
+            now = restore(now, lost).picture  # so that the model isn't shown the damage
+        view = whole_face(now, lost, faces_in)
+        job = make_part_job(now, lost, hair, look, count, fingerprint, view)
         return notebook(job.files(), count, "the lost part")
     base = _base(photo, repaired, hair)
-    job = make_job(base, hair, hairline, healthy(analysis), look, count, fingerprint)
+    from restoration.style.recover import recover  # slow to import, and only needed here
+
+    shown = recover(base, hair).picture
+    good = healthy(analysis)
+    job = make_job(shown, hair, hairline, good, look, count, fingerprint, guided=True)
     return notebook(job.files(), count)
 
 
@@ -83,6 +96,7 @@ def open_versions(
     photo: np.ndarray,
     analysis: Analysis,
     repaired: Decision | None,
+    say=lambda done, total: None,
 ) -> Versions:
     files = unpack(data)
     job = read_job(files)
@@ -92,7 +106,7 @@ def open_versions(
     hair[job.view] = job.hair
     base = _base(photo, repaired, hair if job.kind == HAIR_KIND else np.zeros_like(hair))
     part = base[job.view]
-    return Versions(job, part, fit_in(job, files, part, healthy(analysis)[job.view]))
+    return Versions(job, part, fit_in(job, files, part, healthy(analysis)[job.view], say))
 
 
 def add_hair(
@@ -121,6 +135,30 @@ def add_hair(
             hair=job.kind == HAIR_KIND,
         ),
     )
+
+
+def faces_in(picture: np.ndarray) -> list[Face]:
+    """The faces in the picture. None if the finder can't be downloaded, so the app still works."""
+    try:
+        return find_faces(picture)
+    except Exception:  # noqa: BLE001 - a repair must not fail because of this extra
+        traceback.print_exc()
+        return []
+
+
+def missing_face(repaired: Decision) -> np.ndarray | None:
+    """The filled losses of the face that lost the most, if one lost a good share of itself.
+
+    The usual fill smears a face, so these are worth painting in a few versions.
+    """
+    picture = repaired.repair.picture
+    filled = repaired.repair.how == How.FILLED
+    lost = filled & large_losses(filled)
+    if not lost.any():
+        return None
+    choices = [for_the_painter(picture, lost, lambda _, f=face: [f]) for face in faces_in(picture)]
+    worst = max(choices, key=np.count_nonzero, default=None)
+    return worst if worst is not None and worst.any() else None
 
 
 def lost_inside(photo: np.ndarray, repaired: Decision | None, outline: np.ndarray) -> np.ndarray:

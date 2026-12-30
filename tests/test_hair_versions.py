@@ -9,8 +9,9 @@ import pytest
 from PIL import Image
 from test_app import client, photo, png  # noqa: F401 - client is a fixture
 
+from restoration.app import rebuild
 from restoration.repair.record import GUESSED
-from restoration.style.versions import pack, paint_job, read_job, unpack
+from restoration.style.versions import fit_in, make_part_job, pack, paint_job, read_job, unpack
 
 HAIR, LINE = np.zeros((2, 200, 240), bool)
 HAIR[20:90, 60:150] = True
@@ -146,3 +147,82 @@ def test_the_code_in_the_notebook_is_valid(client):  # noqa: F811
         if cell["cell_type"] == "code":
             lines = [x for x in cell["source"].splitlines() if x[:1] not in ("!", "%")]
             compile("\n".join(lines), "cell", "exec")
+
+
+def test_a_lost_part_of_a_face_is_offered_and_plain_losses_are_not(client, monkeypatch):  # noqa: F811
+    client("/photo", png(photo()))
+    lost = np.zeros((200, 240), bool)
+    lost[60:110, 100:140] = lost[150:190, 10:50] = True  # one on the face, and one on the wall
+    ask = json.dumps({"level": "careful", "approved": [], "added": runs(lost)}).encode()
+    client("/repair", ask)
+    assert json.loads(client("/missing-face")) == {"runs": []}
+
+    monkeypatch.setattr(rebuild, "find_faces", lambda picture: [((85, 40, 70, 80), 0.95)])
+    client("/repair", ask)
+    flat = np.zeros(lost.size, bool)
+    found = json.loads(client("/missing-face"))["runs"]
+    for start, length in zip(found[::2], found[1::2], strict=True):
+        flat[start : start + length] = True
+    offered = flat.reshape(lost.shape)
+    assert offered[60:110, 100:140].all() and not offered[140:].any()
+
+    job = read_job(
+        job_in(client("/notebook", wanted(kind="part", look="", hairline=[], hair=found)))
+    )
+    assert job.hair.sum() < 1.3 * 50 * 40
+    rows, columns = job.view  # the whole face, not only the loss
+    assert rows.start <= 40 and rows.stop >= 120 and columns.start <= 85 and columns.stop >= 155
+    client("/photo", png(255 - photo()))
+    assert json.loads(client("/missing-face")) == {"runs": []}
+
+
+def test_a_face_finder_that_cannot_load_never_stops_a_repair(client, monkeypatch):  # noqa: F811
+    def broken(picture):
+        raise OSError("no internet")
+
+    monkeypatch.setattr(rebuild, "find_faces", broken)
+    client("/photo", png(photo()))
+    client(
+        "/repair", json.dumps({"level": "careful", "approved": [], "added": runs(HAIR)}).encode()
+    )
+    assert json.loads(client("/status"))["error"] == ""
+    assert json.loads(client("/missing-face")) == {"runs": []}
+
+
+def test_the_model_sees_what_was_found_under_worn_hair_and_not_the_wear(client):  # noqa: F811
+    client("/photo", png(photo()))
+    files = job_in(client("/notebook", wanted()))
+    job = read_job(files)
+    assert job.guided and not read_job(job_in(client("/notebook", wanted(kind="part")))).guided
+    words = json.loads(files["job.json"])
+    del words["guided"]  # a file saved before this existed
+    assert not read_job(files | {"job.json": json.dumps(words).encode()}).guided
+
+
+@pytest.mark.parametrize("room", [3, 15])
+def test_an_outline_without_paint_of_its_own_takes_colours_from_all_around(room):
+    lost, outline = np.zeros((2, 300, 300), bool)
+    lost[110:190, 110:190] = True
+    outline[110 - room : 190 + room, 110 - room : 190 + room] = True
+    picture = np.full((300, 300, 3), 120, np.uint8)
+    job = make_part_job(picture, lost, outline, "", 1, "x")
+    assert job.outline.all() == (room == 3)
+
+
+def test_a_part_keeps_the_colours_of_the_painting():
+    grey = np.random.default_rng(0).normal([120, 112, 100], 3, (300, 300, 3)).astype(np.uint8)
+    lost = np.zeros((300, 300), bool)
+    lost[110:190, 110:190] = True
+    job = make_part_job(grey, lost, lost, "", 1, "x")
+
+    def pink(image, mask, sentence, reference, seed):
+        result = image.copy()
+        result[mask] = (230, 120, 120)
+        return result
+
+    damaged = np.where(lost[..., None], np.uint8(255), grey)
+    files = paint_job(job, pink, lambda text: None)
+    result = fit_in(job, files, damaged[job.view], np.ones_like(lost)[job.view])[0]
+    inside = result[job.hair].mean(axis=0)
+    assert abs((inside[0] - inside[1]) - 8) < 6  # as red as the paint around it
+    assert np.array_equal(result[~job.hair], grey[job.view][~job.hair])

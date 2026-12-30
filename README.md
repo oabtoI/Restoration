@@ -36,15 +36,16 @@ A page opens in your browser.
    The app learns from your answers. *Approve the likely damage* accepts its guesses.
 3. **Press Repair**, then drag the line to compare before and after. A slider undoes yellowed varnish.
 4. **See what changed.** Blue areas were recovered from paint that still shows. Orange areas are guesses.
-5. **Lost hair?** Mark it, describe it, and save a notebook that paints a few versions on Kaggle. Then
-   open them in the app and pick one, or keep the original.
+5. **Lost hair, or part of a face?** Mark it and save a notebook that paints a few versions on Kaggle.
+   Then open them in the app and pick one, or keep the original. If much of a face is missing, the app
+   offers this by itself.
 6. **Save** the full-size picture, the change map, or a report of what was suggested, approved and
    changed. Photos over 4000 pixels on the longest side are shrunk to that.
 
 The trained models are included. The first photo also downloads DINOv2 and LaMa, about 180 MB, and
 *Outline an area* downloads SAM 2, another 185 MB. Without a GPU, each photo takes a minute or more to
 check, and a few minutes to repair if there is a lot to do. The app never uploads
-your photo. If you rebuild lost hair, the part around the hair goes to Kaggle in the notebook you import.
+your photo. If you rebuild a lost part, the photo around it goes to Kaggle in the notebook you import.
 
 | What it does | How well | Details |
 | --- | --- | --- |
@@ -127,11 +128,11 @@ An earlier version asked for specks, dirt and stains to be painted over by hand 
 (`restoration.marking.server`, saved in `data/marks/`). The brush was too coarse for marks a few
 pixels wide, and 58% of the average area ended up marked, so those are kept but not used for scoring.
 
-## Rebuilding lost hair
+## Rebuilding hair and other lost parts
 
-Where hair is worn away completely, the app can offer a few versions of it to pick from, or you can keep
-the original. An AI model paints them on Kaggle, from a notebook that the app saves for you. Every
-version is labelled as a guess. See [docs/style.md](docs/style.md).
+Where hair or part of a face is gone completely, the app can offer a few versions to pick from,
+or you can keep the original. An AI model paints them on Kaggle, from a notebook that the app saves
+for you. Every version is labelled as a guess. See [docs/style.md](docs/style.md).
 
 ## How damage is scored
 

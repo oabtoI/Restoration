@@ -11,6 +11,7 @@ from PIL import Image
 
 pytest.importorskip("torch", reason="needs the extra packages: pip install -e '.[model]'")
 
+from restoration.app import rebuild  # noqa: E402
 from restoration.app import server as app  # noqa: E402
 from restoration.app.analyse import (  # noqa: E402
     LEVELS,
@@ -152,6 +153,7 @@ def client(monkeypatch, tmp_path):
     monkeypatch.setattr(app, "Outliner", PretendOutliner)
     monkeypatch.setattr(app, "analyse", pretend_analysis)
     monkeypatch.setattr(restore, "fill", pretend_fill)
+    monkeypatch.setattr(rebuild, "find_faces", lambda picture: [])  # needs a download
     server = app.make_server(0)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     address = f"http://127.0.0.1:{server.server_address[1]}"

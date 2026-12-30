@@ -179,6 +179,10 @@
   <section id="hairBox" hidden>
     <h2>Rebuild a lost part</h2>
     <p class="quiet">Where hair, a jaw or a fold has worn away completely, nobody can know what was there. An AI model can paint a few guesses, and you pick one or keep the original.</p>
+    <div id="faceBox" class="card" hidden>
+      <p class="quiet">Part of a face is missing here. The repair only covers it, but the app can get a few painted versions for you to pick from.</p>
+      <button id="faceStart">Paint the missing part of the face</button>
+    </div>
     <div class="row" style="margin-top:8px">
       <button id="hairStart" aria-expanded="false" aria-controls="hairForm">Mark a lost part</button>
       <label class="file">Open versions<input type="file" id="versionsFile" accept=".zip"></label>
@@ -269,6 +273,7 @@ let groups = [], groupOf = [], byGroup = true, shownGroup = null;
 let areas = [], areaMap = null, nextArea = 1, pending = null, leaveOut = false, outlining = false, clicked = 0;
 // Lost hair to rebuild: 1 is hair, 2 is the strip at the hairline, and 3 is where they overlap.
 let hairMap = null, versions = null;
+let lostFace = [];  // what the app found missing of a face, as runs
 const HAIR_TOOLS = ["hair", "hairline", "unhair"];
 let photoNumber = 0;  // so that the browser never shows a part of an older photo
 let before = null, after = null, changes = null, curves = null, view = "marks", tool = "pick", split = 0.5, busy = false, hovered = 0, level = "careful";
@@ -316,7 +321,7 @@ function openPhoto(file) {
     await get("/photo", { method: "POST", body: file, headers: { "X-File-Name": encodeURIComponent(file.name) } });
     await finish();
     const info = await loadMarks("careful");
-    added = new Uint8Array(W * H); history = []; check = null; areaMap = new Uint8Array(W * H); areas = []; nextArea = 1; pending = null; hairMap = new Uint8Array(W * H); versions = null; hasRepair = false; showVersions(); after = changes = null; curves = null; finalCache = null;
+    added = new Uint8Array(W * H); history = []; check = null; areaMap = new Uint8Array(W * H); areas = []; nextArea = 1; pending = null; hairMap = new Uint8Array(W * H); versions = null; lostFace = []; hasRepair = false; showVersions(); after = changes = null; curves = null; finalCache = null;
     before = await pixels("/before"); photoNumber++;
     for (const c of [$("picture"), $("overlay")]) { c.width = W; c.height = H; }
     $("empty").hidden = true; $("stage").hidden = false;
@@ -475,7 +480,8 @@ function refresh() {
     $("kinds").querySelectorAll(`[data-kind=${kind}] .item button`)[n]?.focus();
   }
   refreshAreas(ready); refreshSuggestions(ready);
-  for (const id of ["hairStart", "versionsFile", "look", "count", "kind", ...HAIR_TOOLS]) $(id).disabled = !ready;
+  for (const id of ["hairStart", "faceStart", "versionsFile", "look", "count", "kind", ...HAIR_TOOLS]) $(id).disabled = !ready;
+  $("faceBox").hidden = !lostFace.length || !!versions || !$("hairForm").hidden || hairMap.some(v => v);
   $("saveNotebook").disabled = !ready || ($("kind").value === "hair" && !$("look").value.trim()) || !hairMap.some(v => v & 1);
   for (const id of HAIR_TOOLS) $(id).setAttribute("aria-pressed", tool === id);
   $("hairStart").setAttribute("aria-expanded", !$("hairForm").hidden);
@@ -876,6 +882,7 @@ $("repair").onclick = () => work(async () => {
   await get("/repair", { method: "POST", body: JSON.stringify({ level, approved: chosen, added: toRuns(added, 1), removed: toRuns(removed.map((v, i) => v || held[i] && !added[i] ? 1 : 0), 1), rejected: [...rejected], clicked: [...ownAnswers], unsure: toRuns(held, 1), learn: $("learn").checked && !$("learn").disabled, areas: areas.map(({ runs, repair }) => ({ runs, repair })), amount: +$("amount").value }) });
   await finish();
   hasRepair = true;
+  lostFace = (await (await get("/missing-face")).json()).runs;
   await loadResult(); await showLearned();
   split = 0.5;
   say("Repaired. Drag the line to compare.");
@@ -895,6 +902,12 @@ $("hairStart").onclick = () => {
   const open = $("hairForm").hidden;
   $("hairForm").hidden = !open;
   setTool(open ? "hair" : "pick");
+};
+$("faceStart").onclick = () => {
+  hairMap.fill(0);
+  for (let i = 0; i < lostFace.length; i += 2) hairMap.fill(1, lostFace[i], lostFace[i] + lostFace[i + 1]);
+  $("kind").value = "part"; $("kind").onchange(); $("hairForm").hidden = false; setTool("hair");
+  view = "marks"; draw(); say("Marked what is missing. Fix it if you like, then save the notebook."); $("saveNotebook").focus();
 };
 $("look").oninput = refresh;
 $("kind").onchange = () => {
