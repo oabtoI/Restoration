@@ -12,6 +12,7 @@ import cv2
 import numpy as np
 import torch
 
+from restoration.approvals.describe import describe
 from restoration.baselines.unusualness import load_model, patch_features
 from restoration.detector.model import DetailNet
 from restoration.detector.prepare import prepare
@@ -103,6 +104,7 @@ class Analysis:
     wear: Wear | None = None
     areas: np.ndarray | None = None  # which large area each pixel is on, from `find_areas`
     held_back: bool = False  # Thorough marked too much, so it shows what Careful found
+    described: dict[str, np.ndarray] = field(default_factory=dict)  # for `describable` marks
 
 
 @dataclass(frozen=True)
@@ -162,6 +164,9 @@ def analyse(image: np.ndarray, models: Models | None = None, say=lambda text: No
             level: look_again(marks, image, scores, models.trees["careful" if held_back else level])
             for level, marks in levels.items()
         }
+    described = {
+        level: describe(image, marks.map, marks.marks, scores) for level, marks in levels.items()
+    }
     haze = wear = areas = None
     if models.wear_models:
         say("Looking for worn paint")
@@ -182,7 +187,12 @@ def analyse(image: np.ndarray, models: Models | None = None, say=lambda text: No
         if wear:
             marks = add_worn(marks, wear.strength, areas, models.cutoffs[level][WORN], behind)
         levels[level] = marks
-    return Analysis(levels, varnish, haze, wear, areas, held_back)
+    return Analysis(levels, varnish, haze, wear, areas, held_back, described)
+
+
+def describable(marks: Marks) -> list[Mark]:
+    """The marks that `describe` measures, in the same order. Faded and worn areas are not."""
+    return [m for m in marks.marks if m.kind not in (FADED, WORN)]
 
 
 def both_levels(

@@ -75,6 +75,14 @@
     <h2>Suspected damage</h2>
     <p class="quiet" style="margin-bottom:8px">Click a mark to approve it. Only what you approve, shown solid, will be repaired.</p>
     <button id="startCheck" style="width:100%;margin-bottom:12px">Check marks one by one</button>
+    <div id="suggestBox" class="card" style="margin:0 0 12px" hidden>
+      <p class="quiet" id="suggestText"></p>
+      <button id="suggest">Approve the likely damage</button>
+      <button id="rejectRest">Say the rest isn’t damage</button>
+      <div class="quiet"><input type="checkbox" id="learn" checked> <label for="learn" style="display:inline">Learn from my answers when I press Repair</label></div>
+      <p class="quiet" id="learnText"></p>
+      <button id="forget" hidden>Forget what it learned</button>
+    </div>
     <div class="row pair" style="margin-bottom:10px" role="group" aria-label="What a click approves">
       <span class="quiet">A click picks</span>
       <button id="byGroup" aria-pressed="true">A group</button>
@@ -249,7 +257,10 @@ const KINDS = {
 };
 let W = 0, H = 0, heldBack = false, marks = [], byId = [], ids = null, added = null, approved = new Set();
 let removed = null, rejected = new Set(), boxes = [], history = [];  // `removed` is 1 where a person trimmed a mark
-let held = null;  // 1 on the pieces of a large mark that nobody has said yes to
+let held = null;  // on the pieces of a large mark that nobody has said yes to: 1 with no answer yet, 2 for a no
+// `chances` is how likely each mark is to be damage. Only marks in `ownAnswers` teach it now, because learning from
+// its own suggestions would make it ever more sure of itself.
+let ownAnswers = new Set(), chances = {}, suggestFrom = 0, reviewed = 0, asking = 0;
 let check = null;  // while checking marks one by one: the list, where we are in it, and how it is shown
 let groups = [], groupOf = [], byGroup = true, shownGroup = null;
 // What a person approved with an outline. `repair` says how to repair one, and "fill" (repaint all of it) is the only way so far.
@@ -350,12 +361,13 @@ addEventListener("drop", event => {
 async function loadMarks(name) {
   const info = await (await get("/marks?level=" + name)).json();
   const map = (await pixels("/map?level=" + name)).data;
-  [W, H] = info.size; level = name; heldBack = info.held_back; approved = new Set(); rejected = new Set(); removed = new Uint8Array(W * H); held = new Uint8Array(W * H); history = []; hovered = 0;
+  [W, H] = info.size; level = name; heldBack = info.held_back; approved = new Set(); rejected = new Set(); ownAnswers = new Set(); chances = {}; removed = new Uint8Array(W * H); held = new Uint8Array(W * H); history = []; hovered = 0;
   marks = info.marks; byId = []; for (const m of marks) byId[m.id] = m;
   groups = info.groups; groupOf = []; shownGroup = null; for (const g of groups) for (const id of g.marks) groupOf[id] = g;
   ids = new Int32Array(W * H);
   for (let i = 0; i < ids.length; i++) ids[i] = map[4 * i] | map[4 * i + 1] << 8 | map[4 * i + 2] << 16;
   measure();
+  await askSuggestions(); await showLearned();
   return info;
 }
 const plural = (n, thing) => `${n} ${thing}${n === 1 ? "" : "s"}`;
@@ -366,10 +378,38 @@ for (const name of ["careful", "thorough"]) $(name).onclick = () => {
 
 function toggleMarks(list) {
   const every = list.every(id => approved.has(id));
-  for (const id of list) { every ? approved.delete(id) : approved.add(id); rejected.delete(id); }
+  for (const id of list) { every ? approved.delete(id) : approved.add(id); rejected.delete(id); every ? ownAnswers.delete(id) : ownAnswers.add(id); }
   release(list);
   changed();
 }
+async function askSuggestions() {
+  const turn = ++asking, mine = set => [...set].filter(id => ownAnswers.has(id));
+  const found = await (await get("/suggest", { method: "POST", body: JSON.stringify({ level, approved: mine(approved), rejected: mine(rejected) }) })).json();
+  if (turn === asking) { chances = found.chances; suggestFrom = found.suggest; reviewed = found.reviewed; }
+}
+const unanswered = () => marks.filter(m => !approved.has(m.id) && !rejected.has(m.id));
+const likely = () => unanswered().filter(m => chances[m.id] >= suggestFrom);
+async function showLearned() {
+  const { paintings, saved, test } = await (await get("/learned")).json();
+  $("learn").disabled = test;
+  $("forget").hidden = !paintings;
+  $("learnText").textContent = test ? "This is one of our test paintings, so nothing is learned from it."
+    : saved ? "Your answers for this painting are saved on this computer."
+    : "Your answers and a small copy of the photo are kept on this computer.";
+}
+function refreshSuggestions(ready) {
+  $("suggestBox").hidden = !marks.length;
+  const now = likely().length, here = ownAnswers.size;
+  const from = [reviewed && plural(reviewed, "earlier painting"), here && plural(here, "answer") + " here"].filter(Boolean).join(" and ");
+  $("suggestText").textContent = (from ? `Learning from ${from}. ` : "Answer about 10 marks, both damage and not damage, and the app gets better at guessing the rest. ")
+    + (now ? `${plural(now, "more mark")} ${now === 1 ? "looks" : "look"} like damage.` : "No other marks look like damage.");
+  $("suggest").disabled = !ready || !now;
+  $("rejectRest").disabled = !ready || !unanswered().length;
+  $("forget").disabled = !ready;
+}
+$("suggest").onclick = () => { const list = likely().map(m => m.id); for (const id of list) approved.add(id); release(list); refresh(); };
+$("rejectRest").onclick = () => { for (const m of unanswered()) rejected.add(m.id); refresh(); };
+$("forget").onclick = () => work(async () => { await get("/forget", { method: "POST", body: "{}" }); await askSuggestions(); await showLearned(); say("Forgotten."); });
 function groupList(kind, ready) {
   const mine = groups.filter(g => g.kind === kind), list = document.createElement("details");
   const title = document.createElement("summary"); title.textContent = plural(mine.length, "group");
@@ -432,7 +472,7 @@ function refresh() {
     const [kind, n] = focusAfter; focusAfter = null;
     $("kinds").querySelectorAll(`[data-kind=${kind}] .item button`)[n]?.focus();
   }
-  refreshAreas(ready);
+  refreshAreas(ready); refreshSuggestions(ready);
   for (const id of ["hairStart", "versionsFile", "look", "count", ...HAIR_TOOLS]) $(id).disabled = !ready;
   $("saveNotebook").disabled = !ready || !$("look").value.trim() || !hairMap.some(v => v & 1);
   for (const id of HAIR_TOOLS) $(id).setAttribute("aria-pressed", tool === id);
@@ -457,7 +497,10 @@ function refresh() {
   $("overlay").style.cursor = view === "compare" ? "ew-resize" : view === "changes" ? "default" : tool === "pick" ? "pointer" : tool === "check" ? "grab" : "crosshair";
   draw();
 }
-function changed() { refresh(); }
+async function changed() {
+  refresh();
+  try { await askSuggestions(); refresh(); } catch (error) { say("Something went wrong: " + error.message); }
+}
 
 function refreshAreas(ready) {
   $("outlineBox").hidden = tool !== "outline";
@@ -573,7 +616,7 @@ function draw() {
     const here = now?.has(ids[i]) && inPart(i), m = removed[i] ? undefined : byId[ids[i]];
     let colour = null, solid = 0;
     if (added[i] || areaMap[i]) { colour = [192, 139, 255]; solid = 190; }
-    else if (m) { colour = KINDS[m.kind].colour; solid = approved.has(m.id) && !held[i] ? 215 : 95; if (lit.has(m.id)) solid = Math.min(255, solid + 70); }
+    else if (m) { colour = KINDS[m.kind].colour; solid = approved.has(m.id) && !held[i] ? 215 : rejected.has(m.id) ? 0 : chances[m.id] < suggestFrom ? 50 : 95; if (lit.has(m.id)) solid = Math.min(255, solid + 70); }
     if (now && m && !(added[i] || areaMap[i])) solid = !here ? 30 : rim(i, now) ? 255 : 70;
     else if (now && added[i]) solid = added[i - 1] && added[i + 1] && added[i - W] && added[i + W] ? 70 : 255;
     if (hairMap[i]) { colour = hairMap[i] & 2 ? [255, 138, 43] : [110, 110, 255]; solid = 150; }
@@ -747,18 +790,19 @@ function answer(yes) {
   if (g.part) {
     // One mark in many pieces: only the pieces that got a yes are repaired.
     g.said = yes;
-    hold(g, yes ? 0 : 1);
+    hold(g, yes ? 0 : 2);
     if (yes) { approved.add(g.marks[0]); rejected.delete(g.marks[0]); }
     else if (check.list.every(p => p.marks[0] !== g.marks[0] || p.said === false)) { approved.delete(g.marks[0]); rejected.add(g.marks[0]); }
   } else release(g.marks), g.marks.forEach(id => { (yes ? approved : rejected).add(id); (yes ? rejected : approved).delete(id); });
-  goTo(check.at + 1);
+  g.marks.forEach(id => ownAnswers.add(id));
+  goTo(check.at + 1); changed();
 }
 function hold({ part, marks: [id] }, value) {
   for (let y = part[1]; y <= part[3]; y++) for (let x = part[0]; x <= part[2]; x++) if (ids[y * W + x] === id) held[y * W + x] = value;
 }
 // An answer about a whole mark replaces any answers about its pieces.
 function release(list) {
-  if (!held.includes(1)) return;
+  if (!held.some(Boolean)) return;
   const whole = new Set(list);
   for (let i = 0; i < ids.length; i++) if (held[i] && whole.has(ids[i])) held[i] = 0;
 }
@@ -805,7 +849,7 @@ $("split").onclick = () => {
   const g = check.list[check.at];
   if (g.marks.length === 1) {
     const parts = pieces(g);
-    for (const p of parts) hold(p, p.said ? 0 : 1);
+    for (const p of parts) hold(p, p.said ? 0 : p.said === false ? 2 : 1);
     check.list.splice(check.at, 1, ...parts);
     return goTo(check.at);
   }
@@ -827,10 +871,10 @@ addEventListener("keydown", event => {
 $("repair").onclick = () => work(async () => {
   if (check) stopCheck();
   const chosen = marks.filter(m => approved.has(m.id)).map(m => m.id);
-  await get("/repair", { method: "POST", body: JSON.stringify({ level, approved: chosen, added: toRuns(added, 1), removed: toRuns(removed.map((v, i) => v | held[i] & !added[i]), 1), areas: areas.map(({ runs, repair }) => ({ runs, repair })), amount: +$("amount").value }) });
+  await get("/repair", { method: "POST", body: JSON.stringify({ level, approved: chosen, added: toRuns(added, 1), removed: toRuns(removed.map((v, i) => v || held[i] && !added[i] ? 1 : 0), 1), rejected: [...rejected], clicked: [...ownAnswers], unsure: toRuns(held, 1), learn: $("learn").checked && !$("learn").disabled, areas: areas.map(({ runs, repair }) => ({ runs, repair })), amount: +$("amount").value }) });
   await finish();
   hasRepair = true;
-  await loadResult();
+  await loadResult(); await showLearned();
   split = 0.5;
   say("Repaired. Drag the line to compare.");
 });

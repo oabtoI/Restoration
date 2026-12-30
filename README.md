@@ -33,6 +33,7 @@ A page opens in your browser.
    each, and fix its shape with a lasso or brush. Or click a mark to approve its whole group at once.
    For anything missed, lasso it, paint over it, or choose *Outline an area* and click it.
    *Careful* gives the fewest false alarms. *Thorough* finds more, and suits badly damaged paintings.
+   The app learns from your answers. *Approve the likely damage* accepts its guesses.
 3. **Press Repair**, then drag the line to compare before and after. A slider undoes yellowed varnish.
 4. **See what changed.** Blue areas were recovered from paint that still shows. Orange areas are guesses.
 5. **Lost hair?** Mark it, describe it, and save a notebook that paints a few versions on Kaggle. Then
@@ -56,6 +57,7 @@ your photo. If you rebuild lost hair, the part around the hair goes to Kaggle in
 | Repairs faded patches | Halves the colour error of the old repair, on made-up haze only | [haze.md](docs/haze.md) |
 | Works on real damaged paintings | 8 of 20 repairs worth keeping, judged by eye | [real-paintings.md](docs/real-paintings.md) |
 | Asks before repainting brushwork | Thorough repaints 9.6% of healthy paint, down from 10.9%, and still repairs 87% of the visible damage (it was 88%) | [second-look.md](docs/second-look.md) |
+| Learns from your approvals | After 10 answers on a painting, wrong guesses about its other marks fall from 32% to 20% on Careful, with a made-up reviewer | [approvals.md](docs/approvals.md) |
 | Repairs worn paint | Finds 90% of grey wear and 82% of rubbed threads, set to Thorough, on made-up wear. Still misses some real wear | [wear.md](docs/wear.md) |
 | Shows what changed | Labels every repaired pixel as recovered or guessed | [changes.md](docs/changes.md) |
 | Undoes yellowed varnish | Removes about a third of the colour error, on made-up varnish only | [varnish.md](docs/varnish.md) |
