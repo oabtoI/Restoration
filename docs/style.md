@@ -35,6 +35,14 @@ about 16 GB. It needs about 14 GB of memory. Without a GPU, one picture took two
 4-core cloud computer. On a free Kaggle T4, six versions took 19 minutes, including the download.
 The T4 ran out of memory at 1024 pixels, so the pictures were painted at 768 and enlarged.
 
+### Hair under heavy wear
+
+`style/worn.py` first runs `style/recover.py`, a small network trained on Met paintings with made-up
+wear. It works out the broad colours under the wear, and the painting model paints over those instead
+of over the wear. On the eight test portraits the colour came out 8.6 off, against 21.2 for the worn
+picture. The trained file isn't in git; `python -m restoration.style.recover --steps 2400` makes it in
+about half an hour. **The wear in this test is made up**, and one real portrait isn't proof.
+
 ### On a Mac with 8 GB
 
 `style/painter_mac.py` runs the same model with its weights rounded to 4 bits, a 2.3 GB download,
