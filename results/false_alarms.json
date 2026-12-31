@@ -1,0 +1,110 @@
+{
+  "detail_net": {
+    "usual": {
+      "healthy_paint_flagged_percent": 0.98,
+      "typical_painting_percent": 0.42,
+      "worst_painting_percent": 4.93,
+      "copied_holes_found_percent": 48.8,
+      "copied_damage_overlap": 0.438,
+      "artefact_f1": 0.537,
+      "cutoff_per_fold": [
+        0.088,
+        0.834,
+        0.193,
+        0.26,
+        0.459
+      ]
+    },
+    "careful": {
+      "healthy_paint_flagged_percent": 0.14,
+      "typical_painting_percent": 0.01,
+      "worst_painting_percent": 1.41,
+      "copied_holes_found_percent": 16.9,
+      "copied_damage_overlap": 0.282,
+      "artefact_f1": 0.344,
+      "cutoff_per_fold": [
+        0.98,
+        0.977,
+        0.932,
+        0.898,
+        0.98
+      ]
+    }
+  },
+  "detail_net_healthy": {
+    "usual": {
+      "healthy_paint_flagged_percent": 0.89,
+      "typical_painting_percent": 0.4,
+      "worst_painting_percent": 10.64,
+      "copied_holes_found_percent": 70.2,
+      "copied_damage_overlap": 0.579,
+      "artefact_f1": 0.548,
+      "cutoff_per_fold": [
+        0.086,
+        0.602,
+        0.133,
+        0.381,
+        0.225
+      ],
+      "change_from_detail_net_usual": {
+        "flagged": [
+          -0.0008,
+          -0.0032,
+          0.0024
+        ],
+        "found": [
+          0.2141,
+          0.1677,
+          0.2627
+        ],
+        "overlap": [
+          0.1412,
+          0.1051,
+          0.1787
+        ],
+        "artefact_f1": [
+          0.0109,
+          -0.0083,
+          0.0307
+        ]
+      }
+    },
+    "careful": {
+      "healthy_paint_flagged_percent": 0.26,
+      "typical_painting_percent": 0.04,
+      "worst_painting_percent": 2.37,
+      "copied_holes_found_percent": 53.2,
+      "copied_damage_overlap": 0.628,
+      "artefact_f1": 0.494,
+      "cutoff_per_fold": [
+        0.928,
+        0.879,
+        0.873,
+        0.686,
+        0.551
+      ],
+      "change_from_detail_net_usual": {
+        "flagged": [
+          -0.0072,
+          -0.01,
+          -0.0046
+        ],
+        "found": [
+          0.0439,
+          -0.0153,
+          0.1053
+        ],
+        "overlap": [
+          0.1902,
+          0.1534,
+          0.2277
+        ],
+        "artefact_f1": [
+          -0.0427,
+          -0.0715,
+          -0.0145
+        ]
+      }
+    }
+  }
+}

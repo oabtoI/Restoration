@@ -15,15 +15,15 @@ Finds damage in photos of old paintings, then repairs only what you approve.
 
 ## Results so far
 
-- Finds 77% of missing paint and 52% of cracks on paintings it never saw, on its Thorough setting ([details](https://github.com/oabtoI/restoration/blob/before-and-after/docs/more-artworks.md)).
-- In an early test on 20 real damaged paintings, 8 repairs were worth keeping, judged by eye ([details](https://github.com/oabtoI/restoration/blob/before-and-after/docs/real-paintings.md)).
+- Finds 77% of missing paint and 52% of cracks on paintings it never saw, on its Thorough setting ([details](docs/more-artworks.md)).
+- In an early test on 20 real damaged paintings, 8 repairs were worth keeping, judged by eye ([details](docs/real-paintings.md)).
 
 ## Run it on your own photos
 
-You need Python 3.10 or newer, but no GPU. The full app is on the `before-and-after` branch.
+You need Python 3.10 or newer, but no GPU.
 
 ```bash
-git clone -b before-and-after https://github.com/oabtoI/restoration.git
+git clone https://github.com/oabtoI/restoration.git
 cd restoration
 python3 -m venv .venv
 source .venv/bin/activate    # Windows: .venv\Scripts\activate

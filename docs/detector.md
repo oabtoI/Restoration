@@ -1,5 +1,7 @@
 # The first trained detector
 
+A newer version, with fewer false alarms, is in [false-alarms.md](false-alarms.md).
+
 Tested on all 49 ARTeFACT paintings, each by a model that never saw it. F1 averages over the
 paintings that have that kind of damage. All numbers are in
 [results/patch_head.json](../results/patch_head.json) and

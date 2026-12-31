@@ -33,7 +33,7 @@ class DetailNet(nn.Module):
     is several times faster on a computer without a GPU.
     """
 
-    def __init__(self, width: int = 24) -> None:
+    def __init__(self, width: int = 24, outputs: int = len(OUTPUTS)) -> None:
         super().__init__()
         self.look_fine = _block(3 * 4, width)
         self.look_middle = _block(width, 2 * width)
@@ -43,7 +43,7 @@ class DetailNet(nn.Module):
         self.mix = _block(8 * width, 4 * width)
         self.build_middle = _block(6 * width, 2 * width)
         self.build_fine = _block(3 * width, width)
-        self.head = nn.Conv2d(width, len(OUTPUTS), kernel_size=1)
+        self.head = nn.Conv2d(width, outputs, kernel_size=1)
 
     def forward(self, image: torch.Tensor, features: torch.Tensor) -> torch.Tensor:
         fine = self.look_fine(F.pixel_unshuffle(image, 2))

@@ -1,0 +1,5114 @@
+{
+ "train": [
+  {
+   "object_id": 441971,
+   "artist": "Jusepe de Ribera (called Lo Spagnoletto)",
+   "title": "The Tears of Saint Peter",
+   "object_date": "ca. 1612–13"
+  },
+  {
+   "object_id": 437455,
+   "artist": "Jusepe de Ribera (called Lo Spagnoletto)",
+   "title": "The Holy Family with Saints Anne and Catherine of Alexandria",
+   "object_date": "1648"
+  },
+  {
+   "object_id": 436456,
+   "artist": "Niccolò di Pietro Gerini",
+   "title": "An Episode from the Life of Saint Giovanni Gualberto",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 436061,
+   "artist": "Aelbert Cuyp",
+   "title": "Landscape with the Flight into Egypt",
+   "object_date": "ca. 1650"
+  },
+  {
+   "object_id": 436062,
+   "artist": "Aelbert Cuyp",
+   "title": "Piping Shepherds",
+   "object_date": "ca. 1643–44"
+  },
+  {
+   "object_id": 437202,
+   "artist": "North Netherlandish (Utrecht?) Painter",
+   "title": "Christ Bearing the Cross",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 435727,
+   "artist": "Giuseppe Bottani",
+   "title": "The Departure of Saints Paula and Eustochium for the Holy Land",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 437936,
+   "artist": "George Frederic Watts",
+   "title": "Ariadne",
+   "object_date": "1894"
+  },
+  {
+   "object_id": 761570,
+   "artist": "Francesco Salviati (Francesco de' Rossi)",
+   "title": "Carlo Rimbotti (1518–1591)",
+   "object_date": "1548"
+  },
+  {
+   "object_id": 437598,
+   "artist": "Francesco Salviati (Francesco de' Rossi)",
+   "title": "Portrait of a Man",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 441965,
+   "artist": "Francesco Trevisani",
+   "title": "Dead Christ Supported by Angels",
+   "object_date": "ca. 1710"
+  },
+  {
+   "object_id": 459066,
+   "artist": "Netherlandish (Antwerp?)",
+   "title": "Virgin and Child",
+   "object_date": "second quarter of the 16th century"
+  },
+  {
+   "object_id": 11470,
+   "artist": "Robert MacCameron",
+   "title": "Auguste Rodin",
+   "object_date": "1910"
+  },
+  {
+   "object_id": 11471,
+   "artist": "Robert MacCameron",
+   "title": "The Daughter's Return",
+   "object_date": "1909"
+  },
+  {
+   "object_id": 20517,
+   "artist": "Prince Demah Barnes",
+   "title": "Portrait of William Duguid",
+   "object_date": "1773"
+  },
+  {
+   "object_id": 438377,
+   "artist": "Thomas de Keyser",
+   "title": "Portrait of a Man with a Shell",
+   "object_date": "ca. 1625–26"
+  },
+  {
+   "object_id": 438378,
+   "artist": "Thomas de Keyser",
+   "title": "Portrait of a Woman with a Balance",
+   "object_date": "ca. 1625–26"
+  },
+  {
+   "object_id": 816618,
+   "artist": "Alessandro Turchi",
+   "title": "Judgment of Paris",
+   "object_date": "ca. 1640"
+  },
+  {
+   "object_id": 437217,
+   "artist": "Master of the Dinteville Allegory",
+   "title": "Moses and Aaron before Pharaoh: An Allegory of the Dinteville Family",
+   "object_date": "1537"
+  },
+  {
+   "object_id": 438677,
+   "artist": "Pierre Henri de Valenciennes",
+   "title": "The Banks of the Rance, Brittany",
+   "object_date": "possibly 1785"
+  },
+  {
+   "object_id": 437325,
+   "artist": "Frans Pourbus the Younger",
+   "title": "Margherita Gonzaga (1591–1632), Princess of Mantua",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 435690,
+   "artist": "Ferdinand Bol",
+   "title": "Petronella Elias (1648–1667) with a Basket of Fruit",
+   "object_date": "1657"
+  },
+  {
+   "object_id": 435689,
+   "artist": "Ferdinand Bol",
+   "title": "Portrait of a Woman",
+   "object_date": "1642"
+  },
+  {
+   "object_id": 437868,
+   "artist": "Velázquez (Diego Rodríguez de Silva y Velázquez)|Juan Bautista Martínez del Mazo",
+   "title": "Don Gaspar de Guzmán (1587–1645), Count-Duke of Olivares",
+   "object_date": "ca. 1636 or later"
+  },
+  {
+   "object_id": 459047,
+   "artist": "Puccio di Simone",
+   "title": "The Nativity",
+   "object_date": "ca. 1350"
+  },
+  {
+   "object_id": 436776,
+   "artist": "Abraham Janssen van Nuyssen",
+   "title": "The Dead Christ in the Tomb with Two Angels",
+   "object_date": "ca. 1610"
+  },
+  {
+   "object_id": 437286,
+   "artist": "Jean-Baptiste Marie Pierre",
+   "title": "The Death of Harmonia",
+   "object_date": "ca. 1740–41"
+  },
+  {
+   "object_id": 441233,
+   "artist": "Peter Candid (Pieter de Witte, Pietro Candido)",
+   "title": "The Annunciation",
+   "object_date": "ca. 1585"
+  },
+  {
+   "object_id": 436577,
+   "artist": "El Greco",
+   "title": "Saint Andrew",
+   "object_date": "ca. 1610"
+  },
+  {
+   "object_id": 436519,
+   "artist": "Pierre-Paul-Léon Glaize",
+   "title": "Before the Mirror",
+   "object_date": "1873"
+  },
+  {
+   "object_id": 11745,
+   "artist": "Robert Peckham",
+   "title": "The Raymond Children",
+   "object_date": "ca. 1838"
+  },
+  {
+   "object_id": 436851,
+   "artist": "Sir Thomas Lawrence",
+   "title": "Elizabeth Farren (born about 1759, died 1829), Later Countess of Derby",
+   "object_date": "1790"
+  },
+  {
+   "object_id": 436852,
+   "artist": "Sir Thomas Lawrence",
+   "title": "John Julius Angerstein (1736–1823)",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 461366,
+   "artist": "Henry Ary|American Painter",
+   "title": "The Hudson River Valley near Hudson, New York",
+   "object_date": "ca. 1850"
+  },
+  {
+   "object_id": 11397,
+   "artist": "Louis Lang",
+   "title": "The Basket Maker",
+   "object_date": "1853"
+  },
+  {
+   "object_id": 11140,
+   "artist": "Winslow Homer",
+   "title": "Snap the Whip",
+   "object_date": "1872"
+  },
+  {
+   "object_id": 11145,
+   "artist": "Winslow Homer",
+   "title": "The Veteran in a New Field",
+   "object_date": "1865"
+  },
+  {
+   "object_id": 436751,
+   "artist": "Italian (Pisan) Painter",
+   "title": "Madonna and Child with Saints Michael and John the Baptist; The Noli Me Tangere; The Conversion of Saint Paul",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 436902,
+   "artist": "Aurelio Lomi",
+   "title": "The Gathering of Manna",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 12846,
+   "artist": "Charles Frederick Ulrich",
+   "title": "Glass Blowers of Murano",
+   "object_date": "1886"
+  },
+  {
+   "object_id": 435573,
+   "artist": "Jacopo Amigoni",
+   "title": "Flora and Zephyr",
+   "object_date": "1730s"
+  },
+  {
+   "object_id": 437757,
+   "artist": "Matthias Stom",
+   "title": "Old Woman Praying",
+   "object_date": "late 1630s or early 1640s"
+  },
+  {
+   "object_id": 438376,
+   "artist": "Willem Claesz Heda",
+   "title": "Still Life with Oysters, a Silver Tazza, and Glassware",
+   "object_date": "1635"
+  },
+  {
+   "object_id": 435656,
+   "artist": "Bergognone (Ambrogio di Stefano da Fossano)",
+   "title": "The Assumption of the Virgin",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 435657,
+   "artist": "Bergognone (Ambrogio di Stefano da Fossano)",
+   "title": "The Twelve Apostles: Saints Bartholomew, Andrew, Matthew, James the Greater, Thaddeus, Philip, James the Lesser, Simon, Peter, Paul, Thomas, and John",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 769294,
+   "artist": "Girolamo da Carpi (Girolamo Sellari)",
+   "title": "The Adoration of the Shepherds",
+   "object_date": "ca. 1535–40"
+  },
+  {
+   "object_id": 438559,
+   "artist": "François Joseph Heim",
+   "title": "The Sack of Jerusalem by the Romans",
+   "object_date": "1824"
+  },
+  {
+   "object_id": 10785,
+   "artist": "Asher Brown Durand|John Vanderlyn",
+   "title": "Ariadne",
+   "object_date": "ca. 1831–35"
+  },
+  {
+   "object_id": 10990,
+   "artist": "Chester (Charles) Harding",
+   "title": "Mrs. Thomas Brewster Coolidge",
+   "object_date": "ca. 1827"
+  },
+  {
+   "object_id": 10988,
+   "artist": "Chester (Charles) Harding",
+   "title": "Eunice Harriet Brigham",
+   "object_date": "ca. 1835"
+  },
+  {
+   "object_id": 436239,
+   "artist": "Gainsborough Dupont",
+   "title": "Anne Elizabeth Cholmley (1769–1788), Later Lady Mulgrave",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 436056,
+   "artist": "Vittore Crivelli",
+   "title": "Madonna and Child with Two Angels",
+   "object_date": "ca. 1481–82"
+  },
+  {
+   "object_id": 436055,
+   "artist": "Vittore Crivelli",
+   "title": "Madonna and Child Enthroned with Two Angels and a Donor",
+   "object_date": "1481?"
+  },
+  {
+   "object_id": 436837,
+   "artist": "Jacques de La Joue the Younger",
+   "title": "Allegory of Winter",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 437333,
+   "artist": "Mattia Preti (Il Cavalier Calabrese)",
+   "title": "Pilate Washing His Hands",
+   "object_date": "1663"
+  },
+  {
+   "object_id": 438824,
+   "artist": "Mattia Preti (Il Cavalier Calabrese)",
+   "title": "Saint John the Baptist Preaching",
+   "object_date": "ca. 1650"
+  },
+  {
+   "object_id": 10945,
+   "artist": "Sanford Robinson Gifford",
+   "title": "Isola Bella in Lago Maggiore",
+   "object_date": "1871"
+  },
+  {
+   "object_id": 10947,
+   "artist": "Sanford Robinson Gifford",
+   "title": "Tivoli",
+   "object_date": "1870"
+  },
+  {
+   "object_id": 11654,
+   "artist": "Robert Loftin Newman",
+   "title": "The Fortune Teller",
+   "object_date": "by 1894"
+  },
+  {
+   "object_id": 11655,
+   "artist": "Robert Loftin Newman",
+   "title": "Hagar and Ishmael",
+   "object_date": "by 1894"
+  },
+  {
+   "object_id": 435775,
+   "artist": "John Brett",
+   "title": "Kynance",
+   "object_date": "1888"
+  },
+  {
+   "object_id": 437241,
+   "artist": "Bernardino Detti",
+   "title": "Portrait of a Young Man",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 437856,
+   "artist": "Emmanuel Tzanès",
+   "title": "Head of Christ",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 437857,
+   "artist": "Emmanuel Tzanès",
+   "title": "Head of Saint John the Baptist",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 12773,
+   "artist": "Allen B. Talcott",
+   "title": "Return of the Redwing",
+   "object_date": "ca. 1900 (?)"
+  },
+  {
+   "object_id": 437510,
+   "artist": "Cosimo Rosselli",
+   "title": "Portrait of a Man",
+   "object_date": "ca. 1481–82"
+  },
+  {
+   "object_id": 459015,
+   "artist": "Cosimo Rosselli",
+   "title": "Madonna and Child with the Young Saint John the Baptist",
+   "object_date": "ca. 1490"
+  },
+  {
+   "object_id": 13453,
+   "artist": "William Bradford",
+   "title": "Off Greenland—Whaler Seeking Open Water",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 13452,
+   "artist": "William Bradford",
+   "title": "An Incident of Whaling",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 11524,
+   "artist": "Francis Blackwell Mayer",
+   "title": "Old Annapolis, Francis Street",
+   "object_date": "1876"
+  },
+  {
+   "object_id": 459070,
+   "artist": "Simon Marmion",
+   "title": "The Lamentation of Christ",
+   "object_date": "ca. 1473"
+  },
+  {
+   "object_id": 10924,
+   "artist": "George Fuller",
+   "title": "Nydia",
+   "object_date": "1882"
+  },
+  {
+   "object_id": 10922,
+   "artist": "George Fuller",
+   "title": "And She Was a Witch",
+   "object_date": "1877–84"
+  },
+  {
+   "object_id": 437242,
+   "artist": "Jacopo Palma the Younger",
+   "title": "The Crucifixion",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 438950,
+   "artist": "Eugène Isabey",
+   "title": "A Storm off the Normandy Coast",
+   "object_date": "probably 1850s"
+  },
+  {
+   "object_id": 11553,
+   "artist": "F. A. Mead",
+   "title": "Old Brewery, Five Points Mission, New York",
+   "object_date": "1870"
+  },
+  {
+   "object_id": 438953,
+   "artist": "Carl Rottmann",
+   "title": "The Cemetery at Pronoia near Nauplia",
+   "object_date": "ca. 1841–47"
+  },
+  {
+   "object_id": 437019,
+   "artist": "Master of Monte Oliveto",
+   "title": "Madonna and Child Enthroned",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 437018,
+   "artist": "Master of Monte Oliveto",
+   "title": "Saints and Scenes from the Life of the Virgin",
+   "object_date": "ca. 1320"
+  },
+  {
+   "object_id": 436047,
+   "artist": "Lucas Cranach the Elder",
+   "title": "Martin Luther (1483–1546)",
+   "object_date": "probably 1532"
+  },
+  {
+   "object_id": 436042,
+   "artist": "Lucas Cranach the Elder",
+   "title": "Venus and Cupid",
+   "object_date": "ca. 1525–27"
+  },
+  {
+   "object_id": 435682,
+   "artist": "Boccaccio Boccaccino",
+   "title": "Madonna and Child",
+   "object_date": "1506–1518"
+  },
+  {
+   "object_id": 12801,
+   "artist": "Jerome B. Thompson",
+   "title": "Song of the Waters",
+   "object_date": "ca. 1870"
+  },
+  {
+   "object_id": 12802,
+   "artist": "Jerome B. Thompson",
+   "title": "Summer Flowers",
+   "object_date": "1859"
+  },
+  {
+   "object_id": 435839,
+   "artist": "Canaletto (Giovanni Antonio Canal)",
+   "title": "Piazza San Marco",
+   "object_date": "late 1720s"
+  },
+  {
+   "object_id": 438105,
+   "artist": "Canaletto (Giovanni Antonio Canal)",
+   "title": "A Lock, a Column, and a Church beside a Lagoon",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 11040,
+   "artist": "Rufus Hathaway",
+   "title": "Molly Wales Fobes",
+   "object_date": "1790"
+  },
+  {
+   "object_id": 437279,
+   "artist": "August Xaver Karl von Pettenkofen",
+   "title": "Market Scene",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 437145,
+   "artist": "Bartolomeo Montagna (Bartolomeo Cincani)",
+   "title": "Saint Justina of Padua",
+   "object_date": "1490s"
+  },
+  {
+   "object_id": 437144,
+   "artist": "Bartolomeo Montagna (Bartolomeo Cincani)",
+   "title": "Madonna Adoring the Child",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 437527,
+   "artist": "Peter Paul Rubens",
+   "title": "The Glorification of the Eucharist",
+   "object_date": "ca. 1630–32"
+  },
+  {
+   "object_id": 437526,
+   "artist": "Peter Paul Rubens",
+   "title": "A Forest at Dawn with a Deer Hunt",
+   "object_date": "ca. 1635"
+  },
+  {
+   "object_id": 12796,
+   "artist": "Alfred Wordsworth Thompson",
+   "title": "Old Bruton Church, Williamsburg, Virginia, in the Time of Lord Dunmore",
+   "object_date": "1893"
+  },
+  {
+   "object_id": 459079,
+   "artist": "Master H.A. or A.H.",
+   "title": "Mary of Burgundy",
+   "object_date": "1528"
+  },
+  {
+   "object_id": 436050,
+   "artist": "Giovanni di Bartolommeo Cristiani",
+   "title": "Saint Lucy and Her Mother at the Shrine of Saint Agatha; Saint Lucy Giving Alms; Saint Lucy before Paschasius; Saint Lucy Resisting Efforts to Move Her",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 437697,
+   "artist": "Pieter Snayers",
+   "title": "Soldiers Bivouacking",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 459089,
+   "artist": "Diego Rodríguez de Silva y Velázquez",
+   "title": "María Teresa, Infanta of Spain",
+   "object_date": "mid-17th century"
+  },
+  {
+   "object_id": 459067,
+   "artist": "Dutch (Utrecht Caravaggist) Painter, 17th century",
+   "title": "Two Musicians",
+   "object_date": "17th century"
+  },
+  {
+   "object_id": 437513,
+   "artist": "Philippe Rousseau",
+   "title": "Still Life with Ham",
+   "object_date": "1870s"
+  },
+  {
+   "object_id": 436343,
+   "artist": "Italian (Ferrarese) Painter",
+   "title": "Alfonso II d'Este (1533–1597), Duke of Ferrara",
+   "object_date": "late 16th century"
+  },
+  {
+   "object_id": 436729,
+   "artist": "Italian (Ferrarese) Painter",
+   "title": "Alfonso I d'Este (1476–1534), Duke of Ferrara",
+   "object_date": "second quarter 16th century"
+  },
+  {
+   "object_id": 435822,
+   "artist": "Budapest Master",
+   "title": "The Annunciation",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 10984,
+   "artist": "James Hamilton",
+   "title": "On Hampstead Heath",
+   "object_date": "1856"
+  },
+  {
+   "object_id": 12534,
+   "artist": "William H. Schenck",
+   "title": "The Third Avenue Railroad Depot",
+   "object_date": "ca. 1859–60"
+  },
+  {
+   "object_id": 436210,
+   "artist": "Gerrit Dou",
+   "title": "Self-Portrait",
+   "object_date": "ca. 1665"
+  },
+  {
+   "object_id": 437152,
+   "artist": "Morata Master",
+   "title": "Virgin and Child Enthroned with Scenes from the Life of the Virgin",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 436518,
+   "artist": "Girolamo dai Libri",
+   "title": "Madonna and Child with Saints",
+   "object_date": "ca. 1520"
+  },
+  {
+   "object_id": 435842,
+   "artist": "Jan van de Cappelle",
+   "title": "A State Yacht and Other Craft in Calm Water",
+   "object_date": "ca. 1660"
+  },
+  {
+   "object_id": 437192,
+   "artist": "Aert van der Neer",
+   "title": "Sports on a Frozen River",
+   "object_date": "probably ca. 1660"
+  },
+  {
+   "object_id": 437191,
+   "artist": "Aert van der Neer",
+   "title": "Landscape at Sunset",
+   "object_date": "1650s"
+  },
+  {
+   "object_id": 435650,
+   "artist": "Marie Guillelmine Benoist",
+   "title": "Madame Philippe Panon Desbassayns de Richemont (Jeanne Eglé Mourgue, 1778–1855) and Her Son, Eugène (1800–1859)",
+   "object_date": "1802"
+  },
+  {
+   "object_id": 437284,
+   "artist": "Piero di Cosimo (Piero di Lorenzo di Piero d'Antonio)",
+   "title": "The Return from the Hunt",
+   "object_date": "ca. 1494–1500"
+  },
+  {
+   "object_id": 437285,
+   "artist": "Piero di Cosimo (Piero di Lorenzo di Piero d'Antonio)",
+   "title": "The Young Saint John the Baptist",
+   "object_date": "ca. 1480–82"
+  },
+  {
+   "object_id": 435725,
+   "artist": "Hieronymus Bosch",
+   "title": "Christ's Descent into Hell",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 436680,
+   "artist": "Samuel van Hoogstraten",
+   "title": "The Annunciation of the Death of the Virgin",
+   "object_date": "ca. 1670"
+  },
+  {
+   "object_id": 437949,
+   "artist": "Jacob de Wit",
+   "title": "Children Playing with a Goat",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 437946,
+   "artist": "Jacob de Wit",
+   "title": "Allegory of the Arts",
+   "object_date": "1742"
+  },
+  {
+   "object_id": 11055,
+   "artist": "George P. A. Healy",
+   "title": "Euphemia White Van Rensselaer",
+   "object_date": "1842"
+  },
+  {
+   "object_id": 11058,
+   "artist": "George P. A. Healy",
+   "title": "Portrait of the Artist",
+   "object_date": "1851"
+  },
+  {
+   "object_id": 670765,
+   "artist": "Guido Cagnacci",
+   "title": "The Death of Cleopatra",
+   "object_date": "ca. 1645–55"
+  },
+  {
+   "object_id": 10246,
+   "artist": "Mather Brown",
+   "title": "Lady with a Dog",
+   "object_date": "1786"
+  },
+  {
+   "object_id": 10247,
+   "artist": "Mather Brown",
+   "title": "Portrait of a Young Woman",
+   "object_date": "1801"
+  },
+  {
+   "object_id": 436675,
+   "artist": "Pieter de Hooch",
+   "title": "Interior with a Young Couple",
+   "object_date": "probably ca. 1662–65"
+  },
+  {
+   "object_id": 436678,
+   "artist": "Pieter de Hooch",
+   "title": "The Visit",
+   "object_date": "ca. 1657"
+  },
+  {
+   "object_id": 436103,
+   "artist": "Simon Bening",
+   "title": "Virgin and Child",
+   "object_date": "ca. 1520"
+  },
+  {
+   "object_id": 196918,
+   "artist": "John Wootton",
+   "title": "Classical Landscape with Gypsies",
+   "object_date": "1748"
+  },
+  {
+   "object_id": 438423,
+   "artist": "Bernardo Daddi",
+   "title": "The Crucifixion",
+   "object_date": "ca. 1325–30"
+  },
+  {
+   "object_id": 436074,
+   "artist": "Bernardo Daddi",
+   "title": "Madonna and Child Enthroned with Saints",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 435574,
+   "artist": "Andrea di Bartolo",
+   "title": "The Crucifixion",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 11448,
+   "artist": "Henry Augustus Loop",
+   "title": "John Quincy Adams Ward",
+   "object_date": "1863"
+  },
+  {
+   "object_id": 10062,
+   "artist": "Henry Alexander",
+   "title": "In the Laboratory",
+   "object_date": "ca. 1885–87"
+  },
+  {
+   "object_id": 437886,
+   "artist": "Joseph Vernet",
+   "title": "Harbor Scene with a Grotto and Fishermen Hauling in Nets",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 435687,
+   "artist": "Louis Léopold Boilly",
+   "title": "Portrait of a Man",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 817504,
+   "artist": "Louis Léopold Boilly",
+   "title": "Portrait of a Boy",
+   "object_date": "ca. 1805"
+  },
+  {
+   "object_id": 437618,
+   "artist": "Piat Joseph Sauvage",
+   "title": "Infant Bacchanal",
+   "object_date": "1780s"
+  },
+  {
+   "object_id": 437626,
+   "artist": "Piat Joseph Sauvage",
+   "title": "Putti Harvesting Wheat",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 10976,
+   "artist": "Seymour Joseph Guy",
+   "title": "The Crossing Sweeper",
+   "object_date": "ca. 1860s"
+  },
+  {
+   "object_id": 14472,
+   "artist": "Seymour Joseph Guy",
+   "title": "The Contest for the Bouquet: The Family of Robert Gordon in Their New York Dining-Room",
+   "object_date": "1866"
+  },
+  {
+   "object_id": 436928,
+   "artist": "Raimundo de Madrazo y Garreta",
+   "title": "Girls at a Window",
+   "object_date": "ca. 1875"
+  },
+  {
+   "object_id": 436926,
+   "artist": "Raimundo de Madrazo y Garreta",
+   "title": "Samuel P. Avery (1822–1904)",
+   "object_date": "1876"
+  },
+  {
+   "object_id": 437024,
+   "artist": "Master called Pseudo-Pier Francesco Fiorentino",
+   "title": "Madonna and Child with the Infant Saint John the Baptist and Angels",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 437896,
+   "artist": "Jean-Georges Vibert",
+   "title": "The Missionary's Adventures",
+   "object_date": "ca. 1883"
+  },
+  {
+   "object_id": 437895,
+   "artist": "Jean-Georges Vibert",
+   "title": "The Reprimand",
+   "object_date": "1874"
+  },
+  {
+   "object_id": 461186,
+   "artist": "French or American Artist (possibly Victor de Grailly, Paris, 1804–1889)",
+   "title": "Hudson River Scene",
+   "object_date": "1830–50"
+  },
+  {
+   "object_id": 828497,
+   "artist": "Giacomo Ceruti",
+   "title": "An Old Man with a Dog",
+   "object_date": "1740s"
+  },
+  {
+   "object_id": 435864,
+   "artist": "Giacomo Ceruti",
+   "title": "A Woman with a Dog",
+   "object_date": "1740s"
+  },
+  {
+   "object_id": 437271,
+   "artist": "Peruvian (Cuzco) Painter|Peruvian Painter",
+   "title": "Our Lady of Guápulo",
+   "object_date": "18th century"
+  },
+  {
+   "object_id": 436305,
+   "artist": "Georg Flegel",
+   "title": "Still Life",
+   "object_date": "probably ca. 1625–30"
+  },
+  {
+   "object_id": 437240,
+   "artist": "Pacino di Bonaguida",
+   "title": "Saint John on Patmos, Madonna and Child Enthroned, and Death of the Virgin; The Crucifixion",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 10185,
+   "artist": "Jacob D. Blondel",
+   "title": "Luigi Palma di Cesnola",
+   "object_date": "1865"
+  },
+  {
+   "object_id": 436638,
+   "artist": "Maarten van Heemskerck",
+   "title": "Jacob Willemsz van Veen (1456–1535), the Artist's Father",
+   "object_date": "1532"
+  },
+  {
+   "object_id": 435817,
+   "artist": "Hendrick ter Brugghen",
+   "title": "The Crucifixion with the Virgin and Saint John",
+   "object_date": "ca. 1624–25"
+  },
+  {
+   "object_id": 436816,
+   "artist": "Bernhard Keil",
+   "title": "The Lacemaker",
+   "object_date": "ca. 1665"
+  },
+  {
+   "object_id": 435572,
+   "artist": "Miguel Alcañiz (or Miquel Alcanyís)",
+   "title": "Saint Giles with Christ Triumphant over Satan and the Mission of the Apostles",
+   "object_date": "ca. 1408"
+  },
+  {
+   "object_id": 437941,
+   "artist": "Richard Wilson",
+   "title": "Lake Nemi and Genzano from the Terrace of the Capuchin Monastery",
+   "object_date": "ca. 1756–57"
+  },
+  {
+   "object_id": 11614,
+   "artist": "Shepard Alonzo Mount",
+   "title": "Catherine Brooks Hall",
+   "object_date": "ca. 1830"
+  },
+  {
+   "object_id": 441358,
+   "artist": "Charles de Coubertin",
+   "title": "Halt of Caravans at the Wells of Saba (Beersheba) in the Desert South of Hebron",
+   "object_date": "1850"
+  },
+  {
+   "object_id": 435750,
+   "artist": "Eugène Boudin",
+   "title": "Beaulieu: The Bay of Fourmis",
+   "object_date": "1892"
+  },
+  {
+   "object_id": 435751,
+   "artist": "Eugène Boudin",
+   "title": "Village by a River",
+   "object_date": "probably 1867"
+  },
+  {
+   "object_id": 437475,
+   "artist": "Hubert Robert",
+   "title": "A Colonnade in Ruins",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 437471,
+   "artist": "Hubert Robert",
+   "title": "Aqueduct in Ruins",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 437643,
+   "artist": "Samuel Scott",
+   "title": "The Building of Westminster Bridge",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 437585,
+   "artist": "Salomon van Ruysdael",
+   "title": "Market by the Seashore",
+   "object_date": "1637"
+  },
+  {
+   "object_id": 437589,
+   "artist": "Salomon van Ruysdael",
+   "title": "Ferry near Gorinchem",
+   "object_date": "1646"
+  },
+  {
+   "object_id": 11761,
+   "artist": "John F. Peto",
+   "title": "Office Board",
+   "object_date": "1885"
+  },
+  {
+   "object_id": 11762,
+   "artist": "John F. Peto",
+   "title": "The Old Cremona",
+   "object_date": "ca. 1887–90"
+  },
+  {
+   "object_id": 11170,
+   "artist": "Richard William Hubbard",
+   "title": "Morning on the Mountain",
+   "object_date": "1856"
+  },
+  {
+   "object_id": 459011,
+   "artist": "Workshop of Fra Filippo Lippi",
+   "title": "Male Saint",
+   "object_date": "ca. 1447–1469"
+  },
+  {
+   "object_id": 459012,
+   "artist": "Workshop of Fra Filippo Lippi",
+   "title": "Saint Bernard of Clairvaux",
+   "object_date": "ca. 1447–1469"
+  },
+  {
+   "object_id": 438389,
+   "artist": "Anne Louis Girodet-Trioson",
+   "title": "Madame Jacques-Louis-Étienne Reizet (Colette-Désirée-Thérèse Godefroy, 1782–1850)",
+   "object_date": "1823"
+  },
+  {
+   "object_id": 438032,
+   "artist": "Anne Louis Girodet-Trioson",
+   "title": "Study for \"Portrait of an Indian\"",
+   "object_date": "ca. 1807"
+  },
+  {
+   "object_id": 441768,
+   "artist": "Christoffer Wilhelm Eckersberg",
+   "title": "A Section of the Via Sacra, Rome (The Church of Saints Cosmas and Damian)",
+   "object_date": "ca. 1814–15"
+  },
+  {
+   "object_id": 437319,
+   "artist": "Antoine-Emile Plassan",
+   "title": "Mother and Child",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 437337,
+   "artist": "Jan Provost",
+   "title": "Virgin and Child",
+   "object_date": "ca. 1495–1500"
+  },
+  {
+   "object_id": 437338,
+   "artist": "Jan Provost",
+   "title": "The Crucifixion",
+   "object_date": "ca. 1495"
+  },
+  {
+   "object_id": 435844,
+   "artist": "Caravaggio (Michelangelo Merisi)",
+   "title": "The Musicians",
+   "object_date": "1597"
+  },
+  {
+   "object_id": 437986,
+   "artist": "Caravaggio (Michelangelo Merisi)",
+   "title": "The Denial of Saint Peter",
+   "object_date": "1610"
+  },
+  {
+   "object_id": 14513,
+   "artist": "James Green|Benjamin West",
+   "title": "Benjamin West",
+   "object_date": "1818"
+  },
+  {
+   "object_id": 11939,
+   "artist": "Severin Roesen",
+   "title": "Still Life: Fruit",
+   "object_date": "1855"
+  },
+  {
+   "object_id": 11938,
+   "artist": "Severin Roesen",
+   "title": "Still Life: Flowers and Fruit",
+   "object_date": "1850–55"
+  },
+  {
+   "object_id": 471730,
+   "artist": "Master of Belmonte",
+   "title": "Saint Michael",
+   "object_date": "1450–1500"
+  },
+  {
+   "object_id": 12631,
+   "artist": "Frederick R. Spencer",
+   "title": "Mary Ann Garrits",
+   "object_date": "1834"
+  },
+  {
+   "object_id": 437072,
+   "artist": "Gabriël Metsu",
+   "title": "Tavern Scene",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 437073,
+   "artist": "Gabriël Metsu",
+   "title": "A Woman Seated at a Window",
+   "object_date": "early 1660s"
+  },
+  {
+   "object_id": 436900,
+   "artist": "Lippo di Benivieni",
+   "title": "Madonna and Child",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 437741,
+   "artist": "Spanish (Oña) Painter",
+   "title": "Six Apostles",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 11974,
+   "artist": "Albert Pinkham Ryder",
+   "title": "Under a Cloud",
+   "object_date": "ca. 1900"
+  },
+  {
+   "object_id": 11981,
+   "artist": "Albert Pinkham Ryder",
+   "title": "The Toilers of the Sea",
+   "object_date": "ca. 1880–85"
+  },
+  {
+   "object_id": 10895,
+   "artist": "John F. Francis",
+   "title": "Still Life with Fruit",
+   "object_date": "ca. 1857"
+  },
+  {
+   "object_id": 10235,
+   "artist": "George Loring Brown",
+   "title": "View at Amalfi, Bay of Salerno",
+   "object_date": "1857"
+  },
+  {
+   "object_id": 436579,
+   "artist": "Jean-Baptiste Greuze",
+   "title": "Broken Eggs",
+   "object_date": "1756"
+  },
+  {
+   "object_id": 436581,
+   "artist": "Jean-Baptiste Greuze",
+   "title": "Charles Claude de Flahaut (1730–1809), Comte d'Angiviller",
+   "object_date": "1763"
+  },
+  {
+   "object_id": 436333,
+   "artist": "Francesco Francia",
+   "title": "Federico Gonzaga (1500–1540)",
+   "object_date": "1510"
+  },
+  {
+   "object_id": 436334,
+   "artist": "Francesco Francia",
+   "title": "Madonna and Child",
+   "object_date": "1490s"
+  },
+  {
+   "object_id": 436329,
+   "artist": "François-Louis Français",
+   "title": "Gathering Olives at Tivoli",
+   "object_date": "1868"
+  },
+  {
+   "object_id": 436784,
+   "artist": "Ludolf de Jongh",
+   "title": "Scene in a Courtyard",
+   "object_date": "early 1660s"
+  },
+  {
+   "object_id": 437164,
+   "artist": "Giovanni Battista Moroni",
+   "title": "Bartolomeo Bonghi (died 1584)",
+   "object_date": "shortly after 1553"
+  },
+  {
+   "object_id": 437165,
+   "artist": "Giovanni Battista Moroni",
+   "title": "Portrait of a Man",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 436416,
+   "artist": "Spanish (Aragonese) Painter",
+   "title": "The Resurrection",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 435849,
+   "artist": "Carolus-Duran (Charles-Auguste-Émile Durant)",
+   "title": "Mrs. William Astor (Caroline Webster Schermerhorn, 1831–1908)",
+   "object_date": "1890"
+  },
+  {
+   "object_id": 669033,
+   "artist": "Carolus-Duran (Charles-Auguste-Émile Durant)",
+   "title": "Henri Fantin-Latour (1836–1904)",
+   "object_date": "1861"
+  },
+  {
+   "object_id": 439118,
+   "artist": "Johan Joseph Zoffany",
+   "title": "The Reverend Philip Cocks (1735–1797)",
+   "object_date": "late 1760s"
+  },
+  {
+   "object_id": 13360,
+   "artist": "Harvey O. Young",
+   "title": "Sunset",
+   "object_date": "ca. 1870–80"
+  },
+  {
+   "object_id": 435601,
+   "artist": "Ercole Banci",
+   "title": "Madonna and Child",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 437034,
+   "artist": "Master of the Story of Joseph",
+   "title": "Joseph Interpreting the Dreams of His Fellow Prisoners",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 17447,
+   "artist": "Lawrence Kilburn (or Kilbrunn)",
+   "title": "Portrait of a Lady",
+   "object_date": "1764"
+  },
+  {
+   "object_id": 436861,
+   "artist": "Andreas Altomonte",
+   "title": "A Masked Ball in Bohemia",
+   "object_date": "ca. 1748"
+  },
+  {
+   "object_id": 436866,
+   "artist": "Jules-Joseph Lefebvre",
+   "title": "Graziella",
+   "object_date": "1878"
+  },
+  {
+   "object_id": 435617,
+   "artist": "Bartolomeo degli Erri",
+   "title": "Saint Thomas Aquinas Aided by Saints Peter and Paul",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 435616,
+   "artist": "Bartolomeo degli Erri",
+   "title": "Saint Dominic Resuscitating Napoleone Orsini",
+   "object_date": "1467–74"
+  },
+  {
+   "object_id": 436687,
+   "artist": "John Hoppner",
+   "title": "Mrs. Richard Brinsley Sheridan (Hester Jane Ogle, 1775/76–1817) and Her Son (Charles Brinsley Sheridan, 1796–1843)",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 436683,
+   "artist": "John Hoppner",
+   "title": "Lady Hester King (died 1873)",
+   "object_date": "probably 1805"
+  },
+  {
+   "object_id": 11741,
+   "artist": "Rembrandt Peale",
+   "title": "John Johnston",
+   "object_date": "1826–29"
+  },
+  {
+   "object_id": 11739,
+   "artist": "Rembrandt Peale",
+   "title": "George Washington",
+   "object_date": "ca. 1846"
+  },
+  {
+   "object_id": 437222,
+   "artist": "Niccolò di Pietro",
+   "title": "Saint Ursula and Her Maidens",
+   "object_date": "ca. 1410"
+  },
+  {
+   "object_id": 435769,
+   "artist": "Leonaert Bramer",
+   "title": "The Judgment of Solomon",
+   "object_date": "1640s"
+  },
+  {
+   "object_id": 436909,
+   "artist": "Lorenzo di Credi (Lorenzo d'Andrea d'Oderigo)",
+   "title": "Madonna Adoring the Child with the Infant Saint John the Baptist and an Angel",
+   "object_date": "early 1490s"
+  },
+  {
+   "object_id": 436910,
+   "artist": "Lorenzo di Credi (Lorenzo d'Andrea d'Oderigo)",
+   "title": "Portrait of a Young Woman",
+   "object_date": "ca. 1490–1500"
+  },
+  {
+   "object_id": 641448,
+   "artist": "Gerardus Duyckinck I",
+   "title": "Christ Healing the Blindman",
+   "object_date": "ca. 1725–30"
+  },
+  {
+   "object_id": 436198,
+   "artist": "Abraham van Diepenbeeck",
+   "title": "Saint Cecilia",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 438543,
+   "artist": "Sebastian Stoskopff",
+   "title": "Still Life with Shells and a Chip-Wood Box",
+   "object_date": "late 1620s"
+  },
+  {
+   "object_id": 442761,
+   "artist": "Charles Le Brun",
+   "title": "The Sacrifice of Polyxena",
+   "object_date": "1647"
+  },
+  {
+   "object_id": 626692,
+   "artist": "Charles Le Brun",
+   "title": "Everhard Jabach (1618–1695) and His Family",
+   "object_date": "ca. 1660"
+  },
+  {
+   "object_id": 11723,
+   "artist": "James Peale",
+   "title": "George Washington",
+   "object_date": "ca. 1782"
+  },
+  {
+   "object_id": 11734,
+   "artist": "James Peale",
+   "title": "Still Life: Balsam Apple and Vegetables",
+   "object_date": "ca. 1820s"
+  },
+  {
+   "object_id": 437775,
+   "artist": "Nicolas Antoine Taunay",
+   "title": "The Billiard Room",
+   "object_date": "after 1810"
+  },
+  {
+   "object_id": 442749,
+   "artist": "Segna di Buonaventura",
+   "title": "Saint Silvester Gozzolini",
+   "object_date": "1320s"
+  },
+  {
+   "object_id": 437650,
+   "artist": "Segna di Buonaventura",
+   "title": "Madonna and Child",
+   "object_date": "ca. 1320"
+  },
+  {
+   "object_id": 10934,
+   "artist": "Edward Gay",
+   "title": "Broad Acres",
+   "object_date": "1887"
+  },
+  {
+   "object_id": 436992,
+   "artist": "Master of the Annunciation to the Shepherds",
+   "title": "The Sense of Sight",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 436195,
+   "artist": "Narcisse-Virgile Diaz de la Peña",
+   "title": "A Vista through Trees: Fontainebleau",
+   "object_date": "1873"
+  },
+  {
+   "object_id": 436196,
+   "artist": "Narcisse-Virgile Diaz de la Peña",
+   "title": "The Forest of Fontainebleau",
+   "object_date": "1874"
+  },
+  {
+   "object_id": 437276,
+   "artist": "Pesellino (Francesco di Stefano)",
+   "title": "Madonna and Child with Six Saints",
+   "object_date": "late 1440s"
+  },
+  {
+   "object_id": 11366,
+   "artist": "Joseph Kyle",
+   "title": "Self-portrait",
+   "object_date": "ca. 1859"
+  },
+  {
+   "object_id": 11365,
+   "artist": "Joseph Kyle",
+   "title": "Portrait of a Lady",
+   "object_date": "1861"
+  },
+  {
+   "object_id": 435706,
+   "artist": "Bonifacio de' Pitati (Bonifacio Veronese)",
+   "title": "Madonna and Child with Saints",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 436769,
+   "artist": "Jacometto (Jacometto Veneziano)",
+   "title": "Portrait of a Young Man",
+   "object_date": "1480s"
+  },
+  {
+   "object_id": 459028,
+   "artist": "Jacometto (Jacometto Veneziano)",
+   "title": "Portrait of Alvise Contarini(?); (verso) A Tethered Roebuck",
+   "object_date": "ca. 1485–95"
+  },
+  {
+   "object_id": 436819,
+   "artist": "Gustav Klimt",
+   "title": "Mäda Primavesi (1903–2000)",
+   "object_date": "1912–13"
+  },
+  {
+   "object_id": 436820,
+   "artist": "Gustav Klimt",
+   "title": "Serena Pulitzer Lederer (1867–1943)",
+   "object_date": "1899"
+  },
+  {
+   "object_id": 435810,
+   "artist": "Jan Brueghel the Elder",
+   "title": "A Woodland Road with Travelers",
+   "object_date": "1607"
+  },
+  {
+   "object_id": 436190,
+   "artist": "Eugène Devéria",
+   "title": "Louis-Félix Amiel (1802–1864)",
+   "object_date": "1837"
+  },
+  {
+   "object_id": 10966,
+   "artist": "Henry Peters Gray",
+   "title": "The Greek Lovers",
+   "object_date": "1846"
+  },
+  {
+   "object_id": 10967,
+   "artist": "Henry Peters Gray",
+   "title": "The Pride of the Village",
+   "object_date": "1858–59"
+  },
+  {
+   "object_id": 436940,
+   "artist": "Giovanni Maldura",
+   "title": "David at the Cave of Adullam",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 11101,
+   "artist": "Thomas Hill",
+   "title": "View of Yosemite Valley",
+   "object_date": "1885"
+  },
+  {
+   "object_id": 436742,
+   "artist": "Italian (Lombard) Painter",
+   "title": "Twelve Heads",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 12569,
+   "artist": "Joshua Shaw|Washington Allston",
+   "title": "The Deluge towards Its Close",
+   "object_date": "ca. 1813"
+  },
+  {
+   "object_id": 436975,
+   "artist": "Matthys Maris",
+   "title": "Reverie",
+   "object_date": "1875"
+  },
+  {
+   "object_id": 12024,
+   "artist": "Robert Salmon",
+   "title": "The Custom House at Greenock, Scotland",
+   "object_date": "1828"
+  },
+  {
+   "object_id": 813594,
+   "artist": "Henry Inman",
+   "title": "Pes-Ke-Le-Cha-Co",
+   "object_date": "1832–33"
+  },
+  {
+   "object_id": 11224,
+   "artist": "Henry Inman",
+   "title": "The Young Fisherman",
+   "object_date": "ca. 1829"
+  },
+  {
+   "object_id": 764086,
+   "artist": "Basilio Santa Cruz Pumacallao",
+   "title": "Saint Bonaventure and Saint Anthony of Padua",
+   "object_date": "ca. 1670–90"
+  },
+  {
+   "object_id": 459041,
+   "artist": "Master of the Dominican Effigies",
+   "title": "The Last Judgment; The Virgin and Child with a Bishop-Saint and Saint Peter Martyr; The Crucifixion; The Glorification of Saint Thomas Aquinas; The Nativity",
+   "object_date": "ca. 1325"
+  },
+  {
+   "object_id": 10791,
+   "artist": "Asher Brown Durand",
+   "title": "Jonathan Sturges",
+   "object_date": "ca. 1840"
+  },
+  {
+   "object_id": 10788,
+   "artist": "Asher Brown Durand",
+   "title": "High Point: Shandaken Mountains",
+   "object_date": "1853"
+  },
+  {
+   "object_id": 12551,
+   "artist": "Samuel H. Sexton",
+   "title": "Levi Hale Willard",
+   "object_date": "1857"
+  },
+  {
+   "object_id": 437172,
+   "artist": "Bartolomé Estebán Murillo",
+   "title": "The Crucifixion",
+   "object_date": "ca. 1675"
+  },
+  {
+   "object_id": 437173,
+   "artist": "Bartolomé Estebán Murillo",
+   "title": "Don Andrés de Andrade y la Cal",
+   "object_date": "ca. 1665–72"
+  },
+  {
+   "object_id": 437953,
+   "artist": "Philips Wouwerman",
+   "title": "A Man and a Woman on Horseback",
+   "object_date": "ca. 1653–54"
+  },
+  {
+   "object_id": 437916,
+   "artist": "Antoine Vollon",
+   "title": "Still Life with Cheese",
+   "object_date": "probably late 1870s"
+  },
+  {
+   "object_id": 437007,
+   "artist": "Fra Angelico (Guido di Pietro)",
+   "title": "The Crucifixion",
+   "object_date": "ca. 1420–23"
+  },
+  {
+   "object_id": 435577,
+   "artist": "Fra Angelico (Guido di Pietro)",
+   "title": "The Crucifixion",
+   "object_date": "possibly ca. 1440"
+  },
+  {
+   "object_id": 12980,
+   "artist": "Sir Godfrey Kneller",
+   "title": "Portrait of a Woman, Called Maria Taylor Byrd",
+   "object_date": "1700–1725"
+  },
+  {
+   "object_id": 436824,
+   "artist": "Sir Godfrey Kneller",
+   "title": "Lady Mary Berkeley",
+   "object_date": "ca. 1700"
+  },
+  {
+   "object_id": 437178,
+   "artist": "Matthijs Naiveu",
+   "title": "The Newborn Baby",
+   "object_date": "1675"
+  },
+  {
+   "object_id": 436981,
+   "artist": "Martino di Bartolommeo di Biagio",
+   "title": "Saint Stephen (with the Angel of the Annunciation)",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 436979,
+   "artist": "Martino di Bartolommeo di Biagio",
+   "title": "Saint James the Greater (with the Virgin of the Annunciation)",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 437937,
+   "artist": "Jan Weenix",
+   "title": "Gamepiece with a Dead Heron",
+   "object_date": "1695"
+  },
+  {
+   "object_id": 437017,
+   "artist": "Master of the Mansi Magdalen",
+   "title": "Virgin and Child",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 436590,
+   "artist": "Georg Christoph Grooth",
+   "title": "The Empress Elizabeth of Russia (1709–1762) on Horseback, Attended by a Page",
+   "object_date": "after 1743–49"
+  },
+  {
+   "object_id": 436644,
+   "artist": "Jean-Jacques Henner",
+   "title": "A Bather (Echo)",
+   "object_date": "1881"
+  },
+  {
+   "object_id": 436645,
+   "artist": "Jean-Jacques Henner",
+   "title": "Young Woman Praying",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 11396,
+   "artist": "Fitz Henry Lane (formerly Fitz Hugh Lane)",
+   "title": "Stage Fort across Gloucester Harbor",
+   "object_date": "1862"
+  },
+  {
+   "object_id": 11395,
+   "artist": "Fitz Henry Lane (formerly Fitz Hugh Lane)",
+   "title": "The Golden State Entering New York Harbor",
+   "object_date": "1854"
+  },
+  {
+   "object_id": 442356,
+   "artist": "Meiffren Conte",
+   "title": "Still Life with Silver and Gold Plate, Shells, and a Sword",
+   "object_date": "fourth quarter 17th century"
+  },
+  {
+   "object_id": 436643,
+   "artist": "Jan Sanders van Hemessen",
+   "title": "The Calling of Saint Matthew",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 459134,
+   "artist": "Barna da Siena",
+   "title": "Madonna and Child",
+   "object_date": "ca. 1340"
+  },
+  {
+   "object_id": 436973,
+   "artist": "Marco del Buono Giamberti|Apollonio di Giovanni di Tomaso",
+   "title": "The Story of Esther",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 11602,
+   "artist": "Samuel F. B. Morse",
+   "title": "De Witt Clinton",
+   "object_date": "1826"
+  },
+  {
+   "object_id": 11605,
+   "artist": "Samuel F. B. Morse",
+   "title": "Susan Walker Morse (The Muse)",
+   "object_date": "ca. 1836–37"
+  },
+  {
+   "object_id": 436805,
+   "artist": "Willem Kalf",
+   "title": "Still Life with Fruit, Glassware, and a Wanli Bowl",
+   "object_date": "1659"
+  },
+  {
+   "object_id": 436806,
+   "artist": "Willem Kalf",
+   "title": "Interior of a Kitchen",
+   "object_date": "ca. 1642–44"
+  },
+  {
+   "object_id": 438618,
+   "artist": "Théodore Caruelle d'Aligny",
+   "title": "Edge of a Wood",
+   "object_date": "ca. 1850"
+  },
+  {
+   "object_id": 435857,
+   "artist": "Théodore Caruelle d'Aligny",
+   "title": "Landscape with a Cave",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 436048,
+   "artist": "Gaspar de Crayer",
+   "title": "The Meeting of Alexander the Great and Diogenes",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 436049,
+   "artist": "Gaspar de Crayer",
+   "title": "Philip IV (1605–1665) in Parade Armor",
+   "object_date": "ca. 1628"
+  },
+  {
+   "object_id": 438107,
+   "artist": "Théodore Chassériau",
+   "title": "Desdemona (The Song of the Willow)",
+   "object_date": "1849"
+  },
+  {
+   "object_id": 438541,
+   "artist": "Théodore Chassériau",
+   "title": "Scene from the Gallic Wars: The Gaul Littavicus, Betraying the Roman Cause, Flees to Gergovie to Support Vercingétorix",
+   "object_date": "ca. 1838–40"
+  },
+  {
+   "object_id": 439065,
+   "artist": "Eduard Gaertner",
+   "title": "The Family of Mr. Westfal in the Conservatory",
+   "object_date": "1836"
+  },
+  {
+   "object_id": 438848,
+   "artist": "Eduard Gaertner",
+   "title": "Parochialstrasse in Berlin",
+   "object_date": "1831"
+  },
+  {
+   "object_id": 11936,
+   "artist": "Theodore Robinson",
+   "title": "The Old Mill (Vieux Moulin)",
+   "object_date": "ca. 1892"
+  },
+  {
+   "object_id": 19524,
+   "artist": "Theodore Robinson",
+   "title": "Self-Portrait",
+   "object_date": "ca. 1884–87"
+  },
+  {
+   "object_id": 437339,
+   "artist": "Pierre Paul Prud'hon|Charles Pompée Le Boulanger de Boisfrémont",
+   "title": "Andromache and Astyanax",
+   "object_date": "?1813–17; 1823–24?"
+  },
+  {
+   "object_id": 11276,
+   "artist": "William Johnston",
+   "title": "Samuel Gardiner",
+   "object_date": "1763"
+  },
+  {
+   "object_id": 11275,
+   "artist": "William Johnston",
+   "title": "Mrs. Samuel Gardiner",
+   "object_date": "1763"
+  },
+  {
+   "object_id": 437148,
+   "artist": "Adolphe Monticelli",
+   "title": "Flowers in a Blue Vase",
+   "object_date": "1879–1883"
+  },
+  {
+   "object_id": 437149,
+   "artist": "Adolphe Monticelli",
+   "title": "Four Figures",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 436186,
+   "artist": "Alexandre François Desportes",
+   "title": "Still Life with Silver",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 437843,
+   "artist": "Gaspare Traversi|Goya",
+   "title": "Portrait of a Man",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 439933,
+   "artist": "Valentin de Boulogne",
+   "title": "Lute Player",
+   "object_date": "ca. 1625–26"
+  },
+  {
+   "object_id": 12978,
+   "artist": "Thomas Hicks",
+   "title": "Portrait of a Man",
+   "object_date": "ca. 1850"
+  },
+  {
+   "object_id": 11082,
+   "artist": "Thomas Hicks",
+   "title": "Mrs. Thomas Hicks",
+   "object_date": "ca. 1884"
+  },
+  {
+   "object_id": 458954,
+   "artist": "Follower of Barna da Siena|Follower of Lippo Memmi (Italian, Sienese, active mid-14th century)|Bartolo di Fredi",
+   "title": "Saint Mary Magdalen",
+   "object_date": "mid-14th century"
+  },
+  {
+   "object_id": 747607,
+   "artist": "Simon Vouet",
+   "title": "Woman Playing a Guitar",
+   "object_date": "ca. 1618"
+  },
+  {
+   "object_id": 437846,
+   "artist": "Constant Troyon",
+   "title": "Going to Market",
+   "object_date": "1860"
+  },
+  {
+   "object_id": 437847,
+   "artist": "Constant Troyon",
+   "title": "Road in the Woods",
+   "object_date": "mid-1840s"
+  },
+  {
+   "object_id": 436485,
+   "artist": "Jacques de Gheyn II",
+   "title": "Vanitas Still Life",
+   "object_date": "1603"
+  },
+  {
+   "object_id": 11771,
+   "artist": "William Lamb Picknell",
+   "title": "Banks of the Loing",
+   "object_date": "ca. 1894–97"
+  },
+  {
+   "object_id": 435762,
+   "artist": "Dieric Bouts",
+   "title": "Virgin and Child",
+   "object_date": "ca. 1455–60"
+  },
+  {
+   "object_id": 435766,
+   "artist": "Dieric Bouts",
+   "title": "Virgin and Child",
+   "object_date": "1475–99"
+  },
+  {
+   "object_id": 18447,
+   "artist": "John William Casilear",
+   "title": "Lake George",
+   "object_date": "1857"
+  },
+  {
+   "object_id": 10381,
+   "artist": "John William Casilear",
+   "title": "Mountain Lake Scene",
+   "object_date": "1883"
+  },
+  {
+   "object_id": 435988,
+   "artist": "Camille Corot",
+   "title": "Ville-d'Avray",
+   "object_date": "1870"
+  },
+  {
+   "object_id": 438636,
+   "artist": "Camille Corot",
+   "title": "Cow in a Barn",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 437862,
+   "artist": "Juan de Valdés Leal",
+   "title": "Pietà",
+   "object_date": "ca. 1657–60"
+  },
+  {
+   "object_id": 436968,
+   "artist": "Andrea Mantegna",
+   "title": "Madonna and Child with Seraphim and Cherubim",
+   "object_date": "ca. 1454"
+  },
+  {
+   "object_id": 436969,
+   "artist": "Andrea Mantegna",
+   "title": "Rodolfo Gonzaga (1451–1495)",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 436833,
+   "artist": "Arkhip Ivanovich Kuindzhi",
+   "title": "Red Sunset on the Dnieper",
+   "object_date": "1905–8"
+  },
+  {
+   "object_id": 436849,
+   "artist": "Eugène Lavieille",
+   "title": "The Village of La Celle-sous-Moret",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 10176,
+   "artist": "Joseph Blackburn",
+   "title": "Mrs. Samuel Cutts",
+   "object_date": "ca. 1762–63"
+  },
+  {
+   "object_id": 10175,
+   "artist": "Joseph Blackburn",
+   "title": "Mrs. David Chesebrough",
+   "object_date": "1754"
+  },
+  {
+   "object_id": 439333,
+   "artist": "Julius von Leypold",
+   "title": "Wanderer in the Storm",
+   "object_date": "1835"
+  },
+  {
+   "object_id": 437900,
+   "artist": "Elisabeth Louise Vigée Le Brun",
+   "title": "Comtesse de la Châtre (Marie Charlotte Louise Perrette Aglaé Bontemps, 1762–1848)",
+   "object_date": "1789"
+  },
+  {
+   "object_id": 437899,
+   "artist": "Elisabeth Louise Vigée Le Brun",
+   "title": "Alexandre Charles Emmanuel de Crussol-Florensac (1743–1815)",
+   "object_date": "1787"
+  },
+  {
+   "object_id": 436078,
+   "artist": "Cesare Dandini",
+   "title": "Charity",
+   "object_date": "ca. 1630"
+  },
+  {
+   "object_id": 19815,
+   "artist": "Matthew Pratt",
+   "title": "Reynold Keen",
+   "object_date": "ca. 1769"
+  },
+  {
+   "object_id": 11797,
+   "artist": "Matthew Pratt",
+   "title": "The American School",
+   "object_date": "1765"
+  },
+  {
+   "object_id": 13187,
+   "artist": "Robert Walter Weir",
+   "title": "General Winfield Scott",
+   "object_date": "ca. 1855"
+  },
+  {
+   "object_id": 437310,
+   "artist": "Camille Pissarro",
+   "title": "The Boulevard Montmartre on a Winter Morning",
+   "object_date": "1897"
+  },
+  {
+   "object_id": 437301,
+   "artist": "Camille Pissarro",
+   "title": "The Public Garden at Pontoise",
+   "object_date": "1874"
+  },
+  {
+   "object_id": 437323,
+   "artist": "Frans Post",
+   "title": "A Brazilian Landscape",
+   "object_date": "1650"
+  },
+  {
+   "object_id": 435673,
+   "artist": "Henri Joseph van Blarenberghe",
+   "title": "The Outer Harbor of Brest",
+   "object_date": "1773"
+  },
+  {
+   "object_id": 437865,
+   "artist": "Carle (Charles André) Vanloo",
+   "title": "Halt of the Hunt",
+   "object_date": "ca. 1737"
+  },
+  {
+   "object_id": 437213,
+   "artist": "Netherlandish (Antwerp Mannerist) Painters",
+   "title": "The Last Supper",
+   "object_date": "1515–20"
+  },
+  {
+   "object_id": 441357,
+   "artist": "Adrien Dauzats",
+   "title": "The Great Pyramid, Giza",
+   "object_date": "1830 or later"
+  },
+  {
+   "object_id": 441356,
+   "artist": "Adrien Dauzats",
+   "title": "A Cairo Bazaar",
+   "object_date": "1839"
+  },
+  {
+   "object_id": 437219,
+   "artist": "Alphonse-Marie-Adolphe de Neuville",
+   "title": "The Dispatch-Bearer",
+   "object_date": "1880"
+  },
+  {
+   "object_id": 437220,
+   "artist": "Alphonse-Marie-Adolphe de Neuville",
+   "title": "A Cavalryman",
+   "object_date": "1884"
+  },
+  {
+   "object_id": 437789,
+   "artist": "Giovanni Battista Tiepolo",
+   "title": "The Adoration of the Magi",
+   "object_date": "late 1750s"
+  },
+  {
+   "object_id": 438027,
+   "artist": "Giovanni Battista Tiepolo",
+   "title": "A Female Allegorical Figure",
+   "object_date": "1740–50"
+  },
+  {
+   "object_id": 459084,
+   "artist": "Gerard ter Borch the Younger",
+   "title": "Margaretha van Haexbergen (1614–1676)",
+   "object_date": "ca. 1666–67"
+  },
+  {
+   "object_id": 435714,
+   "artist": "Gerard ter Borch the Younger",
+   "title": "Curiosity",
+   "object_date": "ca. 1660–62"
+  },
+  {
+   "object_id": 437083,
+   "artist": "Michelino da Besozzo (Michelino de Mulinari)",
+   "title": "The Marriage of the Virgin",
+   "object_date": "ca. 1430"
+  },
+  {
+   "object_id": 459081,
+   "artist": "Dutch (Amsterdam) Painter, about 1640–50",
+   "title": "Portrait of a Man Seated in an Armchair",
+   "object_date": "ca. 1640–50"
+  },
+  {
+   "object_id": 459040,
+   "artist": "Italian, Lombard (probably Pavia)",
+   "title": "Madonna and Child with Saint Catherine of Siena and a Carthusian Donor",
+   "object_date": "ca. 1411-24"
+  },
+  {
+   "object_id": 436782,
+   "artist": "Antonio Joli",
+   "title": "Capriccio with St. Paul's and Old London Bridge",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 438952,
+   "artist": "Martinus Rørbye",
+   "title": "View from the Citadel Ramparts in Copenhagen by Moonlight",
+   "object_date": "1839"
+  },
+  {
+   "object_id": 441969,
+   "artist": "baron François Gérard",
+   "title": "Charles Maurice de Talleyrand Périgord (1754–1838), Prince de Bénévent",
+   "object_date": "1808"
+  },
+  {
+   "object_id": 438546,
+   "artist": "baron François Gérard",
+   "title": "Madame Charles Maurice de Talleyrand Périgord (1761–1835)",
+   "object_date": "ca. 1804"
+  },
+  {
+   "object_id": 437855,
+   "artist": "Nicolaos Tzafouris",
+   "title": "Christ Bearing the Cross",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 435851,
+   "artist": "Vittore Carpaccio",
+   "title": "The Meditation on the Passion",
+   "object_date": "ca. 1490"
+  },
+  {
+   "object_id": 435580,
+   "artist": "Antonello da Messina (Antonello di Giovanni d'Antonio)",
+   "title": "Christ Crowned with Thorns",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 435581,
+   "artist": "Antonello da Messina (Antonello di Giovanni d'Antonio)",
+   "title": "Portrait of a Young Man",
+   "object_date": "ca. 1470"
+  },
+  {
+   "object_id": 12643,
+   "artist": "Vincent G. Stiepevich",
+   "title": "The Parthenon",
+   "object_date": "1880"
+  },
+  {
+   "object_id": 436976,
+   "artist": "Otto Marseus van Schrieck",
+   "title": "Still Life with Poppy, Insects, and Reptiles",
+   "object_date": "ca. 1670"
+  },
+  {
+   "object_id": 13204,
+   "artist": "Benjamin West",
+   "title": "Sarah Ursula Rose",
+   "object_date": "1756"
+  },
+  {
+   "object_id": 13200,
+   "artist": "Benjamin West",
+   "title": "Moses Shown the Promised Land",
+   "object_date": "1801"
+  },
+  {
+   "object_id": 439327,
+   "artist": "Gerard David",
+   "title": "Christ Blessing",
+   "object_date": "ca. 1500–1505"
+  },
+  {
+   "object_id": 438385,
+   "artist": "Gerard David",
+   "title": "Saint John the Baptist; Saint Francis Receiving the Stigmata",
+   "object_date": "ca. 1485–90"
+  },
+  {
+   "object_id": 437768,
+   "artist": "Lambert Sustris",
+   "title": "Portrait of a Man",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 437252,
+   "artist": "Alberto Pasini",
+   "title": "A Mosque",
+   "object_date": "1886"
+  },
+  {
+   "object_id": 437251,
+   "artist": "Alberto Pasini",
+   "title": "A Mosque",
+   "object_date": "1872"
+  },
+  {
+   "object_id": 10478,
+   "artist": "George Chinnery|Ester Speakman",
+   "title": "Houqua",
+   "object_date": "ca. 1843"
+  },
+  {
+   "object_id": 435579,
+   "artist": "Zanobi Strozzi",
+   "title": "The Nativity",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 435578,
+   "artist": "Zanobi Strozzi",
+   "title": "The Nativity",
+   "object_date": "ca. 1433–34"
+  },
+  {
+   "object_id": 436079,
+   "artist": "Bartholomew Dandridge",
+   "title": "Uvedale Tomkyns Price (1685–1764) and Members of His Family",
+   "object_date": "possibly early 1730s"
+  },
+  {
+   "object_id": 437611,
+   "artist": "Sassetta (Stefano di Giovanni)",
+   "title": "The Journey of the Magi",
+   "object_date": "ca. 1433–35"
+  },
+  {
+   "object_id": 458966,
+   "artist": "Sassetta (Stefano di Giovanni)",
+   "title": "The Annunciation",
+   "object_date": "ca. 1435"
+  },
+  {
+   "object_id": 438427,
+   "artist": "Ludovico Carracci",
+   "title": "The Lamentation",
+   "object_date": "ca. 1582"
+  },
+  {
+   "object_id": 437698,
+   "artist": "Andrea Solario",
+   "title": "Christ Blessing",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 437699,
+   "artist": "Andrea Solario",
+   "title": "Salome with the Head of Saint John the Baptist",
+   "object_date": "ca. 1507–9"
+  },
+  {
+   "object_id": 437823,
+   "artist": "Titian (Tiziano Vecellio)",
+   "title": "Filippo Archinto (born about 1500, died 1558), Archbishop of Milan",
+   "object_date": "mid-1550s"
+  },
+  {
+   "object_id": 437824,
+   "artist": "Titian (Tiziano Vecellio)",
+   "title": "Madonna and Child",
+   "object_date": "ca. 1508"
+  },
+  {
+   "object_id": 11437,
+   "artist": "Wilton Lockwood",
+   "title": "Peonies",
+   "object_date": "ca. 1910"
+  },
+  {
+   "object_id": 435904,
+   "artist": "Pieter Claesz",
+   "title": "Still Life with a Skull and a Writing Quill",
+   "object_date": "1628"
+  },
+  {
+   "object_id": 11597,
+   "artist": "Edward Moran",
+   "title": "Marine",
+   "object_date": "ca. 1871"
+  },
+  {
+   "object_id": 708024,
+   "artist": "Samuel Jennings",
+   "title": "Study For Liberty Displaying the Arts and Sciences, or The Genius of America Encouraging the Emancipation of the Blacks",
+   "object_date": "ca. 1791–92"
+  },
+  {
+   "object_id": 437769,
+   "artist": "Michiel Sweerts",
+   "title": "Clothing the Naked",
+   "object_date": "ca. 1661"
+  },
+  {
+   "object_id": 438407,
+   "artist": "Michiel Sweerts",
+   "title": "Man Holding a Jug",
+   "object_date": "ca. 1660"
+  },
+  {
+   "object_id": 437465,
+   "artist": "Hyacinthe Rigaud",
+   "title": "Portrait of a Man",
+   "object_date": "1693"
+  },
+  {
+   "object_id": 437463,
+   "artist": "Hyacinthe Rigaud",
+   "title": "Portrait of a General Officer",
+   "object_date": "ca. 1710"
+  },
+  {
+   "object_id": 437609,
+   "artist": "Andrea del Sarto (Andrea d'Agnolo)",
+   "title": "The Holy Family with the Young Saint John the Baptist",
+   "object_date": "ca. 1528"
+  },
+  {
+   "object_id": 437610,
+   "artist": "Andrea del Sarto (Andrea d'Agnolo)",
+   "title": "Portrait of a Man",
+   "object_date": "1528–29"
+  },
+  {
+   "object_id": 437755,
+   "artist": "Alfred Stevens",
+   "title": "In the Studio",
+   "object_date": "1888"
+  },
+  {
+   "object_id": 437754,
+   "artist": "Alfred Stevens",
+   "title": "After the Ball",
+   "object_date": "1874"
+  },
+  {
+   "object_id": 437351,
+   "artist": "Jacob Pynas",
+   "title": "Paul and Barnabas at Lystra",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 437238,
+   "artist": "Pieter van Overschee",
+   "title": "Still Life of Fruit and Game",
+   "object_date": "1645"
+  },
+  {
+   "object_id": 438169,
+   "artist": "Domenico Fetti",
+   "title": "Salvator Mundi",
+   "object_date": "ca. 1622–23"
+  },
+  {
+   "object_id": 436301,
+   "artist": "Domenico Fetti",
+   "title": "The Parable of the Mote and the Beam",
+   "object_date": "ca. 1619"
+  },
+  {
+   "object_id": 437263,
+   "artist": "Robert Peake the Elder",
+   "title": "Princess Elizabeth (1596–1662), Later Queen of Bohemia",
+   "object_date": "ca. 1606"
+  },
+  {
+   "object_id": 437262,
+   "artist": "Robert Peake the Elder",
+   "title": "Henry Frederick (1594–1612), Prince of Wales, with Sir John Harington (1592–1614), in the Hunting Field",
+   "object_date": "1603"
+  },
+  {
+   "object_id": 435771,
+   "artist": "Quirijn van Brekelenkam",
+   "title": "The Spinner",
+   "object_date": "1653"
+  },
+  {
+   "object_id": 435772,
+   "artist": "Quirijn van Brekelenkam",
+   "title": "Sentimental Conversation",
+   "object_date": "early 1660s"
+  },
+  {
+   "object_id": 437685,
+   "artist": "Alfred Sisley",
+   "title": "The Road from Versailles to Louveciennes",
+   "object_date": "probably 1879"
+  },
+  {
+   "object_id": 459121,
+   "artist": "Alfred Sisley",
+   "title": "Allée of Chestnut Trees",
+   "object_date": "1878"
+  },
+  {
+   "object_id": 11512,
+   "artist": "John Mare",
+   "title": "Jeremiah Platt",
+   "object_date": "1767"
+  },
+  {
+   "object_id": 459009,
+   "artist": "Bicci di Lorenzo",
+   "title": "Saints John the Baptist and Matthew",
+   "object_date": "possibly 1433"
+  },
+  {
+   "object_id": 435669,
+   "artist": "Bicci di Lorenzo",
+   "title": "Saint Nicholas Resuscitating Three Youths",
+   "object_date": "1433–35"
+  },
+  {
+   "object_id": 437673,
+   "artist": "Luca Signorelli",
+   "title": "The Assumption of the Virgin with Saints Michael and Benedict",
+   "object_date": "ca. 1493–96"
+  },
+  {
+   "object_id": 436235,
+   "artist": "Joseph Siffred Duplessis",
+   "title": "Madame de Saint-Morys (Eléonore Elisabeth Angélique de Beauterne, 1742–1824)",
+   "object_date": "1776"
+  },
+  {
+   "object_id": 436236,
+   "artist": "Joseph Siffred Duplessis",
+   "title": "Benjamin Franklin (1706–1790)",
+   "object_date": "1778"
+  },
+  {
+   "object_id": 437171,
+   "artist": "Emanuel Murant",
+   "title": "The Old Castle",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 441360,
+   "artist": "Victor Eeckhout",
+   "title": "Wedding Procession",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 436759,
+   "artist": "Italian (Florentine or Paduan) Painter (Cheyo da Firenze?)",
+   "title": "Madonna and Child",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 10258,
+   "artist": "William Gedney Bunce",
+   "title": "Early Morning—Venice",
+   "object_date": "ca. 1905"
+  },
+  {
+   "object_id": 435737,
+   "artist": "François Boucher",
+   "title": "Imaginary Landscape with the Palatine Hill from Campo Vaccino",
+   "object_date": "1734"
+  },
+  {
+   "object_id": 435746,
+   "artist": "François Boucher",
+   "title": "Washerwomen",
+   "object_date": "1768"
+  },
+  {
+   "object_id": 10371,
+   "artist": "John Carlin",
+   "title": "After a Long Cruise",
+   "object_date": "1857"
+  },
+  {
+   "object_id": 436199,
+   "artist": "Christian Wilhelm Ernst Dietrich",
+   "title": "Christ Healing the Sick",
+   "object_date": "1742"
+  },
+  {
+   "object_id": 436200,
+   "artist": "Christian Wilhelm Ernst Dietrich",
+   "title": "The Adoration of the Shepherds",
+   "object_date": "1760s"
+  },
+  {
+   "object_id": 437372,
+   "artist": "Raphael (Raffaello Sanzio or Santi)",
+   "title": "Madonna and Child Enthroned with Saints",
+   "object_date": "ca. 1504"
+  },
+  {
+   "object_id": 437371,
+   "artist": "Raphael (Raffaello Sanzio or Santi)",
+   "title": "The Agony in the Garden",
+   "object_date": "ca. 1504"
+  },
+  {
+   "object_id": 436603,
+   "artist": "Guercino (Giovanni Francesco Barbieri)",
+   "title": "Samson Captured by the Philistines",
+   "object_date": "1619"
+  },
+  {
+   "object_id": 436604,
+   "artist": "Guercino (Giovanni Francesco Barbieri)",
+   "title": "The Vocation of Saint Aloysius (Luigi) Gonzaga",
+   "object_date": "ca. 1650"
+  },
+  {
+   "object_id": 647338,
+   "artist": "Giovanni Benedetto Castiglione (Il Grechetto)",
+   "title": "Saint Francis in Ecstasy",
+   "object_date": "ca. 1650"
+  },
+  {
+   "object_id": 437234,
+   "artist": "Jean-Baptiste Oudry",
+   "title": "Dog Guarding Dead Game",
+   "object_date": "1753"
+  },
+  {
+   "object_id": 437235,
+   "artist": "Jean-Baptiste Oudry",
+   "title": "Ducks Resting in Sunshine",
+   "object_date": "1753"
+  },
+  {
+   "object_id": 436874,
+   "artist": "Sir Peter Lely",
+   "title": "Barbara Villiers (1640–1709), Duchess of Cleveland",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 436206,
+   "artist": "Francisco Domingo y Marqués",
+   "title": "Portrait of an Old Man",
+   "object_date": "1882"
+  },
+  {
+   "object_id": 437063,
+   "artist": "Lippo Memmi (Filippo di Memmo)",
+   "title": "Madonna and Child with Saints and Angels",
+   "object_date": "ca. 1350"
+  },
+  {
+   "object_id": 437064,
+   "artist": "Lippo Memmi (Filippo di Memmo)",
+   "title": "Saint Clare",
+   "object_date": "ca. 1330"
+  },
+  {
+   "object_id": 438603,
+   "artist": "baron Antoine Jean Gros",
+   "title": "François Gérard (1770–1837), later Baron Gérard",
+   "object_date": "ca. 1790"
+  },
+  {
+   "object_id": 437779,
+   "artist": "David Teniers the Younger",
+   "title": "Peasants Dancing and Feasting",
+   "object_date": "ca. 1660"
+  },
+  {
+   "object_id": 459069,
+   "artist": "David Teniers the Younger",
+   "title": "Adam and Eve in Paradise",
+   "object_date": "1650s"
+  },
+  {
+   "object_id": 459006,
+   "artist": "Jacopo di Cione",
+   "title": "Six Angels",
+   "object_date": "ca. 1365"
+  },
+  {
+   "object_id": 435848,
+   "artist": "Fra Carnevale (Bartolomeo di Giovanni Corradini)",
+   "title": "The Birth of the Virgin",
+   "object_date": "1467"
+  },
+  {
+   "object_id": 437461,
+   "artist": "Martín Rico y Ortega",
+   "title": "On the Seine",
+   "object_date": "1869"
+  },
+  {
+   "object_id": 437460,
+   "artist": "Martín Rico y Ortega",
+   "title": "A Canal in Venice",
+   "object_date": "1879"
+  },
+  {
+   "object_id": 10191,
+   "artist": "David Gilmour Blythe",
+   "title": "Corn Husking",
+   "object_date": "ca. 1863–64"
+  },
+  {
+   "object_id": 436057,
+   "artist": "John Crome",
+   "title": "Hautbois Common, Norfolk",
+   "object_date": "probably ca. 1810"
+  },
+  {
+   "object_id": 436222,
+   "artist": "Rose Adélaïde Ducreux",
+   "title": "Self-Portrait with a Harp",
+   "object_date": "1791"
+  },
+  {
+   "object_id": 436498,
+   "artist": "Michele Giambono (Michele Giovanni Bono)",
+   "title": "The Man of Sorrows",
+   "object_date": "ca. 1430"
+  },
+  {
+   "object_id": 437184,
+   "artist": "Jean Marc Nattier",
+   "title": "The Spring (La Source)",
+   "object_date": "1738"
+  },
+  {
+   "object_id": 437185,
+   "artist": "Jean Marc Nattier",
+   "title": "Marie Françoise de La Cropte de St. Abre, Marquise d'Argence (born 1714)",
+   "object_date": "1744"
+  },
+  {
+   "object_id": 438022,
+   "artist": "Giovanni di Paolo (Giovanni di Paolo di Grazia)",
+   "title": "Saint Catherine of Siena Exchanging Her Heart with Christ",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 458976,
+   "artist": "Giovanni di Paolo (Giovanni di Paolo di Grazia)",
+   "title": "Saint John the Evangelist Raises Drusiana",
+   "object_date": "ca. 1460"
+  },
+  {
+   "object_id": 437156,
+   "artist": "Moretto da Brescia (Alessandro Bonvicino)",
+   "title": "The Entombment",
+   "object_date": "1554"
+  },
+  {
+   "object_id": 437157,
+   "artist": "Moretto da Brescia (Alessandro Bonvicino)",
+   "title": "Christ in the Wilderness",
+   "object_date": "ca. 1515–20"
+  },
+  {
+   "object_id": 10584,
+   "artist": "Jasper Francis Cropsey",
+   "title": "Pompton Plains, New Jersey",
+   "object_date": "1867"
+  },
+  {
+   "object_id": 10586,
+   "artist": "Jasper Francis Cropsey",
+   "title": "The Valley of Wyoming",
+   "object_date": "1865"
+  },
+  {
+   "object_id": 441111,
+   "artist": "Michele Gordigiani",
+   "title": "Portrait of a Woman (Marianna Panciatichi, marchesa Paolucci delle Roncole, 1835–1919, or her sister-in-law, Beatrice Ferrari-Corbelli di Reggio, contessa di Lucciano)",
+   "object_date": "1864"
+  },
+  {
+   "object_id": 11269,
+   "artist": "Joshua Johnson",
+   "title": "Edward and Sarah Rutter",
+   "object_date": "ca. 1805"
+  },
+  {
+   "object_id": 701989,
+   "artist": "Joshua Johnson",
+   "title": "Emma Van Name",
+   "object_date": "ca. 1805"
+  },
+  {
+   "object_id": 436499,
+   "artist": "Giampietrino (Giovanni Pietro Rizzoli)",
+   "title": "Diana the Huntress",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 441024,
+   "artist": "Orazio Borgianni",
+   "title": "Head of an Old Woman",
+   "object_date": "after 1610"
+  },
+  {
+   "object_id": 436282,
+   "artist": "Jan van Eyck",
+   "title": "The Crucifixion; The Last Judgment",
+   "object_date": "ca. 1440–41"
+  },
+  {
+   "object_id": 436698,
+   "artist": "Jacob van Hulsdonck",
+   "title": "Still Life: A Basket of Grapes and Other Fruit",
+   "object_date": "probably ca. 1635–45"
+  },
+  {
+   "object_id": 436870,
+   "artist": "Alexandre-Louis Leloir",
+   "title": "Choosing the Dinner",
+   "object_date": "1872"
+  },
+  {
+   "object_id": 437892,
+   "artist": "Andrea del Verrocchio",
+   "title": "Madonna and Child",
+   "object_date": "ca. 1470"
+  },
+  {
+   "object_id": 436207,
+   "artist": "Gustave Doré",
+   "title": "Don Quixote and Sancho Panza Entertained by Basil and Quiteria",
+   "object_date": "1863?"
+  },
+  {
+   "object_id": 435838,
+   "artist": "Robert Campin",
+   "title": "Virgin and Child in an Apse",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 11984,
+   "artist": "Platt Powell Ryder",
+   "title": "Stephen Whitney Phoenix",
+   "object_date": "1892"
+  },
+  {
+   "object_id": 11983,
+   "artist": "Platt Powell Ryder",
+   "title": "George P. Putnam",
+   "object_date": "1872"
+  },
+  {
+   "object_id": 435655,
+   "artist": "Nicolaes Berchem",
+   "title": "Rest",
+   "object_date": "1644"
+  },
+  {
+   "object_id": 10944,
+   "artist": "Robert Swain Gifford",
+   "title": "Near the Coast",
+   "object_date": "ca. 1885"
+  },
+  {
+   "object_id": 435806,
+   "artist": "Adriaen Brouwer",
+   "title": "A Peasant Woman Picking Fleas off a Dog",
+   "object_date": "ca. 1626–27"
+  },
+  {
+   "object_id": 435807,
+   "artist": "Adriaen Brouwer",
+   "title": "The Smokers",
+   "object_date": "ca. 1636"
+  },
+  {
+   "object_id": 437161,
+   "artist": "George Morland",
+   "title": "The Bell Inn",
+   "object_date": "late 1780s"
+  },
+  {
+   "object_id": 436985,
+   "artist": "Quinten Massys",
+   "title": "Portrait of a Man",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 436986,
+   "artist": "Quinten Massys",
+   "title": "Portrait of a Woman",
+   "object_date": "ca. 1520"
+  },
+  {
+   "object_id": 11957,
+   "artist": "Thomas Pritchard Rossiter|Louis Remy Mignot",
+   "title": "Washington and Lafayette at Mount Vernon, 1784 (The Home of Washington after the War)",
+   "object_date": "1859"
+  },
+  {
+   "object_id": 436497,
+   "artist": "Francescuccio Ghissi (Francesco di Cecco Ghissi)",
+   "title": "Saint John the Evangelist Causes a Pagan Temple to Collapse",
+   "object_date": "ca. 1370"
+  },
+  {
+   "object_id": 436495,
+   "artist": "Francescuccio Ghissi (Francesco di Cecco Ghissi)",
+   "title": "Saint John the Evangelist Raises Satheus to Life",
+   "object_date": "ca. 1370"
+  },
+  {
+   "object_id": 441933,
+   "artist": "Vilhelm Hammershøi",
+   "title": "Moonlight, Strandgade 30",
+   "object_date": "1900–1906"
+  },
+  {
+   "object_id": 698749,
+   "artist": "Vilhelm Hammershøi",
+   "title": "Self-Portrait at Spurveskjul",
+   "object_date": "1911"
+  },
+  {
+   "object_id": 437170,
+   "artist": "Mihály Munkácsy",
+   "title": "The Music Room",
+   "object_date": "1878"
+  },
+  {
+   "object_id": 437340,
+   "artist": "Pierre Paul Prud'hon",
+   "title": "Charles Maurice de Talleyrand Périgord (1754–1838), Prince de Talleyrand",
+   "object_date": "1817"
+  },
+  {
+   "object_id": 11042,
+   "artist": "Robert Havell Jr.",
+   "title": "View of the Bay and City of New York from Weehawken",
+   "object_date": "1840"
+  },
+  {
+   "object_id": 437060,
+   "artist": "Hans Memling",
+   "title": "Virgin and Child",
+   "object_date": "ca. 1490–94"
+  },
+  {
+   "object_id": 437056,
+   "artist": "Hans Memling",
+   "title": "Tommaso di Folco Portinari (1428–1501); Maria Portinari (Maria Maddalena Baroncelli, born 1456)",
+   "object_date": "ca. 1470"
+  },
+  {
+   "object_id": 437368,
+   "artist": "Raffaellino del Garbo (also known as Raffaelle de' Capponi and Raffaelle de' Carli)",
+   "title": "Holy Family with an Angel",
+   "object_date": "ca. 1490"
+  },
+  {
+   "object_id": 435846,
+   "artist": "Carlo Innocenzo Carloni",
+   "title": "The Glorification of Saint Anthony Abbot",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 459043,
+   "artist": "Antonio del Massaro da Viterbo",
+   "title": "Santa Francesca Romana Holding the Christ Child",
+   "object_date": "ca. 1445"
+  },
+  {
+   "object_id": 459042,
+   "artist": "Antonio del Massaro da Viterbo",
+   "title": "Santa Francesca Romana Clothed by the Virgin",
+   "object_date": "ca. 1445"
+  },
+  {
+   "object_id": 437972,
+   "artist": "Francisco de Zurbarán",
+   "title": "The Crucifixion",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 437969,
+   "artist": "Francisco de Zurbarán",
+   "title": "Battle between Christians and Muslims at El Sotillo",
+   "object_date": "ca. 1637–39"
+  },
+  {
+   "object_id": 437891,
+   "artist": "Paolo Veronese (Paolo Caliari)",
+   "title": "Mars and Venus United by Love",
+   "object_date": "1570s"
+  },
+  {
+   "object_id": 437889,
+   "artist": "Paolo Veronese (Paolo Caliari)",
+   "title": "Alessandro Vittoria (1525–1608)",
+   "object_date": "ca. 1580"
+  },
+  {
+   "object_id": 436346,
+   "artist": "Claude Guy Hallé",
+   "title": "The Restoration of the Catholic Religion in Strasbourg",
+   "object_date": "ca. 1681"
+  },
+  {
+   "object_id": 435856,
+   "artist": "Eugène Carrière",
+   "title": "Self-Portrait",
+   "object_date": "ca. 1893"
+  },
+  {
+   "object_id": 435855,
+   "artist": "Eugène Carrière",
+   "title": "The First Communion",
+   "object_date": "ca. 1896"
+  },
+  {
+   "object_id": 437645,
+   "artist": "Sebastiano del Piombo (Sebastiano Luciani)",
+   "title": "Portrait of a Man, Said to be Christopher Columbus (born about 1446, died 1506)",
+   "object_date": "1519"
+  },
+  {
+   "object_id": 437812,
+   "artist": "Giovanni Domenico Tiepolo",
+   "title": "A Dance in the Country",
+   "object_date": "ca. 1755"
+  },
+  {
+   "object_id": 438130,
+   "artist": "Giovanni Domenico Tiepolo",
+   "title": "The Departure of the Gondola",
+   "object_date": "mid-1760s"
+  },
+  {
+   "object_id": 459038,
+   "artist": "Maestro delle Storie del Pane",
+   "title": "Portrait of a Woman, possibly Ginevra d'Antonio Lupari Gozzadini",
+   "object_date": "1494?"
+  },
+  {
+   "object_id": 436630,
+   "artist": "Adriaen Hanneman",
+   "title": "Portrait of a Woman",
+   "object_date": "ca. 1653"
+  },
+  {
+   "object_id": 458997,
+   "artist": "Icilio Federico Ioni",
+   "title": "Madonna and Child with Saints Mary Magdalen and Sebastian",
+   "object_date": "15th century style, made in the late 19th to early 20th century"
+  },
+  {
+   "object_id": 437039,
+   "artist": "Henri Mauperché",
+   "title": "Classical Landscape with Figures",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 436060,
+   "artist": "Abraham van Cuylenborch",
+   "title": "Bacchus and Nymphs in a Landscape",
+   "object_date": "probably 1640s"
+  },
+  {
+   "object_id": 13052,
+   "artist": "John Vanderlyn",
+   "title": "Panoramic View of the Palace and Gardens of Versailles",
+   "object_date": "1818–19"
+  },
+  {
+   "object_id": 13047,
+   "artist": "John Vanderlyn",
+   "title": "Francis Lucas Waddell",
+   "object_date": "ca. 1837"
+  },
+  {
+   "object_id": 437084,
+   "artist": "Jan Miel",
+   "title": "Landscape with a Battle between Two Rams",
+   "object_date": "ca. 1640"
+  },
+  {
+   "object_id": 10836,
+   "artist": "Ralph E. W. Earl",
+   "title": "Mrs. Williams",
+   "object_date": "1837"
+  },
+  {
+   "object_id": 10049,
+   "artist": "Edwin Austin Abbey",
+   "title": "\"King Lear,\" Act I, Scene I",
+   "object_date": "1898"
+  },
+  {
+   "object_id": 459094,
+   "artist": "Henri-Edmond Cross (Henri-Edmond Delacroix)",
+   "title": "Valley with Fir (Shade on the Mountain)",
+   "object_date": "1909"
+  },
+  {
+   "object_id": 459095,
+   "artist": "Henri-Edmond Cross (Henri-Edmond Delacroix)",
+   "title": "Pines Along the Shore",
+   "object_date": "1896"
+  },
+  {
+   "object_id": 11418,
+   "artist": "Emanuel Leutze",
+   "title": "Worthington Whittredge",
+   "object_date": "1856"
+  },
+  {
+   "object_id": 11417,
+   "artist": "Emanuel Leutze",
+   "title": "Washington Crossing the Delaware",
+   "object_date": "1851"
+  },
+  {
+   "object_id": 11239,
+   "artist": "Charles Wesley Jarvis",
+   "title": "Mrs. Adrian Baucker Holmes",
+   "object_date": "ca. 1850"
+  },
+  {
+   "object_id": 458964,
+   "artist": "Goodhart Ducciesque Master",
+   "title": "Madonna and Child Enthroned with Two Donors",
+   "object_date": "1315–30"
+  },
+  {
+   "object_id": 436537,
+   "artist": "Goodhart Ducciesque Master",
+   "title": "Madonna and Child with the Annunciation and the Nativity",
+   "object_date": "ca. 1310–15"
+  },
+  {
+   "object_id": 437968,
+   "artist": "Francesco Zuccarelli",
+   "title": "Landscape with Peasants at a Fountain",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 436875,
+   "artist": "Marie Victoire Lemoine",
+   "title": "The Interior of an Atelier of a Woman Painter",
+   "object_date": "1789"
+  },
+  {
+   "object_id": 436657,
+   "artist": "Hans Holbein the Younger",
+   "title": "Benedikt von Hertenstein (born about 1495, died 1522)",
+   "object_date": "1517"
+  },
+  {
+   "object_id": 459080,
+   "artist": "Hans Holbein the Younger",
+   "title": "Erasmus of Rotterdam",
+   "object_date": "ca. 1532"
+  },
+  {
+   "object_id": 437177,
+   "artist": "Martin van Meytens the Younger",
+   "title": "Count Giacomo Durazzo (1717–1794) and Ernestine Aloisia Ungnad von Weissenwolff (1732–1794)",
+   "object_date": "probably early 1760s"
+  },
+  {
+   "object_id": 436652,
+   "artist": "Meyndert Hobbema",
+   "title": "Entrance to a Village",
+   "object_date": "ca. 1665"
+  },
+  {
+   "object_id": 436653,
+   "artist": "Meyndert Hobbema",
+   "title": "Woodland Road",
+   "object_date": "ca. 1670"
+  },
+  {
+   "object_id": 11543,
+   "artist": "Jervis McEntee",
+   "title": "Saturday Afternoon",
+   "object_date": "1875"
+  },
+  {
+   "object_id": 458959,
+   "artist": "Taddeo di Bartolo",
+   "title": "Head of an Angel in Left Profile",
+   "object_date": "ca. 1397"
+  },
+  {
+   "object_id": 437774,
+   "artist": "Taddeo di Bartolo",
+   "title": "Christ and the Twelve Apostles",
+   "object_date": "ca. 1400"
+  },
+  {
+   "object_id": 10534,
+   "artist": "John Singleton Copley",
+   "title": "The Return of Neptune",
+   "object_date": "ca. 1754"
+  },
+  {
+   "object_id": 10537,
+   "artist": "John Singleton Copley",
+   "title": "Samuel Verplanck",
+   "object_date": "1771"
+  },
+  {
+   "object_id": 437195,
+   "artist": "Neroccio de' Landi",
+   "title": "Madonna and Child with Saints Jerome and Mary Magdalen",
+   "object_date": "ca. 1490"
+  },
+  {
+   "object_id": 437196,
+   "artist": "Neroccio de' Landi",
+   "title": "Saint Michael",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 435691,
+   "artist": "Giovanni Boldini",
+   "title": "Gossip",
+   "object_date": "1873"
+  },
+  {
+   "object_id": 438373,
+   "artist": "Christoffel van den Berghe",
+   "title": "A Winter Landscape with Ice Skaters and an Imaginary Castle",
+   "object_date": "ca. 1615–20"
+  },
+  {
+   "object_id": 13196,
+   "artist": "Adolph Ulrich Wertmuller",
+   "title": "George Washington",
+   "object_date": "1795"
+  },
+  {
+   "object_id": 437637,
+   "artist": "August Friedrich Albrecht Schenck",
+   "title": "Lost: Souvenir of Auvergne",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 10806,
+   "artist": "Frank Duveneck",
+   "title": "Lady with Fan",
+   "object_date": "1873"
+  },
+  {
+   "object_id": 437272,
+   "artist": "Perugino (Pietro di Cristoforo Vannucci)",
+   "title": "The Resurrection",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 437273,
+   "artist": "Perugino (Pietro di Cristoforo Vannucci)",
+   "title": "Saint John the Baptist; Saint Lucy",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 441229,
+   "artist": "Francesco Maffei",
+   "title": "Hagar and the Angel",
+   "object_date": "ca. 1657"
+  },
+  {
+   "object_id": 437728,
+   "artist": "Spanish (Andalusian) Painter",
+   "title": "Portrait of a Man",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 437098,
+   "artist": "Jean-François Millet",
+   "title": "Shepherdess Seated on a Rock",
+   "object_date": "1856"
+  },
+  {
+   "object_id": 437097,
+   "artist": "Jean-François Millet",
+   "title": "Haystacks: Autumn",
+   "object_date": "ca. 1874"
+  },
+  {
+   "object_id": 11744,
+   "artist": "Charles Sprague Pearce",
+   "title": "The Arab Jeweler",
+   "object_date": "ca. 1882"
+  },
+  {
+   "object_id": 14202,
+   "artist": "John Henry Twachtman",
+   "title": "Arques-la-Bataille",
+   "object_date": "ca. 1884"
+  },
+  {
+   "object_id": 12843,
+   "artist": "John Henry Twachtman",
+   "title": "Horseneck Falls",
+   "object_date": "ca. 1889–1900"
+  },
+  {
+   "object_id": 14514,
+   "artist": "Howard Cushing",
+   "title": "Mrs. Ethel Cushing",
+   "object_date": "ca. 1912–14"
+  },
+  {
+   "object_id": 437053,
+   "artist": "Luis Meléndez",
+   "title": "The Afternoon Meal (La Merienda)",
+   "object_date": "ca. 1772"
+  },
+  {
+   "object_id": 436868,
+   "artist": "Frederic, Lord Leighton",
+   "title": "Lucia",
+   "object_date": "possibly late 1870s"
+  },
+  {
+   "object_id": 436869,
+   "artist": "Frederic, Lord Leighton",
+   "title": "Lachrymae",
+   "object_date": "1894–95"
+  },
+  {
+   "object_id": 816514,
+   "artist": "Orsola Maddalena Caccia",
+   "title": "Madonna and Child with the Infant Saint John the Baptist",
+   "object_date": "ca. 1625"
+  },
+  {
+   "object_id": 816523,
+   "artist": "Orsola Maddalena Caccia",
+   "title": "Fruit and Flowers",
+   "object_date": "ca. 1630"
+  },
+  {
+   "object_id": 438670,
+   "artist": "Charles Rémond",
+   "title": "View of the Colosseum and the Arch of Constantine from the Palatine",
+   "object_date": "ca. 1822–24"
+  },
+  {
+   "object_id": 488135,
+   "artist": "Reginald Wilson",
+   "title": "Horse and Buggy",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 436488,
+   "artist": "Davide Ghirlandaio (David Bigordi)",
+   "title": "Tobias and the Angel",
+   "object_date": "ca. 1479"
+  },
+  {
+   "object_id": 436487,
+   "artist": "Davide Ghirlandaio (David Bigordi)",
+   "title": "The Marriage of the Virgin",
+   "object_date": "ca. 1479"
+  },
+  {
+   "object_id": 436452,
+   "artist": "Gentile da Fabriano (Gentile di Niccolò di Giovanni di Massio)",
+   "title": "Madonna and Child with Angels",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 437764,
+   "artist": "George Stubbs",
+   "title": "The Third Duke of Dorset's Hunter with a Groom and a Dog",
+   "object_date": "1768"
+  },
+  {
+   "object_id": 11052,
+   "artist": "Martin Johnson Heade",
+   "title": "Hummingbird and Passionflowers",
+   "object_date": "ca. 1875–85"
+  },
+  {
+   "object_id": 11050,
+   "artist": "Martin Johnson Heade",
+   "title": "Approaching Thunder Storm",
+   "object_date": "1859"
+  },
+  {
+   "object_id": 458955,
+   "artist": "Follower of Barna da Siena|Follower of Lippo Memmi (Italian, Sienese, active mid-14th century)",
+   "title": "Saint Peter",
+   "object_date": "mid-14th century"
+  },
+  {
+   "object_id": 846945,
+   "artist": "William Wood",
+   "title": "Joanna de Silva",
+   "object_date": "1792"
+  },
+  {
+   "object_id": 11776,
+   "artist": "Theodore E. Pine",
+   "title": "Kate Lyon Cornell",
+   "object_date": "1856"
+  },
+  {
+   "object_id": 11775,
+   "artist": "Theodore E. Pine",
+   "title": "The Daughters of Daniel T. MacFarlan",
+   "object_date": "1857"
+  },
+  {
+   "object_id": 11168,
+   "artist": "William James Hubard",
+   "title": "Charles Carroll of Carrollton",
+   "object_date": "ca. 1830"
+  },
+  {
+   "object_id": 435730,
+   "artist": "Botticelli",
+   "title": "Madonna and Child with Two Angels",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 435731,
+   "artist": "Botticelli",
+   "title": "The Coronation of the Virgin",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 436602,
+   "artist": "Guariento di Arpo",
+   "title": "Madonna and Child",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 437660,
+   "artist": "James Seymour",
+   "title": "Portrait of a Horseman",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 436208,
+   "artist": "Dosso Dossi (Giovanni de Lutero)",
+   "title": "The Three Ages of Humans",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 17465,
+   "artist": "Albertis del Orient Browere",
+   "title": "Rip Van Winkle",
+   "object_date": "1833"
+  },
+  {
+   "object_id": 437852,
+   "artist": "Joseph Mallord William Turner",
+   "title": "Saltash with the Water Ferry, Cornwall",
+   "object_date": "1811"
+  },
+  {
+   "object_id": 437854,
+   "artist": "Joseph Mallord William Turner",
+   "title": "Whalers",
+   "object_date": "ca. 1845"
+  },
+  {
+   "object_id": 436739,
+   "artist": "Italian (Florentine) Painter (possibly Jacopo Zucchi, Florence 1541–1590 Rome)",
+   "title": "Portrait of a Woman",
+   "object_date": "mid-16th century"
+  },
+  {
+   "object_id": 437866,
+   "artist": "Lippo Vanni (Lippo Vanni di Giovanni)",
+   "title": "Madonna and Child Enthroned with Saints Peter and Paul and Angels",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 437760,
+   "artist": "Jacob van Strij",
+   "title": "Landscape with Cattle",
+   "object_date": "probably ca. 1800"
+  },
+  {
+   "object_id": 678013,
+   "artist": "Antoine-Louis Barye",
+   "title": "Tiger in Repose",
+   "object_date": "ca. 1850–65"
+  },
+  {
+   "object_id": 437859,
+   "artist": "Giovanni di Francesco del Cervelliera",
+   "title": "Portrait of a Woman",
+   "object_date": "ca. 1445"
+  },
+  {
+   "object_id": 459073,
+   "artist": "Master of Saint Giles",
+   "title": "Virgin and Child with a Dragonfly",
+   "object_date": "ca. 1500"
+  },
+  {
+   "object_id": 437819,
+   "artist": "Jacopo Tintoretto (Jacopo Robusti)",
+   "title": "Doge Alvise Mocenigo (1507–1577) Presented to the Redeemer",
+   "object_date": "probably 1577"
+  },
+  {
+   "object_id": 437821,
+   "artist": "Jacopo Tintoretto (Jacopo Robusti)",
+   "title": "The Miracle of the Loaves and Fishes",
+   "object_date": "ca. 1545–50"
+  },
+  {
+   "object_id": 435615,
+   "artist": "Fra Bartolomeo (Bartolomeo di Paolo del Fattorino)",
+   "title": "Portrait of a Man",
+   "object_date": "shortly after 1497"
+  },
+  {
+   "object_id": 435614,
+   "artist": "Fra Bartolomeo (Bartolomeo di Paolo del Fattorino)",
+   "title": "Madonna and Child with the Young Saint John the Baptist",
+   "object_date": "ca. 1497"
+  },
+  {
+   "object_id": 437739,
+   "artist": "Spanish (Catalan) Painter",
+   "title": "Salome Dancing before Herod",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 437736,
+   "artist": "Spanish (Catalan) Painter",
+   "title": "Christ among the Doctors",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 440900,
+   "artist": "Filippo Tarchiani",
+   "title": "Saint Dominic in Penitence",
+   "object_date": "ca. 1607"
+  },
+  {
+   "object_id": 10077,
+   "artist": "Ambrose Andrews",
+   "title": "The Children of Nathan Starr",
+   "object_date": "1835"
+  },
+  {
+   "object_id": 10159,
+   "artist": "George Caleb Bingham",
+   "title": "Fur Traders Descending the Missouri",
+   "object_date": "1845"
+  },
+  {
+   "object_id": 459032,
+   "artist": "Luca Carlevaris",
+   "title": "The Molo, Venice, Looking West",
+   "object_date": "ca. 1709"
+  },
+  {
+   "object_id": 459031,
+   "artist": "Luca Carlevaris",
+   "title": "Piazza San Marco, Venice",
+   "object_date": "ca. 1709"
+  },
+  {
+   "object_id": 10997,
+   "artist": "William Michael Harnett",
+   "title": "Still Life—Violin and Music",
+   "object_date": "1888"
+  },
+  {
+   "object_id": 10996,
+   "artist": "William Michael Harnett",
+   "title": "Still Life",
+   "object_date": "1888"
+  },
+  {
+   "object_id": 436935,
+   "artist": "Alessandro Magnasco",
+   "title": "The Tame Magpie",
+   "object_date": "ca. 1707–8"
+  },
+  {
+   "object_id": 436936,
+   "artist": "Alessandro Magnasco",
+   "title": "Nuns at Work",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 437489,
+   "artist": "Juan de Flandes",
+   "title": "Christ Appearing to His Mother",
+   "object_date": "ca. 1496"
+  },
+  {
+   "object_id": 436802,
+   "artist": "Juan de Flandes",
+   "title": "Saints Michael and Francis",
+   "object_date": "ca. 1505–9"
+  },
+  {
+   "object_id": 698529,
+   "artist": "Jules Tavernier",
+   "title": "Dance in a Subterranean Roundhouse at Clear Lake, California",
+   "object_date": "1878"
+  },
+  {
+   "object_id": 10475,
+   "artist": "William Merritt Chase",
+   "title": "Seventeenth Century Lady",
+   "object_date": "ca. 1895"
+  },
+  {
+   "object_id": 10464,
+   "artist": "William Merritt Chase",
+   "title": "At the Seaside",
+   "object_date": "ca. 1892"
+  },
+  {
+   "object_id": 11411,
+   "artist": "Thomas Le Clear",
+   "title": "William Cullen Bryant",
+   "object_date": "1876 (?)"
+  },
+  {
+   "object_id": 11409,
+   "artist": "Thomas Le Clear",
+   "title": "Amory Sibley Carhart",
+   "object_date": "ca. 1860–65"
+  },
+  {
+   "object_id": 459078,
+   "artist": "Lucas Cranach the Younger",
+   "title": "Nymph of the Spring",
+   "object_date": "ca. 1545–50"
+  },
+  {
+   "object_id": 436268,
+   "artist": "Charles Dominique Joseph Eisen",
+   "title": "Putti with a Medallion",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 436269,
+   "artist": "Charles Dominique Joseph Eisen",
+   "title": "Putti with a Medallion",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 839044,
+   "artist": "Thomas Fearnley",
+   "title": "Gudvangen",
+   "object_date": "1839"
+  },
+  {
+   "object_id": 839041,
+   "artist": "Thomas Fearnley",
+   "title": "Study of Water and Plants",
+   "object_date": "1837"
+  },
+  {
+   "object_id": 657683,
+   "artist": "Ludovico Mazzolino",
+   "title": "The Lamentation",
+   "object_date": "ca. 1514–16"
+  },
+  {
+   "object_id": 436829,
+   "artist": "Guillaume Koller",
+   "title": "Hugo van der Goes Painting the Portrait of Mary of Burgundy",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 437231,
+   "artist": "L'Ortolano (Giovanni Battista Benvenuti)",
+   "title": "The Adoration of the Shepherds",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 436896,
+   "artist": "Fra Filippo Lippi",
+   "title": "Portrait of a Woman with a Man at a Casement",
+   "object_date": "ca. 1440"
+  },
+  {
+   "object_id": 436895,
+   "artist": "Fra Filippo Lippi",
+   "title": "Madonna and Child Enthroned with Two Angels",
+   "object_date": "ca. 1440"
+  },
+  {
+   "object_id": 437458,
+   "artist": "Sebastiano Ricci",
+   "title": "The Holy Family with Angels",
+   "object_date": "ca. 1700"
+  },
+  {
+   "object_id": 437457,
+   "artist": "Sebastiano Ricci",
+   "title": "The Baptism of Christ",
+   "object_date": "ca. 1713–14"
+  },
+  {
+   "object_id": 439346,
+   "artist": "August Heinrich",
+   "title": "At the Edge of the Forest",
+   "object_date": "ca. 1820"
+  },
+  {
+   "object_id": 10075,
+   "artist": "Ezra Ames",
+   "title": "Philip Van Cortlandt",
+   "object_date": "ca. 1810"
+  },
+  {
+   "object_id": 437873,
+   "artist": "Velázquez (Diego Rodríguez de Silva y Velázquez)",
+   "title": "Philip IV (1605–1665), King of Spain",
+   "object_date": "probably 1624"
+  },
+  {
+   "object_id": 437871,
+   "artist": "Velázquez (Diego Rodríguez de Silva y Velázquez)",
+   "title": "The Supper at Emmaus",
+   "object_date": "1622–23"
+  }
+ ],
+ "choose": [
+  {
+   "object_id": 436440,
+   "artist": "Thomas Gainsborough",
+   "title": "Cottage Children (The Wood Gatherers)",
+   "object_date": "1787"
+  },
+  {
+   "object_id": 436435,
+   "artist": "Thomas Gainsborough",
+   "title": "Mrs. Grace Dalrymple Elliott (1754?–1823)",
+   "object_date": "1778"
+  },
+  {
+   "object_id": 435886,
+   "artist": "Philippe de Champaigne",
+   "title": "Jean-Baptiste Colbert (1619–1683)",
+   "object_date": "1655"
+  },
+  {
+   "object_id": 10508,
+   "artist": "Samuel Colman",
+   "title": "The Hill of the Alhambra, Granada",
+   "object_date": "1865"
+  },
+  {
+   "object_id": 10509,
+   "artist": "Samuel Colman",
+   "title": "Spanish Peaks, Southern Colorado, Late Afternoon",
+   "object_date": "1887"
+  },
+  {
+   "object_id": 436422,
+   "artist": "Bernardino Fungai",
+   "title": "The Nativity",
+   "object_date": "probably after 1500"
+  },
+  {
+   "object_id": 436831,
+   "artist": "Philips Koninck",
+   "title": "An Extensive Wooded Landscape",
+   "object_date": "1670s"
+  },
+  {
+   "object_id": 436830,
+   "artist": "Philips Koninck",
+   "title": "A Panoramic Landscape with a Country Estate",
+   "object_date": "ca. 1649"
+  },
+  {
+   "object_id": 437029,
+   "artist": "Master of the Saint Godelieve Legend",
+   "title": "The Life and Miracles of Saint Godelieve",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 11737,
+   "artist": "Raphaelle Peale",
+   "title": "Still Life with Cake",
+   "object_date": "1818"
+  },
+  {
+   "object_id": 437910,
+   "artist": "Antonio Vivarini",
+   "title": "Saint Jerome",
+   "object_date": "1440s"
+  },
+  {
+   "object_id": 437909,
+   "artist": "Antonio Vivarini",
+   "title": "Saint Peter Martyr Healing the Leg of a Young Man",
+   "object_date": "ca. 1450"
+  },
+  {
+   "object_id": 10521,
+   "artist": "Alfred Copestick",
+   "title": "New York from the Harbor Showing the Battery and Castle Garden",
+   "object_date": "1858"
+  },
+  {
+   "object_id": 437631,
+   "artist": "Alexei Kondratievich Savrasov",
+   "title": "Night Scene on the Volga",
+   "object_date": "1871"
+  },
+  {
+   "object_id": 435921,
+   "artist": "John Constable",
+   "title": "Mrs. James Pulham Sr. (Frances Amys, ca. 1766–1856)",
+   "object_date": "1818"
+  },
+  {
+   "object_id": 435923,
+   "artist": "John Constable",
+   "title": "Stoke-by-Nayland",
+   "object_date": "ca. 1810–11"
+  },
+  {
+   "object_id": 438629,
+   "artist": "Franz Ludwig Catel",
+   "title": "First Steps",
+   "object_date": "ca. 1820–25"
+  },
+  {
+   "object_id": 441363,
+   "artist": "German Painter",
+   "title": "The Arab Sage",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 437636,
+   "artist": "German Painter",
+   "title": "Domestic Scene",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 436272,
+   "artist": "Cornelis Engebrechtsz",
+   "title": "Ecce Homo, (reverse) Christ Blessing; The Disrobing of Christ, (reverse) Saint John the Baptist",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 436271,
+   "artist": "Cornelis Engebrechtsz",
+   "title": "The Crucifixion with Donors and Saints Peter and Margaret",
+   "object_date": "ca. 1525–27"
+  },
+  {
+   "object_id": 12641,
+   "artist": "Joseph Steward",
+   "title": "Jonathan Dwight",
+   "object_date": "ca. 1790"
+  },
+  {
+   "object_id": 470876,
+   "artist": "Domingo Ram",
+   "title": "The Visitation Panel from Saint John Retable",
+   "object_date": "15th century"
+  },
+  {
+   "object_id": 470920,
+   "artist": "Domingo Ram",
+   "title": "Panel with The Crucifixion from Retable",
+   "object_date": "15th century"
+  },
+  {
+   "object_id": 459049,
+   "artist": "Niccolò Alunno (Niccolò di Liberatore)",
+   "title": "Saint Anne and the Virgin and Child Enthroned with Angels",
+   "object_date": "ca. 1458–61"
+  },
+  {
+   "object_id": 780292,
+   "artist": "Adam August Müller",
+   "title": "The Hall of Antiquities at Charlottenborg Palace, Copenhagen",
+   "object_date": "1830"
+  },
+  {
+   "object_id": 435649,
+   "artist": "Benjamin-Constant (Jean-Joseph-Benjamin Constant)",
+   "title": "Judith",
+   "object_date": "possibly ca. 1886"
+  },
+  {
+   "object_id": 441352,
+   "artist": "Benjamin-Constant (Jean-Joseph-Benjamin Constant)",
+   "title": "The Sultan's Tiger",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 436827,
+   "artist": "Barend Cornelis Koekkoek",
+   "title": "Sunset on the Rhine",
+   "object_date": "1853"
+  },
+  {
+   "object_id": 436826,
+   "artist": "Barend Cornelis Koekkoek",
+   "title": "Winter Landscape, Holland",
+   "object_date": "1833"
+  },
+  {
+   "object_id": 435626,
+   "artist": "Jean-Frédéric Bazille",
+   "title": "Porte de la Reine at Aigues-Mortes",
+   "object_date": "1867"
+  },
+  {
+   "object_id": 436971,
+   "artist": "Emile van Marcke",
+   "title": "The Flood Gate",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 440888,
+   "artist": "Anton Dieffenbach",
+   "title": "Window",
+   "object_date": "1856"
+  },
+  {
+   "object_id": 11713,
+   "artist": "Charles Willson Peale",
+   "title": "Portrait of a Gentleman",
+   "object_date": "ca. 1775"
+  },
+  {
+   "object_id": 11718,
+   "artist": "Charles Willson Peale",
+   "title": "Samuel Mifflin",
+   "object_date": "1777–80"
+  },
+  {
+   "object_id": 485555,
+   "artist": "Umberto Boccioni",
+   "title": "The Street Pavers",
+   "object_date": "1914"
+  },
+  {
+   "object_id": 485551,
+   "artist": "Umberto Boccioni",
+   "title": "Self-Portrait",
+   "object_date": "1905"
+  },
+  {
+   "object_id": 10767,
+   "artist": "Ruger Donoho",
+   "title": "Windflowers",
+   "object_date": "1912"
+  },
+  {
+   "object_id": 437903,
+   "artist": "Marie Denise Villers",
+   "title": "Marie Joséphine Charlotte du Val d'Ognes (1786–1868)",
+   "object_date": "1801"
+  },
+  {
+   "object_id": 11587,
+   "artist": "Theodore Sidney Moise",
+   "title": "Henry Clay",
+   "object_date": "1843"
+  },
+  {
+   "object_id": 12578,
+   "artist": "Walter Shirlaw",
+   "title": "In Mischief",
+   "object_date": "1870 (?)"
+  },
+  {
+   "object_id": 435619,
+   "artist": "Bartolomeo di Tommaso",
+   "title": "The Betrayal of Christ",
+   "object_date": "ca. 1445–50"
+  },
+  {
+   "object_id": 435620,
+   "artist": "Bartolomeo di Tommaso",
+   "title": "The Lamentation and the Entombment",
+   "object_date": "ca. 1445–50"
+  },
+  {
+   "object_id": 436762,
+   "artist": "Italian (Venetian) Painter",
+   "title": "Madonna and Child",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 21126,
+   "artist": "Lilly Martin Spencer",
+   "title": "Young Husband: First Marketing",
+   "object_date": "1854"
+  },
+  {
+   "object_id": 16345,
+   "artist": "Lilly Martin Spencer",
+   "title": "Conversation Piece",
+   "object_date": "ca. 1851–52"
+  },
+  {
+   "object_id": 438113,
+   "artist": "Théodore Gericault",
+   "title": "Horsewoman",
+   "object_date": "1820 or later"
+  },
+  {
+   "object_id": 441226,
+   "artist": "Théodore Gericault",
+   "title": "Lions in a Mountainous Landscape",
+   "object_date": "ca. 1818–20"
+  },
+  {
+   "object_id": 435826,
+   "artist": "Sir Edward Burne-Jones",
+   "title": "The Love Song",
+   "object_date": "1868–77"
+  },
+  {
+   "object_id": 437352,
+   "artist": "Pieter Jansz. Quast",
+   "title": "A Party of Merrymakers",
+   "object_date": "ca. 1635–38"
+  },
+  {
+   "object_id": 437384,
+   "artist": "Henri Regnault",
+   "title": "Salome",
+   "object_date": "1870"
+  },
+  {
+   "object_id": 438009,
+   "artist": "Berthe Morisot",
+   "title": "The Pink Dress (Albertie-Marguerite Carré, later Madame Ferdinand-Henri Himmes, 1854–1935)",
+   "object_date": "ca. 1870"
+  },
+  {
+   "object_id": 437159,
+   "artist": "Berthe Morisot",
+   "title": "Young Woman Knitting",
+   "object_date": "ca. 1883"
+  },
+  {
+   "object_id": 437630,
+   "artist": "Giovanni Gerolamo Savoldo",
+   "title": "Saint Matthew and the Angel",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 10825,
+   "artist": "Thomas Eakins",
+   "title": "Signora Gomez d'Arza",
+   "object_date": "1901–2"
+  },
+  {
+   "object_id": 10810,
+   "artist": "Thomas Eakins",
+   "title": "Arcadia",
+   "object_date": "ca. 1883"
+  },
+  {
+   "object_id": 437250,
+   "artist": "Girolamo Mazzola Bedoli",
+   "title": "The Annunciation",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 11624,
+   "artist": "William Sidney Mount",
+   "title": "Martin Euclid Thompson",
+   "object_date": "1830"
+  },
+  {
+   "object_id": 11620,
+   "artist": "William Sidney Mount",
+   "title": "Gideon Tucker",
+   "object_date": "1830"
+  },
+  {
+   "object_id": 437893,
+   "artist": "Johannes Verspronck",
+   "title": "Portrait of a Man",
+   "object_date": "1645"
+  },
+  {
+   "object_id": 435860,
+   "artist": "Catena (Vincenzo di Biagio)",
+   "title": "Portrait of a Venetian Senator",
+   "object_date": "ca. 1525"
+  },
+  {
+   "object_id": 435859,
+   "artist": "Catena (Vincenzo di Biagio)",
+   "title": "The Adoration of the Shepherds",
+   "object_date": "probably after 1520"
+  },
+  {
+   "object_id": 436814,
+   "artist": "Friedrich August von Kaulbach",
+   "title": "Italian Garden",
+   "object_date": "1894"
+  },
+  {
+   "object_id": 436418,
+   "artist": "Charles-Théodore Frère",
+   "title": "Jerusalem from the Mount of Olives",
+   "object_date": "by 1880"
+  },
+  {
+   "object_id": 437923,
+   "artist": "Alfred Wahlberg",
+   "title": "A Day in October, near Waxholm, Sweden",
+   "object_date": "1873"
+  },
+  {
+   "object_id": 437214,
+   "artist": "Netherlandish (Antwerp Mannerist) Painter",
+   "title": "A Sermon on Charity (possibly the Conversion of Saint Anthony)",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 437212,
+   "artist": "Netherlandish (Antwerp Mannerist) Painter",
+   "title": "The Adoration of the Magi",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 10259,
+   "artist": "Dennis Miller Bunker",
+   "title": "Eleanor Hardy Bunker",
+   "object_date": "1890"
+  },
+  {
+   "object_id": 435853,
+   "artist": "Annibale Carracci",
+   "title": "The Coronation of the Virgin",
+   "object_date": "after 1595"
+  },
+  {
+   "object_id": 435852,
+   "artist": "Annibale Carracci",
+   "title": "Two Children Teasing a Cat",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 440568,
+   "artist": "Francis Wheatley",
+   "title": "The Saithwaite Family",
+   "object_date": "ca. 1785"
+  },
+  {
+   "object_id": 435627,
+   "artist": "Charles-Edouard de Beaumont",
+   "title": "In the Sun",
+   "object_date": "1875"
+  },
+  {
+   "object_id": 719486,
+   "artist": "José Sánchez",
+   "title": "The Marriage of the Virgin",
+   "object_date": "ca. 1690"
+  },
+  {
+   "object_id": 435707,
+   "artist": "Richard Parkes Bonington",
+   "title": "Roadside Halt",
+   "object_date": "1826"
+  },
+  {
+   "object_id": 436607,
+   "artist": "Domenico Guidobono",
+   "title": "An Allegory",
+   "object_date": "1710–20"
+  },
+  {
+   "object_id": 828241,
+   "artist": "Johann Liss",
+   "title": "The Temptation of Saint Mary Magdalen",
+   "object_date": "ca. 1626"
+  },
+  {
+   "object_id": 11159,
+   "artist": "Thomas Hovenden",
+   "title": "Jerusalem the Golden",
+   "object_date": "1892–94"
+  },
+  {
+   "object_id": 11160,
+   "artist": "Thomas Hovenden",
+   "title": "The Last Moments of John Brown",
+   "object_date": "1882–84"
+  },
+  {
+   "object_id": 11083,
+   "artist": "Joseph H. Hidley",
+   "title": "View of Poestenkill, New York",
+   "object_date": "ca. 1870"
+  },
+  {
+   "object_id": 436725,
+   "artist": "Jozef Israëls",
+   "title": "Grandmother's Treasure",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 436724,
+   "artist": "Jozef Israëls",
+   "title": "Expectation",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 11370,
+   "artist": "John La Farge",
+   "title": "Autumn Study, View over Hanging Rock, Newport, R.I.",
+   "object_date": "1868"
+  },
+  {
+   "object_id": 11379,
+   "artist": "John La Farge",
+   "title": "The Muse of Painting",
+   "object_date": "1870"
+  },
+  {
+   "object_id": 437456,
+   "artist": "Théodule-Augustin Ribot",
+   "title": "Breton Fishermen and Their Families",
+   "object_date": "possibly ca. 1880–85"
+  },
+  {
+   "object_id": 436988,
+   "artist": "Master of 1416",
+   "title": "Ameto's Discovery of the Nymphs",
+   "object_date": "ca. 1410"
+  },
+  {
+   "object_id": 436989,
+   "artist": "Master of 1416",
+   "title": "A Contest between the Shepherds Alcesto and Acaten",
+   "object_date": "ca. 1410"
+  },
+  {
+   "object_id": 10085,
+   "artist": "Joseph Badger",
+   "title": "James Badger",
+   "object_date": "1760"
+  },
+  {
+   "object_id": 435640,
+   "artist": "Giovanni Bellini",
+   "title": "Madonna Adoring the Sleeping Child",
+   "object_date": "early 1460s"
+  },
+  {
+   "object_id": 435643,
+   "artist": "Giovanni Bellini",
+   "title": "The Circumcision",
+   "object_date": "1511"
+  },
+  {
+   "object_id": 436564,
+   "artist": "Benozzo Gozzoli (Benozzo di Lese di Sandro)",
+   "title": "Saint Zenobius Resuscitating a Dead Child",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 436563,
+   "artist": "Benozzo Gozzoli (Benozzo di Lese di Sandro)",
+   "title": "Saint Peter and Simon Magus",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 436918,
+   "artist": "Lorenzo Lotto",
+   "title": "Venus and Cupid",
+   "object_date": "1520s"
+  },
+  {
+   "object_id": 436917,
+   "artist": "Lorenzo Lotto",
+   "title": "Brother Gregorio Belo of Vicenza",
+   "object_date": "1547"
+  },
+  {
+   "object_id": 11104,
+   "artist": "Thomas Hewes Hinckley",
+   "title": "Rats amongst the Barley Sheaves",
+   "object_date": "1851"
+  },
+  {
+   "object_id": 11103,
+   "artist": "Thomas Hewes Hinckley",
+   "title": "The Rabbit Hunters",
+   "object_date": "1850"
+  },
+  {
+   "object_id": 437877,
+   "artist": "Johannes Vermeer",
+   "title": "Allegory of the Catholic Faith",
+   "object_date": "ca. 1670–72"
+  },
+  {
+   "object_id": 437881,
+   "artist": "Johannes Vermeer",
+   "title": "Young Woman with a Water Pitcher",
+   "object_date": "ca. 1662"
+  },
+  {
+   "object_id": 10845,
+   "artist": "Jacob Eichholtz",
+   "title": "Samuel Humes",
+   "object_date": "ca. 1825"
+  },
+  {
+   "object_id": 437525,
+   "artist": "Peter Paul Rubens|Jan Brueghel the Elder",
+   "title": "The Feast of Acheloüs",
+   "object_date": "ca. 1615"
+  },
+  {
+   "object_id": 438490,
+   "artist": "Emanuel de Witte",
+   "title": "Interior of the Oude Kerk, Delft",
+   "object_date": "probably 1650"
+  }
+ ],
+ "test": [
+  {
+   "object_id": 438028,
+   "artist": "Paolo Uccello (Paolo di Dono)",
+   "title": "The Crucifixion",
+   "object_date": "probably mid-1450s"
+  },
+  {
+   "object_id": 438415,
+   "artist": "Ambrogio Bevilacqua",
+   "title": "God the Father",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 20768,
+   "artist": "James Bard",
+   "title": "The Thomas Hunt and the America",
+   "object_date": "1852"
+  },
+  {
+   "object_id": 10241,
+   "artist": "John George Brown",
+   "title": "To Decide the Question",
+   "object_date": "1897"
+  },
+  {
+   "object_id": 10239,
+   "artist": "John George Brown",
+   "title": "Meditation",
+   "object_date": "ca. 1900–1910"
+  },
+  {
+   "object_id": 436138,
+   "artist": "Edgar Degas",
+   "title": "Dancers in the Rehearsal Room with a Double Bass",
+   "object_date": "ca. 1882–85"
+  },
+  {
+   "object_id": 436168,
+   "artist": "Edgar Degas",
+   "title": "Two Men",
+   "object_date": "ca. 1865–69"
+  },
+  {
+   "object_id": 459017,
+   "artist": "Master of Marradi",
+   "title": "The Rape of Lucretia",
+   "object_date": "late 15th–early 16th century"
+  },
+  {
+   "object_id": 459018,
+   "artist": "Master of Marradi",
+   "title": "The Funeral of Lucretia",
+   "object_date": "late 15th–early 16th century"
+  },
+  {
+   "object_id": 437867,
+   "artist": "Nicolaes van Veerendael",
+   "title": "A Bouquet of Flowers in a Crystal Vase",
+   "object_date": "1662"
+  },
+  {
+   "object_id": 11012,
+   "artist": "William Hart",
+   "title": "Seashore, Morning",
+   "object_date": "1866"
+  },
+  {
+   "object_id": 11011,
+   "artist": "William Hart",
+   "title": "Scene at Napanoch",
+   "object_date": "1883"
+  },
+  {
+   "object_id": 436656,
+   "artist": "William Hogarth",
+   "title": "The Wedding of Stephen Beckingham and Mary Cox",
+   "object_date": "1729"
+  },
+  {
+   "object_id": 13171,
+   "artist": "Edwin Lord Weeks",
+   "title": "The Rajah Starting on a Hunt",
+   "object_date": "ca. 1885"
+  },
+  {
+   "object_id": 441370,
+   "artist": "Edwin Lord Weeks",
+   "title": "Moorish Guard",
+   "object_date": "ca. 1878"
+  },
+  {
+   "object_id": 10492,
+   "artist": "Edmund C. Coates",
+   "title": "Bay and Harbor of New York from Bedlow's Island",
+   "object_date": "1864 or 1866"
+  },
+  {
+   "object_id": 10491,
+   "artist": "Edmund C. Coates",
+   "title": "Bay and Harbor of New York from Bedlow's Island",
+   "object_date": "1850–60"
+  },
+  {
+   "object_id": 10830,
+   "artist": "Ralph Earl",
+   "title": "Elijah Boardman",
+   "object_date": "1789"
+  },
+  {
+   "object_id": 10834,
+   "artist": "Ralph Earl",
+   "title": "Master Rees Goring Thomas",
+   "object_date": "ca. 1783–84"
+  },
+  {
+   "object_id": 12644,
+   "artist": "Joseph Whiting Stock",
+   "title": "John and Louisa Stock",
+   "object_date": "1845"
+  },
+  {
+   "object_id": 10858,
+   "artist": "James Guy Evans",
+   "title": "The Tow Boat Conqueror",
+   "object_date": "1852"
+  },
+  {
+   "object_id": 435593,
+   "artist": "Bachiacca (Francesco d'Ubertino Verdi)",
+   "title": "Eve with Cain and Abel",
+   "object_date": "1520s"
+  },
+  {
+   "object_id": 435595,
+   "artist": "Bachiacca (Francesco d'Ubertino Verdi)",
+   "title": "Madonna and Child",
+   "object_date": "possibly early 1520s"
+  },
+  {
+   "object_id": 12542,
+   "artist": "Charles Schreyvogel",
+   "title": "In Hot Pursuit",
+   "object_date": "After 1900"
+  },
+  {
+   "object_id": 12543,
+   "artist": "Charles Schreyvogel",
+   "title": "My Bunkie",
+   "object_date": "finished 1899"
+  },
+  {
+   "object_id": 437439,
+   "artist": "Auguste Renoir",
+   "title": "A Young Girl with Daisies",
+   "object_date": "1889"
+  },
+  {
+   "object_id": 441104,
+   "artist": "Auguste Renoir",
+   "title": "Still Life with Flowers and Prickly Pears",
+   "object_date": "ca. 1885"
+  },
+  {
+   "object_id": 437733,
+   "artist": "Spanish (Castilian) Painter",
+   "title": "Virgin and Child with the Pietà and Saints",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 437734,
+   "artist": "Spanish (Castilian) Painter",
+   "title": "Head of a Man",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 11583,
+   "artist": "Frank Millet",
+   "title": "A Cosey Corner",
+   "object_date": "1884"
+  },
+  {
+   "object_id": 435630,
+   "artist": "Sir William Beechey",
+   "title": "Edward Miles (1752–1828)",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 435631,
+   "artist": "Sir William Beechey",
+   "title": "George IV (1762–1830), When Prince of Wales",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 437381,
+   "artist": "Odilon Redon",
+   "title": "Etruscan Vase with Flowers",
+   "object_date": "1900–1910"
+  },
+  {
+   "object_id": 437378,
+   "artist": "Odilon Redon",
+   "title": "Bouquet in a Chinese Vase",
+   "object_date": "ca. 1912–14"
+  },
+  {
+   "object_id": 437052,
+   "artist": "Ernest Meissonier",
+   "title": "1807, Friedland",
+   "object_date": "ca. 1861–75"
+  },
+  {
+   "object_id": 437050,
+   "artist": "Ernest Meissonier",
+   "title": "Soldier Playing the Theorbo",
+   "object_date": "1865"
+  },
+  {
+   "object_id": 438665,
+   "artist": "Jean-François Montessuy",
+   "title": "Pope Gregory XVI Visiting the Church of San Benedetto at Subiaco",
+   "object_date": "1843"
+  },
+  {
+   "object_id": 435914,
+   "artist": "Jean Clouet",
+   "title": "Guillaume Budé (1467–1540)",
+   "object_date": "ca. 1536"
+  },
+  {
+   "object_id": 11107,
+   "artist": "Charles C. Hofmann",
+   "title": "View of the Schuylkill County Almshouse Property",
+   "object_date": "1876"
+  },
+  {
+   "object_id": 436229,
+   "artist": "Gaspard Dughet",
+   "title": "Imaginary Landscape",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 11765,
+   "artist": "Ammi Phillips",
+   "title": "Philip Slade",
+   "object_date": "1818"
+  },
+  {
+   "object_id": 11766,
+   "artist": "Ammi Phillips",
+   "title": "Thomas Storm",
+   "object_date": "ca. 1830"
+  },
+  {
+   "object_id": 435583,
+   "artist": "Antoniazzo Romano (Antonio di Benedetto Aquilio)",
+   "title": "Madonna and Child",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 692597,
+   "artist": "Antoniazzo Romano (Antonio di Benedetto Aquilio)",
+   "title": "Saint Francis of Assisi",
+   "object_date": "ca. 1480–81"
+  },
+  {
+   "object_id": 437979,
+   "artist": "Ivan Konstantinovich Aivazovsky",
+   "title": "Ship by Moonlight",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 13132,
+   "artist": "Edgar Melville Ward",
+   "title": "The Coppersmith",
+   "object_date": "ca. 1898"
+  },
+  {
+   "object_id": 436347,
+   "artist": "Jean François de Le Motte",
+   "title": "Trompe l'oeil with Palettes and Miniature",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 436960,
+   "artist": "Edouard Manet",
+   "title": "A Matador",
+   "object_date": "1866–67"
+  },
+  {
+   "object_id": 436951,
+   "artist": "Edouard Manet",
+   "title": "Fishing",
+   "object_date": "ca. 1862–63"
+  },
+  {
+   "object_id": 437282,
+   "artist": "Nicolaes Eliasz Pickenoy",
+   "title": "Man with a Celestial Globe",
+   "object_date": "1624"
+  },
+  {
+   "object_id": 437745,
+   "artist": "Massimo Stanzione",
+   "title": "Judith with the Head of Holofernes",
+   "object_date": "ca. 1640"
+  },
+  {
+   "object_id": 436443,
+   "artist": "Garofalo (Benvenuto Tisi da Garofalo)",
+   "title": "Saint Nicholas of Tolentino Reviving the Birds",
+   "object_date": "ca. 1530"
+  },
+  {
+   "object_id": 436444,
+   "artist": "Garofalo (Benvenuto Tisi da Garofalo)",
+   "title": "Saint Nicholas of Tolentino Reviving a Child",
+   "object_date": "ca. 1530"
+  },
+  {
+   "object_id": 435658,
+   "artist": "Berlinghiero",
+   "title": "Madonna and Child",
+   "object_date": "possibly 1230s"
+  },
+  {
+   "object_id": 437280,
+   "artist": "Charles Philips",
+   "title": "The Strong Family",
+   "object_date": "1732"
+  },
+  {
+   "object_id": 436727,
+   "artist": "Nicola di Maestro Antonio d'Ancona",
+   "title": "Scenes from the Life of King Nebuchadnezzar",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 435917,
+   "artist": "Marcellus Coffermans",
+   "title": "The Adoration of the Shepherds",
+   "object_date": "probably 1561"
+  },
+  {
+   "object_id": 435683,
+   "artist": "Arnold Böcklin",
+   "title": "Island of the Dead",
+   "object_date": "1880"
+  },
+  {
+   "object_id": 435684,
+   "artist": "Arnold Böcklin",
+   "title": "Roman Landscape",
+   "object_date": "ca. 1850–52"
+  },
+  {
+   "object_id": 12709,
+   "artist": "Thomas Wilcocks Sully",
+   "title": "George Washington",
+   "object_date": "1840"
+  },
+  {
+   "object_id": 437227,
+   "artist": "Jacob Ochtervelt",
+   "title": "The Love Letter",
+   "object_date": "early 1670s"
+  },
+  {
+   "object_id": 436894,
+   "artist": "Filippino Lippi",
+   "title": "The Virgin of the Nativity",
+   "object_date": "probably ca. 1500"
+  },
+  {
+   "object_id": 436893,
+   "artist": "Filippino Lippi",
+   "title": "The Descent from the Cross",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 437154,
+   "artist": "Paulus Moreelse",
+   "title": "Portrait of a Young Boy",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 435722,
+   "artist": "Paris Bordon",
+   "title": "Portrait of a Man in Armor with Two Pages",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 437376,
+   "artist": "Giuseppe Recco",
+   "title": "A Cat Stealing Fish",
+   "object_date": "late 1660s"
+  },
+  {
+   "object_id": 437975,
+   "artist": "Andreas Achenbach",
+   "title": "Sunset after a Storm on the Coast of Sicily",
+   "object_date": "1853"
+  },
+  {
+   "object_id": 189551,
+   "artist": "François Boucher|French Painter",
+   "title": "Pygmalion and Galatea as Infants",
+   "object_date": "18th century"
+  },
+  {
+   "object_id": 436631,
+   "artist": "George Henry Harlow",
+   "title": "Self-Portrait",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 439844,
+   "artist": "Joseph Anton Koch",
+   "title": "Heroic Landscape with Rainbow",
+   "object_date": "1824"
+  },
+  {
+   "object_id": 440985,
+   "artist": "Ugolino da Siena",
+   "title": "The Crucifixion",
+   "object_date": "ca. 1315–20"
+  },
+  {
+   "object_id": 435802,
+   "artist": "Bronzino (Agnolo di Cosimo di Mariano)",
+   "title": "Portrait of a Young Man",
+   "object_date": "1530s"
+  },
+  {
+   "object_id": 458980,
+   "artist": "Sano di Pietro (Ansano di Pietro di Mencio)",
+   "title": "Madonna and Child",
+   "object_date": "mid-15th century"
+  },
+  {
+   "object_id": 458982,
+   "artist": "Sano di Pietro (Ansano di Pietro di Mencio)",
+   "title": "Madonna and Child with Saints Jerome, Bernardino, John the Baptist, and Anthony of Padua and Two Angels",
+   "object_date": "ca. 1465–70"
+  },
+  {
+   "object_id": 437102,
+   "artist": "Pieter de Molijn",
+   "title": "Landscape with a Cottage",
+   "object_date": "1629"
+  },
+  {
+   "object_id": 437742,
+   "artist": "Spanish (Valencian) Painter",
+   "title": "Saint Michael and the Dragon",
+   "object_date": "ca. 1405"
+  },
+  {
+   "object_id": 436723,
+   "artist": "Adriaen Isenbrant",
+   "title": "The Life of the Virgin",
+   "object_date": "after 1521"
+  },
+  {
+   "object_id": 436722,
+   "artist": "Adriaen Isenbrant",
+   "title": "Man Weighing Gold",
+   "object_date": "ca. 1515–20"
+  },
+  {
+   "object_id": 436404,
+   "artist": "French Painter",
+   "title": "Portrait of a Woman Holding a Book",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 436344,
+   "artist": "French Painter",
+   "title": "Holy Family with Saint Anne",
+   "object_date": "early 17th century"
+  },
+  {
+   "object_id": 436847,
+   "artist": "Nicolas de Largillierre (or Largillière)",
+   "title": "André François Alloys de Theys d'Herculais (1692–1779)",
+   "object_date": "1727"
+  },
+  {
+   "object_id": 436846,
+   "artist": "Nicolas de Largillierre (or Largillière)",
+   "title": "Portrait of a Woman and an Enslaved Servant",
+   "object_date": "1696"
+  },
+  {
+   "object_id": 437647,
+   "artist": "Paul Sébillot",
+   "title": "Spring in Brittany",
+   "object_date": "1874"
+  },
+  {
+   "object_id": 11290,
+   "artist": "William Keith",
+   "title": "Yosemite Falls, from Glacier Point",
+   "object_date": "1879"
+  },
+  {
+   "object_id": 11289,
+   "artist": "William Keith",
+   "title": "Approaching Storm",
+   "object_date": "1880"
+  },
+  {
+   "object_id": 12923,
+   "artist": "John Neagle",
+   "title": "John Walsh",
+   "object_date": "ca. 1840"
+  },
+  {
+   "object_id": 11651,
+   "artist": "John Neagle",
+   "title": "John Haviland",
+   "object_date": "1828"
+  },
+  {
+   "object_id": 436578,
+   "artist": "Greek Painter",
+   "title": "All Saints",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 437646,
+   "artist": "Sebastiano del Piombo",
+   "title": "Madonna and Child with Saints and Donors",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 437199,
+   "artist": "Netherlandish (Bruges) Painter",
+   "title": "Saint Donatian; Saint Victor Presenting a Donor",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 436538,
+   "artist": "Jan Gossart (called Mabuse)",
+   "title": "Portrait of a Man",
+   "object_date": "ca. 1520–25"
+  },
+  {
+   "object_id": 436539,
+   "artist": "Jan Gossart (called Mabuse)",
+   "title": "Virgin and Child",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 436489,
+   "artist": "Domenico Ghirlandaio (Domenico Bigordi)",
+   "title": "Francesco Sassetti (1421–1490) and His Son Teodoro",
+   "object_date": "ca. 1488"
+  },
+  {
+   "object_id": 436490,
+   "artist": "Domenico Ghirlandaio (Domenico Bigordi)",
+   "title": "Portrait of a Man",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 437954,
+   "artist": "Joseph Wright (Wright of Derby)",
+   "title": "Portrait of a Woman",
+   "object_date": "ca. 1770"
+  },
+  {
+   "object_id": 441769,
+   "artist": "Joseph Wright (Wright of Derby)",
+   "title": "Virgil's Tomb by Moonlight, with Silius Italicus Declaiming",
+   "object_date": "1779"
+  },
+  {
+   "object_id": 435887,
+   "artist": "Jean Siméon Chardin",
+   "title": "The Silver Tureen",
+   "object_date": "ca. 1728–30"
+  },
+  {
+   "object_id": 435888,
+   "artist": "Jean Siméon Chardin",
+   "title": "Soap Bubbles",
+   "object_date": "ca. 1733–34"
+  },
+  {
+   "object_id": 437920,
+   "artist": "Jacob Vosmaer",
+   "title": "A Vase with Flowers",
+   "object_date": "probably 1613"
+  },
+  {
+   "object_id": 437700,
+   "artist": "Francesco Solimena",
+   "title": "The Birth of the Virgin",
+   "object_date": "ca. 1690"
+  },
+  {
+   "object_id": 437701,
+   "artist": "Francesco Solimena",
+   "title": "Diego Pignatelli d'Aragona (1687–1750) and an Enslaved African Servant",
+   "object_date": "probably 1731 or 1732"
+  },
+  {
+   "object_id": 13401,
+   "artist": "Charles Robert Leslie",
+   "title": "Dr. John Wakefield Francis",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 10421,
+   "artist": "Charles Robert Leslie",
+   "title": "The Last Throw",
+   "object_date": "ca. 1840"
+  },
+  {
+   "object_id": 437189,
+   "artist": "Pieter Neeffs the Younger|Frans Francken III",
+   "title": "Interior of a Gothic Church at Night",
+   "object_date": "ca. 1660"
+  },
+  {
+   "object_id": 436309,
+   "artist": "Govert Flinck",
+   "title": "Bearded Man with a Velvet Cap",
+   "object_date": "1645"
+  },
+  {
+   "object_id": 437405,
+   "artist": "Govert Flinck",
+   "title": "A Young Woman as a Shepherdess",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 436790,
+   "artist": "Cornelis Jonson van Ceulen the Younger",
+   "title": "Portrait of a Man with a Watch",
+   "object_date": "1657"
+  },
+  {
+   "object_id": 13057,
+   "artist": "Pieter Vanderlyn",
+   "title": "Young Lady with a Rose",
+   "object_date": "1732"
+  },
+  {
+   "object_id": 12975,
+   "artist": "Pieter Vanderlyn",
+   "title": "Portrait of a Lady (Possibly Hannah Stillman)",
+   "object_date": "1720–30"
+  },
+  {
+   "object_id": 438510,
+   "artist": "Edmond-François Aman-Jean",
+   "title": "The Outskirts of a Village",
+   "object_date": "ca. 1880"
+  },
+  {
+   "object_id": 441230,
+   "artist": "Carlo Francesco Nuvolone",
+   "title": "A Female Martyr Saint",
+   "object_date": "ca. 1650"
+  },
+  {
+   "object_id": 436453,
+   "artist": "Artemisia Gentileschi",
+   "title": "Esther before Ahasuerus",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 435905,
+   "artist": "Claude Lorrain (Claude Gellée)",
+   "title": "The Ford",
+   "object_date": "possibly 1636"
+  },
+  {
+   "object_id": 435908,
+   "artist": "Claude Lorrain (Claude Gellée)",
+   "title": "The Trojan Women Setting Fire to Their Fleet",
+   "object_date": "ca. 1643"
+  },
+  {
+   "object_id": 11656,
+   "artist": "Robert Loftin Newman|Gilbert Stuart",
+   "title": "Madonna and Child and Little Saint John",
+   "object_date": "by 1894"
+  },
+  {
+   "object_id": 782308,
+   "artist": "Gustave Moreau",
+   "title": "Salome with the Head of John the Baptist",
+   "object_date": "ca. 1876"
+  },
+  {
+   "object_id": 437153,
+   "artist": "Gustave Moreau",
+   "title": "Oedipus and the Sphinx",
+   "object_date": "1864"
+  },
+  {
+   "object_id": 11610,
+   "artist": "Reuben Moulthrop",
+   "title": "Job Perit",
+   "object_date": "1790"
+  },
+  {
+   "object_id": 11611,
+   "artist": "Reuben Moulthrop",
+   "title": "Sally Sanford Perit",
+   "object_date": "1790"
+  },
+  {
+   "object_id": 435898,
+   "artist": "Petrus Christus",
+   "title": "The Lamentation",
+   "object_date": "ca. 1450"
+  },
+  {
+   "object_id": 459052,
+   "artist": "Petrus Christus",
+   "title": "A Goldsmith in his Shop",
+   "object_date": "1449"
+  },
+  {
+   "object_id": 436321,
+   "artist": "Jean Honoré Fragonard",
+   "title": "Roman Interior",
+   "object_date": "ca. 1760"
+  },
+  {
+   "object_id": 436323,
+   "artist": "Jean Honoré Fragonard",
+   "title": "A Woman with a Dog",
+   "object_date": "ca. 1769"
+  },
+  {
+   "object_id": 459132,
+   "artist": "Bartolomeo Bulgarini",
+   "title": "Saints Matthias and Thomas",
+   "object_date": "ca. 1350"
+  },
+  {
+   "object_id": 459019,
+   "artist": "Alesso di Benozzo",
+   "title": "The Annunciation",
+   "object_date": "ca. 1480–1500"
+  },
+  {
+   "object_id": 437834,
+   "artist": "Henri de Toulouse-Lautrec",
+   "title": "Mademoiselle Nys",
+   "object_date": "1899"
+  },
+  {
+   "object_id": 437838,
+   "artist": "Henri de Toulouse-Lautrec",
+   "title": "Woman in the Garden of Monsieur Forest",
+   "object_date": "1889–91"
+  },
+  {
+   "object_id": 496203,
+   "artist": "Paul Ranson",
+   "title": "Woman Standing Beside a Balustrade with a Poodle",
+   "object_date": "ca. 1895"
+  },
+  {
+   "object_id": 437275,
+   "artist": "Baldassare Tommaso Peruzzi",
+   "title": "Portrait of an Olivetan Monk",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 437507,
+   "artist": "Salvator Rosa",
+   "title": "The Dream of Aeneas",
+   "object_date": "1660–65"
+  },
+  {
+   "object_id": 437506,
+   "artist": "Salvator Rosa",
+   "title": "Bandits on a Rocky Coast",
+   "object_date": "1655–60"
+  },
+  {
+   "object_id": 435621,
+   "artist": "Jules Bastien-Lepage",
+   "title": "Joan of Arc",
+   "object_date": "1879"
+  },
+  {
+   "object_id": 438139,
+   "artist": "Santi di Tito",
+   "title": "Madonna and Child with the Infant Saint John the Baptist",
+   "object_date": "early 1570s"
+  },
+  {
+   "object_id": 436937,
+   "artist": "Hans Makart",
+   "title": "The Dream after the Ball",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 435728,
+   "artist": "Botticelli (Alessandro di Mariano Filipepi)",
+   "title": "The Last Communion of Saint Jerome",
+   "object_date": "early 1490s"
+  },
+  {
+   "object_id": 459016,
+   "artist": "Botticelli (Alessandro di Mariano Filipepi)",
+   "title": "The Annunciation",
+   "object_date": "ca. 1485-92"
+  },
+  {
+   "object_id": 437831,
+   "artist": "Louis Tocqué",
+   "title": "Jean Marc Nattier (1685–1766)",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 436771,
+   "artist": "Daniele da Volterra",
+   "title": "Michelangelo Buonarroti (1475–1564)",
+   "object_date": "probably ca. 1545"
+  },
+  {
+   "object_id": 436880,
+   "artist": "Henry Lerolle",
+   "title": "The Organ Rehearsal",
+   "object_date": "1885"
+  },
+  {
+   "object_id": 437520,
+   "artist": "Théodore Rousseau",
+   "title": "Sunset near Arbonne",
+   "object_date": "ca. 1860–65"
+  },
+  {
+   "object_id": 437519,
+   "artist": "Théodore Rousseau",
+   "title": "A River Landscape",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 438545,
+   "artist": "Jean Alaux",
+   "title": "Léon Pallière (1787–1820) in His Room at the Villa Medici, Rome",
+   "object_date": "1817"
+  },
+  {
+   "object_id": 436318,
+   "artist": "Mariano Fortuny Marsal",
+   "title": "Mirope Savati Gaye",
+   "object_date": "1865"
+  },
+  {
+   "object_id": 437374,
+   "artist": "Jan van Ravesteyn",
+   "title": "Portrait of a Woman",
+   "object_date": "1635"
+  },
+  {
+   "object_id": 435803,
+   "artist": "Bronzino",
+   "title": "Cosimo I de' Medici (1519–1574)",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 436760,
+   "artist": "Italian (Umbrian) Painter",
+   "title": "Madonna and Child with Saints Jerome and Francis",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 436761,
+   "artist": "Italian (Umbrian) Painter",
+   "title": "The Theological Virtues: Faith, Charity, Hope",
+   "object_date": "nan"
+  },
+  {
+   "object_id": 11779,
+   "artist": "Charles Peale Polk",
+   "title": "Joseph Howell, Jr.",
+   "object_date": "ca. 1787"
+  },
+  {
+   "object_id": 11778,
+   "artist": "Charles Peale Polk",
+   "title": "George Washington",
+   "object_date": "ca. 1790"
+  },
+  {
+   "object_id": 436817,
+   "artist": "Kerstiaen de Keuninck",
+   "title": "A Mountainous Landscape with a Waterfall",
+   "object_date": "ca. 1600"
+  }
+ ]
+}
