@@ -19,6 +19,7 @@ from restoration.app.analyse import (  # noqa: E402
     Wear,
     add_faded,
     add_worn,
+    ask_if_bare,
     describable,
     separate_marks,
 )
@@ -27,6 +28,7 @@ from restoration.approvals import reviews  # noqa: E402
 from restoration.approvals.describe import describe  # noqa: E402
 from restoration.repair import restore  # noqa: E402
 from restoration.repair.record import GUESSED  # noqa: E402
+from restoration.second_look.flecks import Spots  # noqa: E402
 from restoration.varnish.colour import Varnish, remove_varnish  # noqa: E402
 
 CUTOFFS = {"missing_paint": 0.5, "thin_lines": 0.5, "specks": 0.5}
@@ -125,6 +127,7 @@ def client(monkeypatch, tmp_path):
         fewer = {**CUTOFFS, "thin_lines": 0.8}
         cutoffs = dict(zip(LEVELS, (fewer, CUTOFFS), strict=True))
         levels = {name: separate_marks(score_maps(), c) for name, c in cutoffs.items()}
+        levels = {name: ask_if_bare(found, app.find_spots(photo)) for name, found in levels.items()}
         levels["thorough"] = add_worn(levels["thorough"], WORN, np.zeros((200, 240)), 0.4)
         described = {
             name: describe(photo, found.map, describable(found), score_maps())
@@ -226,6 +229,38 @@ def test_what_was_trimmed_from_a_mark_stays_as_it_was(client):
     expected[2, 3:7] = True
     assert np.array_equal((result != photo()).any(axis=2), expected)
     assert "Trimmed from the marks by hand" in client("/report").decode()
+
+
+def test_only_the_spots_are_repaired_where_the_paint_is_still_there(client, monkeypatch):
+    picture = np.full((200, 240, 3), (190, 140, 80), np.uint8)
+    picture[::3, ::3] = (150, 100, 40)
+
+    def pretend_spots(image):
+        dark = image[..., 0] == 150
+        return Spots(np.where(dark, -40, 0), dark & False, dark, image.shape[:2])
+
+    monkeypatch.setattr(app, "find_spots", pretend_spots)
+    mark = separate_marks(score_maps(), CUTOFFS).map == 1
+    client("/photo", png(picture))
+    marks = json.loads(client("/marks?level=thorough"))["marks"]
+    assert [m["id"] for m in marks if m["ask"]] == [1]
+
+    def repaired(**answer):
+        wanted = {"level": "thorough", "approved": [1], **answer}
+        client("/repair", json.dumps(wanted).encode())
+        result = np.asarray(Image.open(io.BytesIO(client("/download?strength=0"))))
+        return (result != picture).any(axis=2)
+
+    assert np.array_equal(repaired(), mark)
+    assert "the paint there is not gone" not in client("/report").decode()
+    only_spots = repaired(painted=[1])
+    spots = mark & (picture[..., 0] == 150)
+    assert spots.any() and np.array_equal(only_spots, spots)
+    assert "the paint there is not gone" in client("/report").decode()
+    # Damage painted on by hand is repaired whatever the answer about the mark was.
+    row, col = np.argwhere(mark & ~only_spots)[0]
+    by_hand = repaired(painted=[1], added=[int(row * 240 + col), 1])
+    assert by_hand[row, col] and by_hand.sum() == only_spots.sum() + 1
 
 
 def test_a_close_up_is_part_of_the_photo(client):

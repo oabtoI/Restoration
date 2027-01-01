@@ -49,7 +49,7 @@ your photo. If you rebuild a lost part, the photo around it goes to Kaggle in th
 | Finds missing paint and cracks | Finds 77% and 52% of it on paintings it never saw, set to Thorough (F1 of 0.52 and 0.34) | [more-artworks.md](more-artworks.md) |
 | Outlines what you click | One click overlaps real missing paint by 0.34 (IoU) on average, so check each outline | [outline.md](outline.md) |
 | Leaves healthy paint alone | Wrongly flags 0.3% of it as missing paint, set to Careful | [false-alarms.md](false-alarms.md) |
-| Lets you check every mark | Yes or no, close up, with a lasso and brush to fix the shape | [checking.md](checking.md) |
+| Lets you check every mark | Yes or no, close up, with a lasso and brush to fix the shape. Asks if a large area is bare or still painted | [checking.md](checking.md) |
 | Finds specks | Ranks a real speck above a look-alike 87% of the time | [specks.md](specks.md) |
 | Repairs approved damage | Keeps over 90% of the paint's texture | [repair.md](repair.md) |
 | Repairs faded patches | Halves the colour error of the old repair, on made-up haze only | [haze.md](haze.md) |
