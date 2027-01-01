@@ -5,6 +5,7 @@ four steps. Nobody has trained it on this painting, so what it paints is a belie
 """
 
 import gc
+from collections.abc import Iterable
 from contextlib import nullcontext
 from functools import lru_cache
 
@@ -69,9 +70,17 @@ def _forget() -> None:
         torch.cuda.empty_cache()
 
 
-@lru_cache(maxsize=8)
-def _read(sentence: str) -> torch.Tensor:
-    """Turn the sentence into numbers, then drop the 8 GB language model that did it."""
+_already_read: dict[str, torch.Tensor] = {}
+
+
+def read_ahead(sentences: Iterable[str]) -> None:
+    """Turn sentences into numbers, then drop the 8 GB language model that did it.
+
+    Reading many at once saves time, because that model is loaded from disk only once.
+    """
+    new = [s for s in dict.fromkeys(sentences) if s not in _already_read]
+    if not new:
+        return
     from diffusers import Flux2KleinInpaintPipeline
 
     _painter.cache_clear()  # both big models together don't fit in 16 GB
@@ -80,10 +89,15 @@ def _read(sentence: str) -> torch.Tensor:
         **MODEL, transformer=None, vae=None, torch_dtype=_number_type()
     ).to(_device())
     with torch.no_grad():
-        numbers = reader.encode_prompt(prompt=sentence)[0].cpu()
+        for sentence in new:
+            _already_read[sentence] = reader.encode_prompt(prompt=sentence)[0].cpu()
     del reader
     _forget()
-    return numbers
+
+
+def _read(sentence: str) -> torch.Tensor:
+    read_ahead([sentence])
+    return _already_read[sentence]
 
 
 @lru_cache(maxsize=1)

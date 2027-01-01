@@ -1,0 +1,37 @@
+{
+ "what": "How often the 10 paintings that look most alike are from the same time, within 25 years",
+ "choose": {
+  "dino": {
+   "paintings": 71,
+   "library": 429,
+   "right_time": 0.318,
+   "right_time_low": 0.275,
+   "right_time_high": 0.361,
+   "right_time_at_random": 0.183,
+   "years_off": 69.5,
+   "years_off_always_guessing_the_middle": 128.0
+  },
+  "csd": {
+   "paintings": 71,
+   "library": 429,
+   "right_time": 0.579,
+   "right_time_low": 0.523,
+   "right_time_high": 0.634,
+   "right_time_at_random": 0.183,
+   "years_off": 16.5,
+   "years_off_always_guessing_the_middle": 128.0
+  }
+ },
+ "test": {
+  "csd": {
+   "paintings": 102,
+   "library": 429,
+   "right_time": 0.461,
+   "right_time_low": 0.414,
+   "right_time_high": 0.507,
+   "right_time_at_random": 0.168,
+   "years_off": 31.0,
+   "years_off_always_guessing_the_middle": 130.5
+  }
+ }
+}

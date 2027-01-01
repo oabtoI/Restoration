@@ -1,0 +1,666 @@
+{
+ "note": "Testing only. Holes are made up, and the real paint under them is known.",
+ "look": "csd",
+ "paintings": [
+  {
+   "object_id": 459132,
+   "title": "Saints Matthias and Thomas",
+   "artist": "Bartolomeo Bulgarini",
+   "years": [
+    1340,
+    1360
+   ],
+   "square": [
+    0.3591,
+    0.3407,
+    0.3
+   ],
+   "references": {
+    "same_time": 436495,
+    "alike": 458955,
+    "both": 458955
+   },
+   "reference_years": {
+    "same_time": [
+     1360,
+     1380
+    ],
+    "alike": [
+     1333,
+     1366
+    ],
+    "both": [
+     1333,
+     1366
+    ]
+   }
+  },
+  {
+   "object_id": 458982,
+   "title": "Madonna and Child with Saints Jerome, Bernardino, John the Baptist, and Anthony of Padua and Two Angels",
+   "artist": "Sano di Pietro (Ansano di Pietro di Mencio)",
+   "years": [
+    1455,
+    1480
+   ],
+   "square": [
+    0.2574,
+    0.1936,
+    0.3
+   ],
+   "references": {
+    "same_time": 436896,
+    "alike": 437650,
+    "both": 458966
+   },
+   "reference_years": {
+    "same_time": [
+     1430,
+     1450
+    ],
+    "alike": [
+     1310,
+     1330
+    ],
+    "both": [
+     1425,
+     1445
+    ]
+   }
+  },
+  {
+   "object_id": 436894,
+   "title": "The Virgin of the Nativity",
+   "artist": "Filippino Lippi",
+   "years": [
+    1490,
+    1510
+   ],
+   "square": [
+    0.0208,
+    0.0208,
+    0.5
+   ],
+   "references": {
+    "same_time": 437371,
+    "alike": 436896,
+    "both": 458976
+   },
+   "reference_years": {
+    "same_time": [
+     1494,
+     1514
+    ],
+    "alike": [
+     1430,
+     1450
+    ],
+    "both": [
+     1450,
+     1470
+    ]
+   }
+  },
+  {
+   "object_id": 436722,
+   "title": "Man Weighing Gold",
+   "artist": "Adriaen Isenbrant",
+   "years": [
+    1505,
+    1530
+   ],
+   "square": [
+    0.0562,
+    0.0579,
+    0.4811
+   ],
+   "references": {
+    "same_time": 437824,
+    "alike": 437610,
+    "both": 437610
+   },
+   "reference_years": {
+    "same_time": [
+     1498,
+     1518
+    ],
+    "alike": [
+     1528,
+     1529
+    ],
+    "both": [
+     1528,
+     1529
+    ]
+   }
+  },
+  {
+   "object_id": 435914,
+   "title": "Guillaume Budé (1467–1540)",
+   "artist": "Jean Clouet",
+   "years": [
+    1526,
+    1546
+   ],
+   "square": [
+    0.04,
+    0.1336,
+    0.5302
+   ],
+   "references": {
+    "same_time": 439327,
+    "alike": 459080,
+    "both": 459080
+   },
+   "reference_years": {
+    "same_time": [
+     1490,
+     1515
+    ],
+    "alike": [
+     1522,
+     1542
+    ],
+    "both": [
+     1522,
+     1542
+    ]
+   }
+  },
+  {
+   "object_id": 438139,
+   "title": "Madonna and Child with the Infant Saint John the Baptist",
+   "artist": "Santi di Tito",
+   "years": [
+    1570,
+    1579
+   ],
+   "square": [
+    0.0,
+    0.2905,
+    0.3208
+   ],
+   "references": {
+    "same_time": 441233,
+    "alike": 441233,
+    "both": 441233
+   },
+   "reference_years": {
+    "same_time": [
+     1575,
+     1595
+    ],
+    "alike": [
+     1575,
+     1595
+    ],
+    "both": [
+     1575,
+     1595
+    ]
+   }
+  },
+  {
+   "object_id": 436817,
+   "title": "A Mountainous Landscape with a Waterfall",
+   "artist": "Kerstiaen de Keuninck",
+   "years": [
+    1590,
+    1610
+   ],
+   "square": [
+    0.0,
+    0.5,
+    0.5
+   ],
+   "references": {
+    "same_time": 436301,
+    "alike": 435810,
+    "both": 435810
+   },
+   "reference_years": {
+    "same_time": [
+     1609,
+     1629
+    ],
+    "alike": [
+     1607,
+     1607
+    ],
+    "both": [
+     1607,
+     1607
+    ]
+   }
+  },
+  {
+   "object_id": 437745,
+   "title": "Judith with the Head of Holofernes",
+   "artist": "Massimo Stanzione",
+   "years": [
+    1630,
+    1650
+   ],
+   "square": [
+    0.0,
+    0.1525,
+    0.3
+   ],
+   "references": {
+    "same_time": 436603,
+    "alike": 437455,
+    "both": 437455
+   },
+   "reference_years": {
+    "same_time": [
+     1619,
+     1619
+    ],
+    "alike": [
+     1648,
+     1648
+    ],
+    "both": [
+     1648,
+     1648
+    ]
+   }
+  },
+  {
+   "object_id": 437374,
+   "title": "Portrait of a Woman",
+   "artist": "Jan van Ravesteyn",
+   "years": [
+    1635,
+    1635
+   ],
+   "square": [
+    0.1272,
+    0.1264,
+    0.5235
+   ],
+   "references": {
+    "same_time": 436630,
+    "alike": 438378,
+    "both": 438378
+   },
+   "reference_years": {
+    "same_time": [
+     1643,
+     1663
+    ],
+    "alike": [
+     1615,
+     1636
+    ],
+    "both": [
+     1615,
+     1636
+    ]
+   }
+  },
+  {
+   "object_id": 441230,
+   "title": "A Female Martyr Saint",
+   "artist": "Carlo Francesco Nuvolone",
+   "years": [
+    1640,
+    1660
+   ],
+   "square": [
+    0.0069,
+    0.0,
+    0.7397
+   ],
+   "references": {
+    "same_time": 437589,
+    "alike": 670765,
+    "both": 670765
+   },
+   "reference_years": {
+    "same_time": [
+     1646,
+     1646
+    ],
+    "alike": [
+     1635,
+     1665
+    ],
+    "both": [
+     1635,
+     1665
+    ]
+   }
+  },
+  {
+   "object_id": 437506,
+   "title": "Bandits on a Rocky Coast",
+   "artist": "Salvator Rosa",
+   "years": [
+    1655,
+    1660
+   ],
+   "square": [
+    0.2542,
+    0.0,
+    0.5
+   ],
+   "references": {
+    "same_time": 438169,
+    "alike": 437953,
+    "both": 437953
+   },
+   "reference_years": {
+    "same_time": [
+     1612,
+     1633
+    ],
+    "alike": [
+     1643,
+     1664
+    ],
+    "both": [
+     1643,
+     1664
+    ]
+   }
+  },
+  {
+   "object_id": 436846,
+   "title": "Portrait of a Woman and an Enslaved Servant",
+   "artist": "Nicolas de Largillierre (or Largillière)",
+   "years": [
+    1696,
+    1696
+   ],
+   "square": [
+    0.1083,
+    0.2689,
+    0.3
+   ],
+   "references": {
+    "same_time": 435839,
+    "alike": 437185,
+    "both": 442356
+   },
+   "reference_years": {
+    "same_time": [
+     1720,
+     1729
+    ],
+    "alike": [
+     1744,
+     1744
+    ],
+    "both": [
+     1675,
+     1699
+    ]
+   }
+  },
+  {
+   "object_id": 12975,
+   "title": "Portrait of a Lady (Possibly Hannah Stillman)",
+   "artist": "Pieter Vanderlyn",
+   "years": [
+    1720,
+    1730
+   ],
+   "square": [
+    0.0326,
+    0.1605,
+    0.4698
+   ],
+   "references": {
+    "same_time": 437458,
+    "alike": 11275,
+    "both": 436824
+   },
+   "reference_years": {
+    "same_time": [
+     1690,
+     1710
+    ],
+    "alike": [
+     1763,
+     1763
+    ],
+    "both": [
+     1690,
+     1710
+    ]
+   }
+  },
+  {
+   "object_id": 437954,
+   "title": "Portrait of a Woman",
+   "artist": "Joseph Wright (Wright of Derby)",
+   "years": [
+    1760,
+    1780
+   ],
+   "square": [
+    0.1769,
+    0.2448,
+    0.3
+   ],
+   "references": {
+    "same_time": 437946,
+    "alike": 10176,
+    "both": 10176
+   },
+   "reference_years": {
+    "same_time": [
+     1742,
+     1742
+    ],
+    "alike": [
+     1752,
+     1773
+    ],
+    "both": [
+     1752,
+     1773
+    ]
+   }
+  },
+  {
+   "object_id": 11611,
+   "title": "Sally Sanford Perit",
+   "artist": "Reuben Moulthrop",
+   "years": [
+    1790,
+    1790
+   ],
+   "square": [
+    0.1656,
+    0.1638,
+    0.3796
+   ],
+   "references": {
+    "same_time": 436057,
+    "alike": 10246,
+    "both": 10246
+   },
+   "reference_years": {
+    "same_time": [
+     1800,
+     1820
+    ],
+    "alike": [
+     1786,
+     1786
+    ],
+    "both": [
+     1786,
+     1786
+    ]
+   }
+  },
+  {
+   "object_id": 11651,
+   "title": "John Haviland",
+   "artist": "John Neagle",
+   "years": [
+    1828,
+    1828
+   ],
+   "square": [
+    0.1054,
+    0.1088,
+    0.4832
+   ],
+   "references": {
+    "same_time": 12569,
+    "alike": 11602,
+    "both": 11602
+   },
+   "reference_years": {
+    "same_time": [
+     1803,
+     1823
+    ],
+    "alike": [
+     1826,
+     1826
+    ],
+    "both": [
+     1826,
+     1826
+    ]
+   }
+  },
+  {
+   "object_id": 12644,
+   "title": "John and Louisa Stock",
+   "artist": "Joseph Whiting Stock",
+   "years": [
+    1845,
+    1845
+   ],
+   "square": [
+    0.1776,
+    0.3774,
+    0.3
+   ],
+   "references": {
+    "same_time": 11395,
+    "alike": 11269,
+    "both": 11745
+   },
+   "reference_years": {
+    "same_time": [
+     1854,
+     1854
+    ],
+    "alike": [
+     1795,
+     1815
+    ],
+    "both": [
+     1828,
+     1848
+    ]
+   }
+  },
+  {
+   "object_id": 10491,
+   "title": "Bay and Harbor of New York from Bedlow's Island",
+   "artist": "Edmund C. Coates",
+   "years": [
+    1850,
+    1860
+   ],
+   "square": [
+    0.2625,
+    0.3829,
+    0.5
+   ],
+   "references": {
+    "same_time": 11397,
+    "alike": 11395,
+    "both": 11395
+   },
+   "reference_years": {
+    "same_time": [
+     1853,
+     1853
+    ],
+    "alike": [
+     1854,
+     1854
+    ],
+    "both": [
+     1854,
+     1854
+    ]
+   }
+  },
+  {
+   "object_id": 439844,
+   "title": "Heroic Landscape with Rainbow",
+   "artist": "Joseph Anton Koch",
+   "years": [
+    1824,
+    1824
+   ],
+   "square": [
+    0.1453,
+    0.0,
+    0.5
+   ],
+   "references": {
+    "same_time": 11224,
+    "alike": 436060,
+    "both": 437760
+   },
+   "reference_years": {
+    "same_time": [
+     1819,
+     1839
+    ],
+    "alike": [
+     1630,
+     1659
+    ],
+    "both": [
+     1790,
+     1810
+    ]
+   }
+  },
+  {
+   "object_id": 10239,
+   "title": "Meditation",
+   "artist": "John George Brown",
+   "years": [
+    1890,
+    1920
+   ],
+   "square": [
+    0.1306,
+    0.1156,
+    0.3
+   ],
+   "references": {
+    "same_time": 437310,
+    "alike": 436519,
+    "both": 436519
+   },
+   "reference_years": {
+    "same_time": [
+     1897,
+     1897
+    ],
+    "alike": [
+     1873,
+     1873
+    ],
+    "both": [
+     1873,
+     1873
+    ]
+   }
+  }
+ ]
+}

@@ -215,6 +215,7 @@ src/restoration/wear/                the worn paint model, and the areas of a pa
 src/restoration/repair/              lifts haze, recolours worn paint and fills in approved damage
 src/restoration/select/              outlines what you click, with SAM 2
 src/restoration/app/                 the before-and-after app, with the trained models
+src/restoration/era/                 finds paintings from the same time, and tests if they help a fill
 src/restoration/real_damage/         runs the app on 20 real damaged paintings
 tests/                               run on every push
 ```
