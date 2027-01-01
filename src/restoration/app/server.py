@@ -48,6 +48,7 @@ from restoration.approvals.reviews import (
 )
 from restoration.repair.restore import restore
 from restoration.repair.rubbed import repair_worn
+from restoration.second_look.flecks import find_spots
 from restoration.select.outline import Outliner, load_sam
 from restoration.style.versions import HAIR_KIND, PART_KIND
 from restoration.varnish.colour import remove_varnish
@@ -166,6 +167,8 @@ class Session:
         final = done.marks.mask(done.approved)
         if done.left_out is not None:
             final &= ~done.left_out
+        if done.sound is not None:
+            final &= ~done.sound
         final |= done.by_hand
         ids = np.array([m.id for m in marks], int)
         repaired = np.bincount(done.marks.map[final], minlength=ids.max(initial=0) + 1)
@@ -231,13 +234,20 @@ class Session:
         amount: float = 1.0,
         removed: np.ndarray | None = None,
         answers: Answers | None = None,
+        painted: set[int] = frozenset(),
     ) -> None:
-        """`added` and `removed` are what a person drew, at the size used on screen."""
+        """`added` and `removed` are what a person drew, at the size used on screen.
+
+        In the marks in `painted`, a person said that most of the paint is still there.
+        """
         self.say("Repairing")
         marks = self.analysis.levels[level]
         mask, faded = marks.mask(approved), marks.faded(approved)
         by_hand, left_out = self.full_size(added), self.full_size(removed)
-        mask = mask & ~left_out | by_hand
+        sound = np.zeros(mask.shape, bool)
+        if painted & approved:
+            sound = marks.still_painted(painted & approved, find_spots(self.photo)) & mask
+        mask = mask & ~left_out & ~sound | by_hand
         faded &= ~left_out
         worn = marks.worn_paint(approved) & ~left_out
         photo, wear = self.photo, self.analysis.wear
@@ -259,7 +269,10 @@ class Session:
         trimmed = left_out & (
             marks.mask(approved) | marks.faded(approved) | marks.worn_paint(approved)
         )
-        self.repaired = Decision(level, marks, frozenset(approved), by_hand, repair, trimmed)
+        sound &= ~by_hand
+        self.repaired = Decision(
+            level, marks, frozenset(approved), by_hand, repair, trimmed, sound=sound
+        )
         self.say("Looking for lost parts of faces")
         self.face = missing_face(self.repaired)
         self.saved = False
@@ -383,6 +396,7 @@ class Handler(BaseHTTPRequestHandler):
                             "kind": m.kind,
                             "confidence": round(m.confidence, 3),
                             "note": m.note,
+                            "ask": m.ask,
                         }
                         for m in found.marks
                     ],
@@ -486,6 +500,7 @@ class Handler(BaseHTTPRequestHandler):
                 if level not in LEVELS:
                     raise ValueError("unknown level")
                 approved = {int(i) for i in wanted["approved"]}
+                painted = {int(i) for i in wanted.get("painted", [])}
                 added = self._added(wanted.get("added", []), wanted.get("areas", []))
                 removed = self._added(wanted.get("removed", []), [])
                 answers = None
@@ -501,7 +516,7 @@ class Handler(BaseHTTPRequestHandler):
             except (ValueError, KeyError, TypeError):
                 self.send_error(HTTPStatus.BAD_REQUEST, "Could not read what you approved")
                 return
-            started = s.start(s.repair, level, approved, added, amount, removed, answers)
+            started = s.start(s.repair, level, approved, added, amount, removed, answers, painted)
         else:
             self.send_error(HTTPStatus.NOT_FOUND)
             return

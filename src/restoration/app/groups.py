@@ -1,7 +1,8 @@
 """Sort many marks into a few groups, so that a person can review them together.
 
 Marks share a group when they are the same kind, lie on the same part of the painting (such as the
-background or the clothes) and are close to each other. Grouping never changes a mark.
+background or the clothes) and are close to each other. A mark with a question of its own stays
+alone. Grouping never changes a mark.
 """
 
 from dataclasses import dataclass
@@ -40,7 +41,7 @@ def group_marks(found: Marks, areas: np.ndarray | None = None) -> list[Group]:
     parts = _areas_of(found, areas)
     together: dict[tuple, list[int]] = {}
     for n, mark in enumerate(found.marks):
-        key = (mark.kind, n) if mark.kind in ALONE else (mark.kind, "part", parts[n])
+        key = (mark.kind, n) if mark.kind in ALONE or mark.ask else (mark.kind, "part", parts[n])
         together.setdefault(key, []).append(n)
     groups = []
     for (kind, *_), members in together.items():

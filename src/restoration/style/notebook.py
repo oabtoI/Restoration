@@ -27,7 +27,7 @@ assert torch.cuda.is_available(), "Choose GPU T4 x2 under Accelerator, then run 
 print("GPU ready:", torch.cuda.get_device_name(0))"""
 
 INSTALL = f"""!rm -rf {PLACE}
-!git clone --quiet --depth 1 --branch before-and-after https://github.com/oabtoI/Restoration {PLACE}
+!git clone --quiet --depth 1 https://github.com/oabtoI/Restoration {PLACE}
 %cd {PLACE}
 !pip install --quiet -e ".[style]"
 import os

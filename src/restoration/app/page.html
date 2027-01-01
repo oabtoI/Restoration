@@ -83,6 +83,10 @@
       <p class="quiet" id="learnText"></p>
       <button id="forget" hidden>Forget what it learned</button>
     </div>
+    <div id="bareBox" class="card" style="margin:0 0 12px" hidden>
+      <p class="quiet" id="bareText"></p>
+      <button id="bareStart">Answer the question</button>
+    </div>
     <div class="row pair" style="margin-bottom:10px" role="group" aria-label="What a click approves">
       <span class="quiet">A click picks</span>
       <button id="byGroup" aria-pressed="true">A group</button>
@@ -138,6 +142,7 @@
         <button id="yes" class="yes" aria-pressed="false">Damage</button>
         <button id="no" class="no" aria-pressed="false">Not damage</button>
       </div>
+      <button id="spots" class="yes" style="width:100%;margin-top:8px" aria-pressed="false" hidden>Still painted: repair only the spots</button>
       <div class="row" style="margin-top:8px">
         <button id="checkBack">Back</button>
         <button id="checkSkip">Skip</button>
@@ -162,7 +167,7 @@
         <button id="hideColours" aria-pressed="false">Hide colours</button>
         <button id="undoCheck">Undo shape</button>
       </div>
-      <p class="quiet" style="margin-top:10px">Keys: Y damage, N not damage, S skip, B back, H hide colours, Z undo shape.</p>
+      <p class="quiet" style="margin-top:10px">Keys: Y damage, N not damage, P still painted, S skip, B back, H hide colours, Z undo shape.</p>
     </div>
     <p id="checkEnd" class="quiet" hidden></p>
     <button id="stopCheck" style="width:100%;margin-top:14px"></button>
@@ -268,6 +273,8 @@ let held = null;  // on the pieces of a large mark that nobody has said yes to: 
 // its own suggestions would make it ever more sure of itself.
 let ownAnswers = new Set(), chances = {}, suggestFrom = 0, reviewed = 0, asking = 0;
 let check = null;  // while checking marks one by one: the list, where we are in it, and how it is shown
+// Large marks that may be bare, or may be paint with small spots missing. The app can't tell, so a person says which.
+let bare = new Set(), painted = new Set();
 let groups = [], groupOf = [], byGroup = true, shownGroup = null;
 // What a person approved with an outline. `repair` says how to repair one, and "fill" (repaint all of it) is the only way so far.
 let areas = [], areaMap = null, nextArea = 1, pending = null, leaveOut = false, outlining = false, clicked = 0;
@@ -368,7 +375,7 @@ addEventListener("drop", event => {
 async function loadMarks(name) {
   const info = await (await get("/marks?level=" + name)).json();
   const map = (await pixels("/map?level=" + name)).data;
-  [W, H] = info.size; level = name; heldBack = info.held_back; approved = new Set(); rejected = new Set(); ownAnswers = new Set(); chances = {}; removed = new Uint8Array(W * H); held = new Uint8Array(W * H); history = []; hovered = 0;
+  [W, H] = info.size; level = name; heldBack = info.held_back; approved = new Set(); rejected = new Set(); bare = new Set(); painted = new Set(); ownAnswers = new Set(); chances = {}; removed = new Uint8Array(W * H); held = new Uint8Array(W * H); history = []; hovered = 0;
   marks = info.marks; byId = []; for (const m of marks) byId[m.id] = m;
   groups = info.groups; groupOf = []; shownGroup = null; for (const g of groups) for (const id of g.marks) groupOf[id] = g;
   ids = new Int32Array(W * H);
@@ -385,16 +392,17 @@ for (const name of ["careful", "thorough"]) $(name).onclick = () => {
 
 function toggleMarks(list) {
   const every = list.every(id => approved.has(id));
-  for (const id of list) { every ? approved.delete(id) : approved.add(id); rejected.delete(id); every ? ownAnswers.delete(id) : ownAnswers.add(id); }
+  for (const id of list) { bare.delete(id); painted.delete(id); every ? approved.delete(id) : approved.add(id); rejected.delete(id); every ? ownAnswers.delete(id) : ownAnswers.add(id); }
   release(list);
   changed();
 }
 async function askSuggestions() {
-  const turn = ++asking, mine = set => [...set].filter(id => ownAnswers.has(id));
+  const turn = ++asking, mine = set => [...set].filter(id => ownAnswers.has(id) && !painted.has(id));
   const found = await (await get("/suggest", { method: "POST", body: JSON.stringify({ level, approved: mine(approved), rejected: mine(rejected) }) })).json();
   if (turn === asking) { chances = found.chances; suggestFrom = found.suggest; reviewed = found.reviewed; }
 }
 const unanswered = () => marks.filter(m => !approved.has(m.id) && !rejected.has(m.id));
+const toAsk = () => marks.filter(m => m.ask && approved.has(m.id) && !bare.has(m.id) && !painted.has(m.id));
 const likely = () => unanswered().filter(m => chances[m.id] >= suggestFrom);
 async function showLearned() {
   const { paintings, saved, test } = await (await get("/learned")).json();
@@ -480,6 +488,11 @@ function refresh() {
     $("kinds").querySelectorAll(`[data-kind=${kind}] .item button`)[n]?.focus();
   }
   refreshAreas(ready); refreshSuggestions(ready);
+  const open = toAsk().length, large = marks.filter(m => m.ask).length;
+  $("bareBox").hidden = !large;
+  $("bareText").textContent = `${plural(large, "large mark")} may still have most of ${large === 1 ? "its" : "their"} paint. The app can’t tell bare wood from worn paint, so please look. `
+    + (open ? `${open} of those you approved ${open === 1 ? "needs" : "need"} an answer before the repair.` : painted.size ? `${painted.size} will only have small spots repaired.` : "");
+  $("bareStart").disabled = !ready;
   for (const id of ["hairStart", "faceStart", "versionsFile", "look", "count", "kind", ...HAIR_TOOLS]) $(id).disabled = !ready;
   $("faceBox").hidden = !lostFace.length || !!versions || !$("hairForm").hidden || hairMap.some(v => v);
   $("saveNotebook").disabled = !ready || ($("kind").value === "hair" && !$("look").value.trim()) || !hairMap.some(v => v & 1);
@@ -624,7 +637,7 @@ function draw() {
     const here = now?.has(ids[i]) && inPart(i), m = removed[i] ? undefined : byId[ids[i]];
     let colour = null, solid = 0;
     if (added[i] || areaMap[i]) { colour = [192, 139, 255]; solid = 190; }
-    else if (m) { colour = KINDS[m.kind].colour; solid = approved.has(m.id) && !held[i] ? 215 : rejected.has(m.id) ? 0 : chances[m.id] < suggestFrom ? 50 : 95; if (lit.has(m.id)) solid = Math.min(255, solid + 70); }
+    else if (m) { colour = KINDS[m.kind].colour; solid = approved.has(m.id) && !held[i] ? painted.has(m.id) ? 130 : 215 : rejected.has(m.id) ? 0 : chances[m.id] < suggestFrom ? 50 : 95; if (lit.has(m.id)) solid = Math.min(255, solid + 70); }
     if (now && m && !(added[i] || areaMap[i])) solid = !here ? 30 : rim(i, now) ? 255 : 70;
     else if (now && added[i]) solid = added[i - 1] && added[i + 1] && added[i - W] && added[i + W] ? 70 : 255;
     if (hairMap[i]) { colour = hairMap[i] & 2 ? [255, 138, 43] : [110, 110, 255]; solid = 150; }
@@ -774,11 +787,14 @@ function around(g) {
   return [Math.min(...found.map(b => b[0])), Math.min(...found.map(b => b[1])), Math.max(...found.map(b => b[2])), Math.max(...found.map(b => b[3]))];
 }
 const rim = (i, now) => [i - 1, i + 1, i - W, i + W].some(j => removed[j] || !now.has(ids[j]));
-$("startCheck").onclick = () => {
-  const list = groups.filter(g => areaOf(g.marks)).sort((a, b) => answered(a) - answered(b) || areaOf(b.marks) - areaOf(a.marks));
+$("startCheck").onclick = () => startCheck(groups);
+$("bareStart").onclick = () => startCheck(groups.filter(g => asks(g)));
+function startCheck(some) {
+  const list = some.filter(g => areaOf(g.marks)).sort((a, b) => answered(a) - answered(b) || areaOf(b.marks) - areaOf(a.marks));
   check = { list, at: 0, zoom: 1, bare: false, close: false };
   dropOutline(); setTool("check"); goTo(0);
-};
+}
+const asks = g => !g.part && byId[g.marks[0]].ask;
 $("stopCheck").onclick = stopCheck;
 function stopCheck() {
   check = null; $("close").removeAttribute("src"); setTool("pick"); fit();
@@ -792,9 +808,11 @@ function goTo(n) {
   Object.assign(check, { at: Math.max(0, n), zoom: 1, bare: false, close: false });
   tool = "check"; fit(); refresh();
 }
-function answer(yes) {
+function answer(yes, onlySpots = false) {
   const g = check?.list[check.at];
   if (!g || busy) return;
+  // A piece of a mark that gets a yes is repaired whole. A no for one piece says nothing about the others.
+  for (const id of g.marks) { if (!g.part) bare.delete(id); painted.delete(id); if (yes) (onlySpots ? painted : bare).add(id); }
   if (g.part) {
     // One mark in many pieces: only the pieces that got a yes are repaired.
     g.said = yes;
@@ -838,8 +856,13 @@ function refreshCheck(ready) {
     return;
   }
   $("checkName").textContent = `${KINDS[g.kind].name}, ${g.place}` + (g.part ? ", one piece" : g.marks.length > 1 ? `, ${plural(g.marks.length, "mark")}` : "");
-  $("checkNote").textContent = g.kind === "might_be_painted" ? "This looks like something the artist painted. Look closely." : byId[g.marks[0]].note;
-  $("yes").setAttribute("aria-pressed", saidYes(g));
+  $("checkNote").textContent = g.kind === "might_be_painted" ? "This looks like something the artist painted. Look closely."
+    : asks(g) ? "Is the paint gone here, down to bare wood or canvas? Or is it still painted, with small spots missing? Hide the colours to look." : byId[g.marks[0]].note;
+  const spots = g.marks.every(id => painted.has(id)), unsure = toAsk().some(m => g.marks.includes(m.id));
+  $("yes").textContent = asks(g) ? "Bare: repair all" : "Damage";
+  $("spots").hidden = !asks(g);
+  $("spots").setAttribute("aria-pressed", spots);
+  $("yes").setAttribute("aria-pressed", saidYes(g) && !(asks(g) && (spots || unsure)));
   $("no").setAttribute("aria-pressed", saidNo(g));
   $("checkBack").disabled ||= at === 0;
   $("split").hidden = g.marks.length === 1 && !isLarge(g);
@@ -851,6 +874,7 @@ function refreshCheck(ready) {
 }
 $("yes").onclick = () => answer(true);
 $("no").onclick = () => answer(false);
+$("spots").onclick = () => answer(true, true);
 $("checkBack").onclick = () => goTo(check.at - 1);
 $("checkSkip").onclick = () => goTo(check.at + 1);
 $("split").onclick = () => {
@@ -871,15 +895,23 @@ $("further").onclick = () => { check.zoom = Math.max(0.1, check.zoom / 1.6); fit
 $("hideColours").onclick = () => { check.bare = !check.bare; refresh(); };
 addEventListener("keydown", event => {
   if (!check || busy || event.ctrlKey && event.key !== "z" || event.metaKey && event.key !== "z" || event.altKey || event.target.matches("input[type=text], select")) return;
-  const button = { y: "yes", n: "no", s: "checkSkip", b: "checkBack", h: "hideColours", z: "undoCheck", Escape: "stopCheck" }[event.key.length === 1 ? event.key.toLowerCase() : event.key];
-  if (!button || $("checkOne").hidden && button !== "stopCheck") return;
+  const button = { y: "yes", n: "no", p: "spots", s: "checkSkip", b: "checkBack", h: "hideColours", z: "undoCheck", Escape: "stopCheck" }[event.key.length === 1 ? event.key.toLowerCase() : event.key];
+  if (!button || $(button).hidden || $("checkOne").hidden && button !== "stopCheck") return;
   event.preventDefault(); $(button).click();
 });
 
-$("repair").onclick = () => work(async () => {
+$("repair").onclick = () => {
+  if (busy) return;
+  const open = new Set(toAsk().map(m => m.id));
+  if (!open.size) return repair();
+  if (check) stopCheck();
+  startCheck(groups.filter(g => open.has(g.marks[0])));
+  say(`First say if the paint is gone in ${plural(open.size, "large mark")}. Then press Repair again.`);
+};
+const repair = () => work(async () => {
   if (check) stopCheck();
   const chosen = marks.filter(m => approved.has(m.id)).map(m => m.id);
-  await get("/repair", { method: "POST", body: JSON.stringify({ level, approved: chosen, added: toRuns(added, 1), removed: toRuns(removed.map((v, i) => v || held[i] && !added[i] ? 1 : 0), 1), rejected: [...rejected], clicked: [...ownAnswers], unsure: toRuns(held, 1), learn: $("learn").checked && !$("learn").disabled, areas: areas.map(({ runs, repair }) => ({ runs, repair })), amount: +$("amount").value }) });
+  await get("/repair", { method: "POST", body: JSON.stringify({ level, approved: chosen, painted: [...painted], added: toRuns(added, 1), removed: toRuns(removed.map((v, i) => v || held[i] && !added[i] ? 1 : 0), 1), rejected: [...rejected], clicked: [...ownAnswers], unsure: toRuns(held, 1), learn: $("learn").checked && !$("learn").disabled, areas: areas.map(({ runs, repair }) => ({ runs, repair })), amount: +$("amount").value }) });
   await finish();
   hasRepair = true;
   lostFace = (await (await get("/missing-face")).json()).runs;

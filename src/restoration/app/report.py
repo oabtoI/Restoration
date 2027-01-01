@@ -70,6 +70,7 @@ class Decision:
     repair: Repair
     left_out: np.ndarray | None = None  # True where a person trimmed a mark
     rebuild: Rebuild | None = None
+    sound: np.ndarray | None = None  # True on paint a person said is still there, in large marks
 
 
 def shares(repair: Repair) -> dict[str, float]:
@@ -162,6 +163,8 @@ def _marks(photo: np.ndarray, decision: Decision) -> bytes:
     if decision.left_out is not None:
         trimmed = shrink_map(decision.left_out.astype(np.int32)) > 0
         where = np.where(trimmed, 0, where)
+    if decision.sound is not None:
+        where = np.where(shrink_map(decision.sound.astype(np.int32)) > 0, 0, where)
     by_hand = shrink_map(decision.by_hand.astype(np.int32)) > 0
     colour, share = colours[where], solid[where]
     colour[by_hand], share[by_hand] = OTHER_COLOUR, 0.85
@@ -271,6 +274,7 @@ def _decisions(decision: Decision) -> str:
         rows.append([_kind(kind)[0], str(len(marks)), str(yes), str(len(marks) - yes)])
     by_hand = decision.by_hand.mean()
     trimmed = 0 if decision.left_out is None else decision.left_out.mean()
+    sound = 0 if decision.sound is None else decision.sound.mean()
     shown = [_kind(kind) for kind in dict.fromkeys(m.kind for m in decision.marks.marks)]
     if by_hand:
         shown.append(("Added by hand", OTHER_COLOUR))
@@ -288,6 +292,12 @@ def _decisions(decision: Decision) -> str:
         + (
             f"<p>Trimmed from the marks by hand: {percent(trimmed)} of the photo.</p>"
             if trimmed
+            else ""
+        )
+        + (
+            f"<p>Left alone inside large marks: {percent(sound)} of the photo. The person said "
+            "the paint there is not gone, so only small spots were repaired.</p>"
+            if sound
             else ""
         )
     )

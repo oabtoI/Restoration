@@ -1,3 +1,6 @@
+import sys
+import types
+
 import numpy as np
 import pytest
 
@@ -70,3 +73,28 @@ def test_the_model_is_only_shown_patches_with_real_paint():
     assert not seen[1:3, 2:4].any()
     assert seen.sum() == 24 - 4
     assert painter._seen(np.ones((64, 96), bool), 4, 6).all()  # nothing left to go by
+
+
+def test_sentences_are_read_with_the_language_model_loaded_once(monkeypatch):
+    diffusers = types.ModuleType("diffusers")
+    loads = []
+
+    class Reader:
+        @classmethod
+        def from_pretrained(cls, **_):
+            loads.append(1)
+            return cls()
+
+        def to(self, device):
+            return self
+
+        def encode_prompt(self, prompt):
+            return (torch.full((1, 2), float(len(prompt))),)
+
+    diffusers.Flux2KleinInpaintPipeline = Reader
+    monkeypatch.setitem(sys.modules, "diffusers", diffusers)
+    monkeypatch.setattr(painter, "_already_read", {})
+    painter.read_ahead(["a", "bb", "a"])
+    assert painter._read("bb")[0, 0] == 2 and len(loads) == 1
+    painter._read("ccc")
+    assert len(loads) == 2

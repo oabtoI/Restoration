@@ -20,6 +20,7 @@ from restoration.detector.specks import SpeckNet, find_specks
 from restoration.detector.train import predict
 from restoration.haze.model import HazeNet, guess_haze
 from restoration.repair.restore import EDGE, Haze
+from restoration.second_look.flecks import LARGE, Spots, find_spots, worth_asking
 from restoration.second_look.lines import narrow, slanted
 from restoration.second_look.model import Trees, load_trees, might_be_painted
 from restoration.varnish.colour import NO_VARNISH, Varnish
@@ -54,6 +55,7 @@ class Mark:
     box: tuple[int, int, int, int]  # left, top, width, height
     area: int
     note: str = ""  # why this is suggested, in words for the person
+    ask: bool = False  # a large area that may be bare, or may be paint with small spots missing
 
 
 @dataclass(frozen=True)
@@ -80,6 +82,17 @@ class Marks:
         if layer is None:
             return np.zeros(self.map.shape, bool)
         return np.isin(layer, [m.id for m in self.marks if m.id in approved and m.kind == kind])
+
+    def still_painted(self, painted: set[int], spots: Spots) -> np.ndarray:
+        """True on the sound paint in areas where a person said that only small spots are lost."""
+        every, kept = np.zeros(self.map.shape, bool), np.zeros(self.map.shape, bool)
+        cracks = np.isin(self.map, [m.id for m in self.marks if m.kind == "thin_lines"])
+        for mark in self.marks:
+            if mark.ask and mark.id in painted:
+                area = self.map == mark.id
+                every |= area | (cracks & spots.near(area))
+                kept |= spots.inside(area, cracks)
+        return every & ~kept
 
     def background(self) -> np.ndarray:
         """True where the map shows a faded patch or worn paint, with no other mark on top."""
@@ -164,6 +177,8 @@ def analyse(image: np.ndarray, models: Models | None = None, say=lambda text: No
             level: look_again(marks, image, scores, models.trees["careful" if held_back else level])
             for level, marks in levels.items()
         }
+    spots = find_spots(image)
+    levels = {level: ask_if_bare(marks, spots) for level, marks in levels.items()}
     described = {
         level: describe(image, marks.map, marks.marks, scores) for level, marks in levels.items()
     }
@@ -242,6 +257,18 @@ def look_again(
         for n in np.flatnonzero(asked)
     ]
     return Marks(_with_boxes(marks, where), where)
+
+
+def ask_if_bare(found: Marks, spots: Spots) -> Marks:
+    """Flag the large areas of missing paint that may only have small spots missing."""
+    size = found.map.size
+    marks = [
+        replace(m, ask=worth_asking(spots, found.map == m.id))
+        if m.kind == "missing_paint" and m.area >= LARGE * size
+        else m
+        for m in found.marks
+    ]
+    return replace(found, marks=marks)
 
 
 def add_faded(found: Marks, strength: np.ndarray, cutoff: float) -> Marks:
