@@ -146,4 +146,23 @@ def test_damaged_and_older_files_are_skipped(tmp_path):
     (tmp_path / "broken.npz").write_bytes(b"not a file numpy can read")
     (tmp_path / "cut short.npz").write_bytes(b"PK\x03\x04 and nothing else")
     np.savez(tmp_path / "older.npz", names=np.array(NAMES))
+    (tmp_path / "empty.npz").write_bytes(b"")
+    (tmp_path / "stopped halfway.part").write_bytes(b"a copy of a photo")
     assert reviews.read_reviews(tmp_path) == []
+    # They can hold a copy of a photo all the same, so they are forgotten too.
+    assert len(reviews.saved_files(tmp_path)) == 5
+    reviews.forget_reviews(tmp_path)
+    assert not list(tmp_path.iterdir())
+
+
+def test_nothing_is_saved_if_the_list_of_test_paintings_is_missing(tmp_path, monkeypatch):
+    monkeypatch.setattr(reviews, "TEST_LIST", tmp_path / "not here.json")
+    assert reviews.is_test_painting("a" * 64)
+
+
+def test_a_mark_that_was_trimmed_away_is_not_a_weak_no():
+    taste, (features, _) = starting_taste(), some_marks(4)
+    with_it = review(features, [YES, NO, YES, reviews.NEITHER])
+    without = review(features[:3], [YES, NO, YES])
+    learned = [reviews.learn_from(taste, [r]).weights for r in (with_it, without)]
+    assert np.allclose(*learned)

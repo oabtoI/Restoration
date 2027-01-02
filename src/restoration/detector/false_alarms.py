@@ -17,25 +17,15 @@ import numpy as np
 import torch
 
 from restoration.baselines.evaluate import BINS, score_painting
-from restoration.detector.healthy import LIST_PATH, donor_fold, read_healthy
-from restoration.detector.model import NETWORKS
-from restoration.detector.train import RUNS_DIR, predict
+from restoration.detector.healthy import LIST_PATH, donors_of, read_healthy
+from restoration.detector.train import RUNS_DIR, load_run, predict
 from restoration.labels import BACKGROUND
 from restoration.metrics import paired_bootstrap
-from restoration.splits import SPLIT_PATH
+from restoration.splits import SPLIT_PATH, series_of
 
 RESULTS_PATH = Path("results/false_alarms.json")
 OUTPUT = "missing_paint"
 ALLOWED = 0.003  # the careful cut-off may flag this share of the healthy paintings kept for it
-
-
-def load_run(run: str, network: str = "detail_net") -> list[torch.nn.Module]:
-    models = []
-    for path in sorted((RUNS_DIR / run).glob("fold*.pt")):
-        model = NETWORKS[network]()
-        model.load_state_dict(torch.load(path))
-        models.append(model.eval())
-    return models
 
 
 def careful_cutoff(model: torch.nn.Module, usual: float) -> float:
@@ -58,8 +48,9 @@ def grade_run(run: str) -> dict:
         "careful": [careful_cutoff(*pair) for pair in zip(models, usual, strict=True)],
     }
     rows = {setting: {"flagged": [], "found": [], "overlap": []} for setting in cutoffs}
-    for position, number in enumerate(json.loads(LIST_PATH.read_text())["test"]):
-        fold = donor_fold("test", position)
+    folds = json.loads(SPLIT_PATH.read_text())["folds"]
+    for number in json.loads(LIST_PATH.read_text())["test"]:
+        fold = folds.index(donors_of(number))
         clean, patched = (read_healthy(number, version) for version in (False, True))
         clean_scores = predict(models[fold], clean)[OUTPUT][clean.labels != BACKGROUND]
         patched_scores = predict(models[fold], patched)[OUTPUT]
@@ -76,7 +67,6 @@ def grade_run(run: str) -> dict:
                 float((covered[1:][holes] >= 0.5).mean()) if holes.any() else np.nan
             )
             row["overlap"].append(float((hit & truth).sum() / (hit | truth).sum()))
-    folds = json.loads(SPLIT_PATH.read_text())["folds"]
     for setting, cutoff in cutoffs.items():
         rows[setting]["cutoff_per_fold"] = [round(c, 3) for c in cutoff]
         rows[setting]["artefact_f1"] = []
@@ -102,17 +92,23 @@ def summary(rows: dict) -> dict:
     }
 
 
+def _change(before: list, after: list, series: list[int] | None) -> list[float]:
+    return [round(v, 4) for v in paired_bootstrap(before, after, series=series)]
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Measure false alarms on healthy paintings")
     parser.add_argument("runs", nargs="+")
     runs = parser.parse_args().runs
     rows = {run: grade_run(run) for run in runs}
     results = {run: {s: summary(r) for s, r in by.items()} for run, by in rows.items()}
+    folds = json.loads(SPLIT_PATH.read_text())["folds"]
+    series = series_of(i for ids in folds for i in ids)  # in the order of `artefact_f1`
     for run in runs[1:]:
         for setting in ("usual", "careful"):
             before, after = rows[runs[0]]["usual"], rows[run][setting]
             results[run][setting][f"change_from_{runs[0]}_usual"] = {
-                score: [round(v, 4) for v in paired_bootstrap(before[score], after[score])]
+                score: _change(before[score], after[score], series if "f1" in score else None)
                 for score in ("flagged", "found", "overlap", "artefact_f1")
             }
     RESULTS_PATH.write_text(json.dumps(results, indent=2) + "\n")

@@ -32,7 +32,7 @@ and compared the result with the real paint. All repairs were told where the cra
 It beats filling only the cracks by 8.8 (range 6.1 to 11.8). Its lead over filling the whole patch is 0.9
 (range 0.0 to 1.8), so that one is not certain. An error of 10 is still easy to see side by side.
 
-On all 123 test paintings:
+On all 123 test paintings, 3 of them by artists it did see under another name:
 
 | Setting | Haze found | Clean paintings with a false alarm |
 | --- | --- | --- |

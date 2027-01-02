@@ -105,6 +105,7 @@ def recolour(
     share = share * trust
     too_pale = np.maximum(0, broad[..., 0] - light)
     result[..., 0] -= too_pale * share * 0.85
+    borrowed = share * (too_pale > 0) > 0.01  # a guess, even where a clash below stops the colour
     # Only add colour where the paint has less than it should. Lips and jewels are left alone.
     has, wanted = (np.hypot(c[..., 0], c[..., 1]) for c in (broad[..., 1:], colour))
     turned = np.hypot(*np.moveaxis(broad[..., 1:] - colour, -1, 0))
@@ -121,7 +122,7 @@ def recolour(
     result[..., 1:] += (colour - broad[..., 1:]) * tint[..., None]
     rgb = cv2.cvtColor(result.astype(np.float32), cv2.COLOR_LAB2RGB)
     rgb = (rgb * 255).clip(0, 255).round().astype(np.uint8)
-    borrowed = share * np.maximum(tint > 0, too_pale > 0) > 0.01
+    borrowed |= share * (tint > 0) > 0.01
     how = np.where(borrowed, How.WORN_RECOLOURED, How.WORN_CALMED)
     return recorded(image, rgb, np.where(where, how, How.UNTOUCHED))
 

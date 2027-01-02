@@ -136,3 +136,18 @@ def test_the_hairline_keeps_the_step_from_dark_hair_to_pale_skin():
     strip = box((200, 200), 80, 120, 20, 180)
     same = soften(Rebuilt(photo, strip), strip, lambda image, *rest: image).picture
     assert same[90, 100, 0] < 45 and same[110, 100, 0] > 185
+
+
+def test_a_tiny_mark_on_a_big_photo_still_reaches_the_model():
+    photo = noisy((1200, 1200))
+    mask = np.zeros(photo.shape[:2], bool)
+    mask[100:1100, 100] = mask[100, 100:1100] = mask[901, 733] = True
+    seen = []
+
+    def painter(image, small, sentence, reference, seed):
+        seen.append(small)
+        return image
+
+    rebuild(photo, mask, ~mask, "hair", painter, side=256)
+    rows, cols = np.nonzero(seen[0])
+    assert ((rows > 100) & (cols > 100)).any()  # the single pixel

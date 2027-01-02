@@ -3,7 +3,8 @@
     python -m restoration.varnish.paintings            # download them, about 3 GB, saved small
     python -m restoration.varnish.paintings --choose   # only to rebuild the list
 
-Every artist is in one group only, so the model is tested on artists it never saw.
+Every artist is meant to be in one group only, so that the model is tested on artists it never saw.
+See `one_name` for the few that slipped through.
 """
 
 import argparse
@@ -23,6 +24,7 @@ from huggingface_hub import hf_hub_download
 from PIL import Image, ImageCms
 
 from restoration.marking.crops import IMAGE_URL, read_crops
+from restoration.saved import whole_file
 from restoration.varnish.colour import to_lab
 
 LIST_PATH = Path("splits/varnish_paintings.json")
@@ -55,9 +57,11 @@ def choose_paintings(seed: int = 0) -> dict[str, list[dict]]:
             row["object_name"] or ""
         ):
             continue
+        if "|" in artist:  # made by several people, who could end up in different groups
+            continue
         if artist in ("", "nan") or row["object_id"] in already_used:
             continue
-        works = by_artist.setdefault(artist, [])
+        works = by_artist.setdefault(one_name(artist), [])
         if len(works) < PER_ARTIST:
             works.append({key: row[key] for key in ("object_id", "artist", "title", "object_date")})
     artists = iter(rng.permutation(sorted(by_artist)))
@@ -67,6 +71,15 @@ def choose_paintings(seed: int = 0) -> dict[str, list[dict]]:
         while len(groups[group]) < wanted:
             groups[group] += by_artist[next(artists)]
     return groups
+
+
+def one_name(artist: str) -> str:
+    """ "Botticelli" and "Botticelli (Alessandro di Mariano Filipepi)" are one person.
+
+    The list in use was made before this, and with paintings by several people. So six artists in
+    it are both in training and in a test.
+    """
+    return re.sub(r" \([^)]*\)$", "", artist.strip())
 
 
 def read_groups() -> dict[str, list[dict]]:
@@ -93,15 +106,16 @@ def save_small(object_id: int) -> bool:
     photo = photo.convert("RGB")
     photo.thumbnail((LONGEST_SIDE, LONGEST_SIDE), Image.Resampling.LANCZOS)
     if profile:
-        source = ImageCms.ImageCmsProfile(io.BytesIO(profile))
-        photo = ImageCms.profileToProfile(photo, source, ImageCms.createProfile("sRGB"))
+        try:
+            source = ImageCms.ImageCmsProfile(io.BytesIO(profile))
+            photo = ImageCms.profileToProfile(photo, source, ImageCms.createProfile("sRGB"))
+        except (ImageCms.PyCMSError, OSError):
+            pass  # a broken or non-RGB profile: use the colours as they are
     width, height = photo.size
     across, down = round(width * EDGE), round(height * EDGE)
     photo = photo.crop((across, down, width - across, height - down))
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_suffix(".tmp")
-    photo.save(temporary, format="PNG")
-    temporary.replace(path)
+    with whole_file(path) as file:
+        photo.save(file, format="PNG")
     return True
 
 

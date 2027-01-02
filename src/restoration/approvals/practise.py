@@ -18,10 +18,14 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from restoration.app import analyse
 from restoration.app.analyse import LEVELS, WEIGHTS_DIR, separate_marks
+from restoration.approvals import describe as describing
 from restoration.approvals.describe import describe
 from restoration.approvals.learn import Taste, first_taste, save_taste
 from restoration.labels import BACKGROUND, group_mask
+from restoration.saved import check_made_from, whole_file
+from restoration.second_look import lines
 from restoration.second_look.lines import narrow
 from restoration.second_look.train import MAPS, grown
 from restoration.splits import SPLIT_PATH
@@ -62,11 +66,8 @@ def lessons(path: Path) -> dict[str, np.ndarray]:
             for name, mask in answers.items():
                 on = np.bincount(where[mask], minlength=len(area))
                 result[f"{level}_{name}"] = on[ids] / area[ids]
-        LESSONS.mkdir(parents=True, exist_ok=True)
-        unfinished = kept.with_suffix(".part")
-        with unfinished.open("wb") as file:
+        with whole_file(kept) as file:
             np.savez(file, **result)
-        unfinished.rename(kept)
     with np.load(kept) as saved:
         return dict(saved)
 
@@ -180,6 +181,10 @@ def main() -> None:
     paths = sorted(MAPS.glob("*.npz"))
     folds = json.loads(SPLIT_PATH.read_text())["folds"]
     fold = np.array([next(n for n, ids in enumerate(folds) if p.stem in ids) for p in paths])
+    made_from = MAPS.with_name(MAPS.name + ".made-from.json")
+    check_made_from(
+        LESSONS, WEIGHTS_DIR / "cutoffs.json", made_from, Path(__file__), analyse, describing, lines
+    )
     with Pool(args.workers) as pool:
         learned = pool.map(lessons, paths, chunksize=1)
         results = {"paintings": len(paths)}

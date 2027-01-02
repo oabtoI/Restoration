@@ -30,6 +30,8 @@ import certifi
 import cv2
 import numpy as np
 
+from restoration.saved import whole_file
+
 LIST_PATH = Path("splits/real_damage.json")
 PHOTOS_DIR = Path("data/real_damage")
 OUTPUT_DIR = Path("outputs/real_damage")
@@ -136,13 +138,19 @@ def test_one(
     folder.mkdir(parents=True, exist_ok=True)
     session, kept = Session(), folder / f"analysis-{app_version()}.pickle"
     started = time.time()
-    if kept.exists():  # made by this program, for the same version of the app
+    if kept.exists():  # made by this program, for exactly the same version of the app
         session.photo, session.analysis = pickle.loads(kept.read_bytes())
     else:
         open_photo(session, download(painting))
-        kept.write_bytes(pickle.dumps((session.photo, session.analysis)))
+        with whole_file(kept) as file:
+            pickle.dump((session.photo, session.analysis), file)
         save(folder / "before.jpg", session.photo)
-    result = {"id": painting["id"], "size": session.photo.shape[1::-1], "levels": {}}
+    result = {
+        "app": app_version(),
+        "id": painting["id"],
+        "size": session.photo.shape[1::-1],
+        "levels": {},
+    }
     result["seconds_to_look"] = round(time.time() - started)
     leave = zone_mask(painting.get("leave", []), session.photo.shape[:2])
     for level in levels:
@@ -183,10 +191,23 @@ def repaired_picture(session) -> np.ndarray:
 
 
 def app_version() -> str:
-    found = subprocess.run(
-        ["git", "describe", "--always", "--dirty", "--exclude", "*"], capture_output=True, text=True
-    )
-    return found.stdout.strip() or "unknown"
+    """The commit, and a code for any changes to tracked files since."""
+    version = _git("describe", "--always", "--exclude", "*").decode().strip() or "unknown"
+    changes = _git("diff", "HEAD", "--binary")
+    return f"{version}-{hashlib.sha256(changes).hexdigest()[:8]}" if changes else version
+
+
+def _git(*words: str) -> bytes:
+    return subprocess.run(["git", *words], capture_output=True).stdout
+
+
+def summarise(folder: Path, version: str) -> dict:
+    """The results in a folder that this version of the app made, in one or several runs."""
+    found = [json.loads(p.read_text()) for p in sorted(folder.glob("*/result.json"))]
+    done = [r for r in found if r.get("app") == version]
+    if len(done) < len(found):
+        print(f"Left out {len(found) - len(done)} results from other versions of the app")
+    return {"app": version, "paintings": done}
 
 
 def main() -> None:
@@ -215,8 +236,7 @@ def main() -> None:
     with ProcessPoolExecutor(args.workers) as pool:
         list(pool.map(job, paintings))
     if not args.look:
-        done = [json.loads(p.read_text()) for p in sorted(folder.glob("*/result.json"))]
-        summary = {"app": app_version(), "paintings": done}
+        summary = summarise(folder, app_version())
         (folder / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
         print(f"Saved in {folder}")
 

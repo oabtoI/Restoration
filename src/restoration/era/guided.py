@@ -16,7 +16,6 @@ If `both` isn't better than `plain`, showing another painting isn't worth buildi
 
 import argparse
 import json
-import shutil
 import time
 from pathlib import Path
 
@@ -28,6 +27,7 @@ from restoration.era.dates import middle, years_apart
 from restoration.marking.crops import load_painting
 from restoration.repair.evaluate import roughness
 from restoration.repair.fill import fill
+from restoration.saved import whole_file
 from restoration.style.choose import find_faces
 from restoration.style.holes import SENTENCE, fill_holes
 from restoration.style.rebuild import MATCH, REFERENCE_SIDE
@@ -181,7 +181,8 @@ def paint_all(folder: Path, painter, plan: dict, shard=0, shards=1, minutes=1e9,
                 # Two ways often pick the same painting, and would paint the same fill.
                 twin = folder / f"{number}-{same_as(way, entry)}-{seed}.png"
                 if twin.exists():
-                    shutil.copyfile(twin, path)
+                    with whole_file(path) as file:
+                        file.write(twin.read_bytes())
                     continue
                 if time.time() > end:
                     print("Out of time, stopping here", flush=True)
@@ -196,7 +197,8 @@ def paint_all(folder: Path, painter, plan: dict, shard=0, shards=1, minutes=1e9,
                 done = fill_holes(
                     real, lost, first, help_with, sentence=words, seed=seed, view=everything
                 )
-                Image.fromarray(done.picture).save(path)
+                with whole_file(path) as file:
+                    Image.fromarray(done.picture).save(file, "PNG")
                 print(path.name, round(time.time() - started), "s", flush=True)
 
 

@@ -14,7 +14,7 @@ import cv2
 import numpy as np
 from PIL import Image
 
-from restoration.style.rebuild import MULTIPLE, Painter, Rebuilt, _resize, save, window
+from restoration.style.rebuild import MULTIPLE, Painter, Rebuilt, _resize, fit, save, window
 
 HAIRLINE = (
     "An old oil portrait on canvas. The hair, {colour}, is brushed back from the forehead and "
@@ -47,7 +47,7 @@ def soften(
     small, small_strip = _resize(picture[view], strip[view], side)
     painted = painter(small, small_strip, HAIRLINE.format(colour=colour), None, seed)
     height, width = strip[view].shape
-    painted = cv2.resize(painted, (width, height), interpolation=cv2.INTER_AREA)
+    painted = fit(painted, (width, height))
     whole = picture.copy()
     whole[view] = painted
     result = fade_in(picture, strip, whole, max(strip.shape))

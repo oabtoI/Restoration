@@ -1,3 +1,6 @@
+import http.client
+import io
+import itertools
 import threading
 import urllib.error
 import urllib.request
@@ -9,7 +12,7 @@ import pytest
 from PIL import Image
 
 from restoration.labels import damage_mask, group_mask, scored_mask
-from restoration.marking import crops
+from restoration.marking import crops, spots
 from restoration.marking.crops import DIRT, NOT_SURE, SPECK, STAIN, load_marks, save_marks
 from restoration.marking.server import Handler
 
@@ -110,3 +113,30 @@ def test_bad_requests_are_refused(crop, address, path, data, headers, status):
         urllib.request.urlopen(request)
     assert error.value.code == status
     assert load_marks(crop) is None
+
+
+def test_a_download_that_breaks_off_is_reported_and_not_kept(crop, address, monkeypatch):
+    class Broken(io.BytesIO):
+        def read(self, *_):
+            raise http.client.IncompleteRead(b"half")
+
+    real = urllib.request.urlopen
+    monkeypatch.setattr(
+        urllib.request,
+        "urlopen",
+        lambda url, **more: Broken() if "http://127" not in str(url) else real(url, **more),
+    )
+    with pytest.raises(urllib.error.HTTPError) as error:
+        real(f"{address}/image/{crop.id}")
+    assert error.value.code == 502
+    assert not list(crops.PAINTINGS_DIR.glob("*"))
+
+
+def test_marks_to_judge_are_never_too_close_together(crop, monkeypatch):
+    close = np.array([[300 + 9 * n, 300] for n in range(9)], float)
+    monkeypatch.setattr(spots, "load_crop", lambda area: np.zeros((1, 1, 3)))
+    monkeypatch.setattr(spots, "find_marks", lambda image: (close, np.zeros((0, 2))))
+    places = {(s.object_id, s.spot_x, s.spot_y) for s in spots.build_spots()}
+    assert len(places) > 30
+    for a, b in itertools.combinations(places, 2):
+        assert a[0] != b[0] or np.hypot(a[1] - b[1], a[2] - b[2]) >= spots.APART

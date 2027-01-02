@@ -11,9 +11,11 @@ It learns from Met paintings with made-up wear, so the true answer is always kno
 """
 
 import argparse
+import math
 import time
 from dataclasses import dataclass
 from functools import lru_cache
+from itertools import islice
 from pathlib import Path
 
 import cv2
@@ -22,13 +24,18 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
+from restoration.haze import colour as haze_colour
 from restoration.haze.colour import _noise
+from restoration.saved import check_made_from, whole_file
 from restoration.varnish.colour import to_lab
-from restoration.varnish.paintings import read_group
+from restoration.varnish.paintings import LIST_PATH, read_group
+from restoration.wear import colour as wear_colour
 from restoration.wear.colour import add_wear, random_wear, rub_through
 
 WEIGHTS = Path(__file__).parents[1] / "app" / "weights" / "recover.pt"
-PROGRESS = Path("outputs/recover-progress.pt")
+PROGRESS = Path("outputs/recover/progress.pt")
+RECIPE = Path(__file__), haze_colour, wear_colour, LIST_PATH
+WORKERS = 2
 SIDE = 256  # practice pictures
 LONGEST = 384  # the damaged part is looked at in this size
 SOFT = 1.5  # pixels. Finer detail than this isn't promised, because wear hides it
@@ -183,13 +190,17 @@ def loss(colours, doubt, answer, area) -> torch.Tensor:
 
 
 def train(steps: int, batch: int, seed: int = 0, resume: Path = PROGRESS) -> RecoverNet:
-    """Train, saving as it goes. If it stops, the same command goes on from there."""
+    """Train, saving as it goes. If it stops, the same command goes on from there.
+
+    Delete `resume` once the result is kept, or the next run has nothing left to do.
+    """
+    check_made_from(resume, *RECIPE, steps, batch, seed)
     torch.manual_seed(seed)
     cv2.setNumThreads(0)  # its threads would freeze the worker processes started below
     paintings = [image for n, image in read_group("train").items() if n not in RESERVED]
     checks = [image for n, image in read_group("choose").items() if n not in RESERVED]
     data = torch.utils.data.DataLoader(
-        _Practice(paintings, seed, steps * batch), batch_size=batch, num_workers=2, drop_last=True
+        _Practice(paintings, seed, 0), batch_size=batch, num_workers=WORKERS, drop_last=True
     )
     device = "cuda" if torch.cuda.is_available() else "cpu"
     model = RecoverNet().to(device, memory_format=torch.channels_last)
@@ -198,17 +209,16 @@ def train(steps: int, batch: int, seed: int = 0, resume: Path = PROGRESS) -> Rec
     done = 0
     if resume.exists():
         saved = torch.load(resume, map_location=device)
-        if saved["steps"] != steps:
-            raise ValueError(f"{resume} is from a run of {saved['steps']} steps. Move it first.")
         done = saved["done"]
         model.load_state_dict(saved["model"])
         steering.load_state_dict(saved["steering"])
         pace.load_state_dict(saved["pace"])
         data.dataset.seed = seed + done  # other examples than before
-        data.dataset.count = (steps - done) * batch
         print(f"Going on from step {done}", flush=True)
+    # Each worker fills whole batches by itself, so they make the same number, and enough together.
+    data.dataset.count = math.ceil((steps - done) / WORKERS) * WORKERS * batch
     started, recent = time.time(), []
-    for step, (seen, answer) in enumerate(data, done + 1):
+    for step, (seen, answer) in enumerate(islice(data, steps - done), done + 1):
         seen, answer = seen.to(device, memory_format=torch.channels_last), answer.to(device)
         with torch.autocast(device, torch.bfloat16):
             colours, doubt = model(seen)
@@ -229,8 +239,8 @@ def train(steps: int, batch: int, seed: int = 0, resume: Path = PROGRESS) -> Rec
             recent.clear()
             parts = {"model": model, "steering": steering, "pace": pace}
             states = {name: part.state_dict() for name, part in parts.items()}
-            resume.parent.mkdir(exist_ok=True)
-            torch.save(states | {"done": step, "steps": steps}, resume)
+            with whole_file(resume) as file:
+                torch.save(states | {"done": step}, file)
     return model
 
 
@@ -302,6 +312,7 @@ def main() -> None:
     given = parser.parse_args()
     model = train(given.steps, given.batch)
     torch.save({name: value.half() for name, value in model.state_dict().items()}, WEIGHTS)
+    PROGRESS.unlink(missing_ok=True)
 
 
 if __name__ == "__main__":

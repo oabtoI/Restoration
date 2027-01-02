@@ -65,14 +65,15 @@ So look at the faint marks too, above all on Thorough. All numbers are in `resul
 
 ## What is saved
 
-After *Repair*, with *Learn from my answers* ticked, one file for each photo goes in `data/approvals`. Git ignores
-that folder, and nothing is sent anywhere. *Forget what it learned* deletes the files. Each one holds:
+After *Repair*, with *Learn from my answers* ticked, one file for each photo goes in `data/approvals`, inside the
+project's own folder. Git ignores it, and nothing is sent anywhere. *Forget what it learned* deletes the files, and
+any that were only half written. Each one holds:
 
 | Name | What it is |
 | --- | --- |
 | `photo` | A JPEG copy, at most 2072 pixels on the longest side |
 | `where`, `ids`, `kinds` | The map of suggested marks, and what each one is |
-| `answers`, `clicked` | 1 for yes, 0 for no, -1 for no answer, and whether the person clicked it |
+| `answers`, `clicked` | 1 for yes, 0 for no, -1 for no answer, -2 for an approved mark that was then mostly trimmed away, which teaches nothing, and whether the person clicked it |
 | `final` | The exact area that was filled in, after all corrections by hand |
 | `unsure` | Pieces of an approved mark that got no answer. They are not in `final`, but nobody called them healthy |
 | `features`, `names` | The 26 numbers for each mark |

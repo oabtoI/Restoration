@@ -18,9 +18,11 @@ import numpy as np
 from scipy import ndimage
 
 from restoration.app.analyse import GROW, LEVELS, WEIGHTS_DIR, load_networks
+from restoration.saved import check_made_from
 from restoration.second_look.lines import STANDS_OUT, apart, narrow, slanted
 from restoration.second_look.model import KINDS, PAINTED, Trees, near
 from restoration.second_look.strokes import at_side, find_strokes
+from restoration.splits import SPLIT_PATH, series_of
 
 MAPS = Path("outputs/second_look")
 RESULTS = Path("results/second_look.json")
@@ -32,15 +34,18 @@ PARTS = 8
 
 def save_maps() -> None:
     """Search every labelled painting with the damage model that has not seen it."""
+    from restoration.baselines import unusualness
     from restoration.baselines.unusualness import load_model
     from restoration.data.artefact import load, read_index
+    from restoration.detector import prepare as prepare_module
     from restoration.detector.model import DetailNet
     from restoration.detector.prepare import prepare
     from restoration.detector.train import predict
 
     backbone, detectors = load_model(), load_networks("detector", DetailNet)
-    folds = json.loads(Path("splits/paintings_5fold.json").read_text())["folds"]
+    folds = json.loads(SPLIT_PATH.read_text())["folds"]
     records = {r.id: r for r in read_index()}
+    check_made_from(MAPS, WEIGHTS_DIR / "detector.pt", unusualness, prepare_module, SPLIT_PATH)
     MAPS.mkdir(parents=True, exist_ok=True)
     for fold, names in enumerate(folds):
         for name in names:
@@ -184,6 +189,11 @@ def outcome(job: tuple[Path, np.ndarray], cutoffs: dict[str, float]) -> dict[str
     }
 
 
+def share_out(names: list[str]) -> np.ndarray:
+    """Which of the PARTS each painting is in. Panels from one series always share a part."""
+    return np.array(series_of(names)) % PARTS
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Teach the second look")
     parser.add_argument("--workers", type=int, default=3)
@@ -192,13 +202,14 @@ def main() -> None:
     cutoffs = json.loads((WEIGHTS_DIR / "cutoffs.json").read_text())
     paths, saved, results = sorted(MAPS.glob("*.npz")), {}, {"paintings": 0}
     results["paintings"] = len(paths)
+    parts = share_out([path.stem for path in paths])
     with Pool(args.workers) as pool:
         for level in LEVELS:
             paintings = pool.map(partial(lessons, cutoffs=cutoffs[level]), paths, chunksize=1)
             likely = [None] * len(paths)
             for part in range(PARTS):  # judge each painting with a model that has not seen it
-                trees = as_trees(learn([p for n, p in enumerate(paintings) if n % PARTS != part]))
-                for n in range(part, len(paths), PARTS):
+                trees = as_trees(learn([p for n, p in enumerate(paintings) if parts[n] != part]))
+                for n in np.flatnonzero(parts == part):
                     likely[n] = np.where(
                         paintings[n]["use"], trees.damage(paintings[n]["features"]), 1
                     )

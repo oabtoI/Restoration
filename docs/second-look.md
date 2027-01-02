@@ -28,6 +28,9 @@ model that never saw it, and judged by a second look that never saw it either. A
 | Thorough, before | 10.9% | 88% |
 | Thorough, now | 9.6% | 87% |
 
+These numbers were made when panels of one series could be split between learning and judging. That changes them by
+at most 0.6 points. They will be made again the next time the second look is trained.
+
 The app asks about 1% of the marked area on Careful and 3% on Thorough. These numbers leave all of that unrepaired.
 
 "Visible" means labelled damage that is clearly lighter or darker than the paint around it. The labels are drawn

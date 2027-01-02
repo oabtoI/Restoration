@@ -4,18 +4,16 @@ import cv2
 import numpy as np
 import pytest
 
-from restoration.baselines.evaluate import BINS, tally, to_bins
-from restoration.baselines.unusualness import PATCH
-from restoration.detector.prepare import Prepared
-from restoration.labels import BACKGROUND
-from restoration.splits import SPLIT_PATH
-
 torch = pytest.importorskip("torch", reason="needs the extra packages: pip install -e '.[model]'")
 
+from restoration.baselines.evaluate import BINS, tally, to_bins  # noqa: E402
+from restoration.baselines.unusualness import PATCH  # noqa: E402
+from restoration.detector import healthy, train  # noqa: E402
 from restoration.detector.evaluate import choose_cutoff, sensitive_cutoff  # noqa: E402
 from restoration.detector.fake_specks import add_specks  # noqa: E402
 from restoration.detector.healthy import donor_fold, paste_damage  # noqa: E402
 from restoration.detector.model import FEATURES, NETWORKS, OUTPUTS, damage_loss  # noqa: E402
+from restoration.detector.prepare import Prepared  # noqa: E402
 from restoration.detector.train import (  # noqa: E402
     CROP,
     Crops,
@@ -25,6 +23,8 @@ from restoration.detector.train import (  # noqa: E402
     roles,
     targets,
 )
+from restoration.labels import BACKGROUND  # noqa: E402
+from restoration.splits import SPLIT_PATH  # noqa: E402
 
 ROWS, COLS = 21, 25
 
@@ -156,3 +156,31 @@ def test_the_sensitive_cutoff_accepts_more_false_alarms_to_miss_less():
     usual, sensitive = (f([table], "missing_paint") for f in (choose_cutoff, sensitive_cutoff))
     assert 100 < usual <= 400
     assert 0 < sensitive <= 100
+
+
+def test_a_run_remembers_its_network_and_refuses_another(tmp_path, monkeypatch):
+    monkeypatch.setattr(train, "RUNS_DIR", tmp_path)
+    train.describe_run(tmp_path / "mine", "patch_head", None)
+    model = NETWORKS["patch_head"]()
+    torch.save(model.state_dict(), tmp_path / "mine" / "fold0.pt")
+    assert [type(m) for m in train.load_run("mine")] == [type(model)]
+    with pytest.raises(ValueError, match="another kind"):
+        train.describe_run(tmp_path / "mine", "detail_net", None)
+    with pytest.raises(FileNotFoundError, match="no trained models"):
+        train.load_run("detail_net")
+    train.describe_run(tmp_path / "adapted", "patch_head", tmp_path / "studied.pt")
+    with pytest.raises(ValueError, match="another DINOv2"):
+        train.load_run("adapted")
+
+
+def test_copied_damage_is_only_trusted_if_its_donors_are_known(tmp_path, monkeypatch):
+    monkeypatch.setattr(healthy, "FOLDER", tmp_path)
+    monkeypatch.setattr(healthy, "read_healthy", lambda number, patched: (number, patched))
+    with pytest.raises(FileNotFoundError, match="may come from test paintings"):
+        healthy.healthy_for_training([0, 1, 2])
+    folds = json.loads(SPLIT_PATH.read_text())["folds"]
+    numbers = json.loads(healthy.LIST_PATH.read_text())["train"]
+    for number in numbers:  # as if the list had another order when these were made
+        healthy._donors_path(number).write_text(json.dumps(folds[3]))
+    assert not any(patched for _, patched in healthy.healthy_for_training([0, 1, 2]))
+    assert any(patched for _, patched in healthy.healthy_for_training([1, 2, 3]))

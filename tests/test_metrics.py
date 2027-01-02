@@ -76,3 +76,12 @@ def test_bootstrap_separates_a_real_gain_from_noise():
 def test_bootstrap_skips_paintings_without_a_score():
     gain, _, _ = paired_bootstrap(np.array([0.1, np.nan, 0.3]), np.array([0.2, 0.9, 0.4]))
     assert gain == pytest.approx(0.1)
+
+
+def test_panels_of_one_series_count_as_one_pick():
+    before, after = np.zeros(12), np.r_[np.full(6, 0.3), np.zeros(6)]
+    alone = paired_bootstrap(before, after)
+    together = paired_bootstrap(before, after, series=[0] * 6 + list(range(1, 7)))
+    assert together[0] == alone[0] == pytest.approx(0.15)
+    assert alone[1] > 0 == together[1]  # one lucky series proves nothing
+    assert paired_bootstrap(before, after, series=list("abcdefghijkl")) == alone

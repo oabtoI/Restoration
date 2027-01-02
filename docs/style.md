@@ -122,7 +122,8 @@ someone who had seen the real hair, and LaMa can't use words. LaMa often removes
   painted grey cloth, and the colour error on the two tuning portraits was 13.8 instead of 5.5.
 - **Asking for "no gloss" didn't remove the gloss.** Describing dry, chalky paint looked better.
 - **Showing it a clean patch of the painting didn't help.** Without it, the scores on Kaggle were the
-  same or slightly better, so it is now off unless asked for. The painting's own softness and grain
+  same or slightly better, so it is now off unless asked for (`--reference`). That was decided on
+  these eight portraits, so the last column is no longer a clean test. The painting's own softness and grain
   come from `finish.py`.
 - **The hairline needs its own step.** Fading the hair out made a pale halo. Repainting a strip and
   running `finish.py` on it left a flat brown band. Repainting the strip and fading it in at both

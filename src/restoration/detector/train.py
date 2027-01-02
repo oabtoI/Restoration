@@ -185,6 +185,47 @@ def predict(model: torch.nn.Module, painting: Prepared) -> dict[str, np.ndarray]
     return dict(zip(OUTPUTS, chance.numpy(), strict=True))
 
 
+def describe_run(folder: Path, network: str, backbone: Path | None) -> None:
+    """Keep which network and which DINOv2 a run uses, for whoever opens it later."""
+    details = {"network": network, "backbone": backbone.stem if backbone else None}
+    path = folder / "run.json"
+    if path.exists() and json.loads(path.read_text()) != details:
+        raise ValueError(f"{folder} holds another kind of run. Pick another --name")
+    folder.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(details) + "\n")
+
+
+def read_run(run: str, network: str | None = None) -> tuple[str, str | None]:
+    """The network and DINOv2 of a run. Older runs didn't keep them, so there `network` counts."""
+    path = RUNS_DIR / run / "run.json"
+    if path.exists():
+        details = json.loads(path.read_text())
+        return details["network"], details["backbone"]
+    return network or (run if run in NETWORKS else "detail_net"), None
+
+
+def cache_for(backbone: str | None) -> Path:
+    """Where the paintings are kept, as seen by this DINOv2."""
+    return CACHE_DIR.with_name(f"cache-{backbone}") if backbone else CACHE_DIR
+
+
+def load_run(run: str, network: str | None = None) -> list[torch.nn.Module]:
+    """The trained model of every fold, for pictures that the original DINOv2 has described."""
+    network, backbone = read_run(run, network)
+    if backbone:
+        raise ValueError(
+            f"{run} learned from another DINOv2 ({backbone}), so it can't be used here"
+        )
+    models = []
+    for path in sorted((RUNS_DIR / run).glob("fold*.pt")):
+        model = NETWORKS[network]()
+        model.load_state_dict(torch.load(path))
+        models.append(model.eval())
+    if not models:
+        raise FileNotFoundError(f"there are no trained models in {RUNS_DIR / run}")
+    return models
+
+
 def run_fold(
     network: str,
     fold: int,
@@ -238,9 +279,10 @@ def main() -> None:
     args = parser.parse_args()
     if args.backbone and (args.healthy or args.others):
         parser.error("the extra artworks are only prepared for the original DINOv2")
-    cache = CACHE_DIR.with_name(f"cache-{args.backbone.stem}") if args.backbone else CACHE_DIR
-    prepare_all([r for r in read_index() if r.is_painting], cache, args.backbone)
     folder = RUNS_DIR / (args.name or args.network)
+    describe_run(folder, args.network, args.backbone)
+    cache = cache_for(args.backbone.stem if args.backbone else None)
+    prepare_all([r for r in read_index() if r.is_painting], cache, args.backbone)
     for fold in args.folds:
         steps = args.steps or STEPS[args.network]
         extras = args.fake_specks, args.healthy, args.others, cache, args.start

@@ -3,6 +3,7 @@ import numpy as np
 import pytest
 
 from restoration.repair.recolour import recolour
+from restoration.repair.record import GUESSED
 from restoration.repair.rubbed import find_bare
 from restoration.varnish.colour import to_lab
 from restoration.wear.areas import find_areas, join_background
@@ -163,3 +164,17 @@ def test_blue_flecks_that_survive_in_a_rubbed_sky_stay_blue():
     was = to_lab(picture)
     assert fixed[90:150, 130:190, 2].mean() < was[90:150, 130:190, 2].mean() + 1
     assert fixed[flecks][:, 2].mean() < was[flecks][:, 2].mean() + 2  # the grey isn't turned brown
+
+
+def test_borrowed_brightness_counts_as_a_guess_even_without_borrowed_colour():
+    picture = np.full((240, 320, 3), (150, 95, 40), np.uint8)
+    picture[60:180, 100:220] = (150, 170, 210)  # pale and blue, in a dark brown painting
+    picture = (picture + np.random.default_rng(0).normal(0, 2, (240, 320, 1))).astype(np.uint8)
+    strength = np.zeros((240, 320), np.float32)
+    strength[60:180, 100:220] = 0.6
+    repair = recolour(picture, strength > 0, strength, np.ones((24, 32, 4), np.float32))
+    middle = np.s_[90:150, 130:190]
+    assert (
+        to_lab(repair.picture)[middle][..., 0].mean() < to_lab(picture)[middle][..., 0].mean() - 5
+    )
+    assert (repair.certainty()[middle] == GUESSED).all()

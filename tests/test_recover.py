@@ -4,6 +4,7 @@ import pytest
 
 torch = pytest.importorskip("torch", reason="needs the extra packages: pip install -e '.[model]'")
 
+from restoration.style import recover as recover_module  # noqa: E402
 from restoration.style.recover import WEIGHTS, RecoverNet, damage, recover  # noqa: E402
 from restoration.varnish.colour import to_lab  # noqa: E402
 
@@ -47,3 +48,16 @@ def test_the_trained_network_gets_closer_to_the_real_paint():
         before.append(np.linalg.norm(to_lab(seen)[area] - truth, axis=1).mean())
         after.append(np.linalg.norm(to_lab(found)[area] - truth, axis=1).mean())
     assert np.mean(after) < 0.7 * np.mean(before)
+
+
+def test_training_makes_every_step_and_goes_on_where_it_stopped(tmp_path, monkeypatch):
+    """Two workers share the examples, so an odd number of steps used to lose the last one."""
+    monkeypatch.setattr(recover_module, "read_group", lambda group: {-1: painting(64)})
+    monkeypatch.setattr(recover_module, "SIDE", 32)
+    monkeypatch.setattr(recover_module, "RecoverNet", lambda: RecoverNet((8, 8)))
+    monkeypatch.setattr(recover_module, "check", lambda *_: (0.0, 0.0))
+    resume = tmp_path / "progress.pt"
+    recover_module.train(3, 1, resume=resume)
+    assert torch.load(resume)["done"] == 3
+    with pytest.raises(ValueError, match="other code, weights or settings"):
+        recover_module.train(5, 1, resume=resume)

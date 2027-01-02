@@ -14,6 +14,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from restoration.baselines import unusualness
 from restoration.baselines.crack_filter import crack_scores
 from restoration.baselines.unusualness import load_model, patch_features, unusual_scores
 from restoration.data.artefact import Record, load, read_index
@@ -27,7 +28,8 @@ from restoration.labels import (
     group_scored_mask,
 )
 from restoration.metrics import Counts, paired_bootstrap, tolerant_f1
-from restoration.splits import SPLIT_PATH
+from restoration.saved import check_made_from
+from restoration.splits import SPLIT_PATH, series_of
 
 OUTPUT_DIR = Path("outputs/baselines")
 RESULTS_PATH = Path("results/baselines.json")
@@ -118,6 +120,7 @@ def choose(tables: dict[str, np.ndarray], target: str) -> tuple[str, int]:
 
 def build_tables(paintings: list[Record], folder: Path) -> None:
     """Run both baselines on each painting. Finished paintings are skipped, so it can resume."""
+    check_made_from(folder, Path(__file__), unusualness)
     folder.mkdir(parents=True, exist_ok=True)
     todo = [p for p in paintings if not (folder / f"{p.id}.npz").exists()]
     model = load_model() if todo else None
@@ -174,7 +177,7 @@ def tolerant_crack_scores(result: dict, folds: list[list[str]], records: dict[st
     Uses the settings already chosen for each fold. Every painting is compared at the same size, so
     the tolerance means the same thing on each.
     """
-    filter_scores, everything_scores = [], []
+    filter_scores, everything_scores, names = [], [], []
     for chosen, test in zip(result["chosen_per_fold"], folds, strict=True):
         side, width = (int(part.split("=")[1]) for part in chosen["setting"].split(","))
         for painting in test:
@@ -188,10 +191,13 @@ def tolerant_crack_scores(result: dict, folds: list[list[str]], records: dict[st
             labels = cv2.resize(labels, size, interpolation=cv2.INTER_NEAREST)
             found = cv2.resize(found.astype(np.uint8), size, interpolation=cv2.INTER_NEAREST) > 0
             truth, scored = group_mask(labels, "thin_lines"), group_scored_mask(labels)
+            names.append(painting)
             filter_scores.append(tolerant_f1(found, truth, TOLERANCE, scored))
             everything = np.ones_like(found)
             everything_scores.append(tolerant_f1(everything, truth, TOLERANCE, scored))
-    gain, low, high = paired_bootstrap(np.array(everything_scores), np.array(filter_scores))
+    gain, low, high = paired_bootstrap(
+        np.array(everything_scores), np.array(filter_scores), series=series_of(names)
+    )
     return {
         "tolerance": TOLERANCE,
         "long_side": TOLERANT_SIDE,
@@ -203,10 +209,11 @@ def tolerant_crack_scores(result: dict, folds: list[list[str]], records: dict[st
 
 def summarise(rows: dict[str, dict]) -> dict:
     """Averages over the paintings that have the target damage."""
+    series = series_of(i for i, r in rows.items() if r["f1"] is not None)
     scored = [r for r in rows.values() if r["f1"] is not None]
     f1 = np.array([r["f1"] for r in scored])
     everything = np.array([r["flag_everything_f1"] for r in scored])
-    gain, low, high = paired_bootstrap(everything, f1)
+    gain, low, high = paired_bootstrap(everything, f1, series=series)
     clean = [r["flagged_share"] for r in rows.values() if r["f1"] is None]
     return {
         "paintings_with_damage": len(scored),

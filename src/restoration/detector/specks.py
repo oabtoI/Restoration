@@ -20,7 +20,9 @@ from torch.nn import functional as F
 from restoration.data.artefact import load, read_index
 from restoration.detector.fake_specks import add_specks
 from restoration.detector.model import _block, _resize
+from restoration.jpeg import as_jpeg
 from restoration.labels import CLEAN
+from restoration.saved import whole_file
 from restoration.splits import SPLIT_PATH
 
 TILES_DIR = Path("outputs/detector/tiles")
@@ -72,11 +74,12 @@ def save_tiles(seed: int = 0) -> None:
             )
             for _ in range(TILES_PER_PAINTING)
         ]
-        np.savez(
-            path,
-            images=np.stack([image[y : y + size, x : x + size] for y, x in corners]),
-            clean=np.stack([labels[y : y + size, x : x + size] == CLEAN for y, x in corners]),
-        )
+        with whole_file(path) as file:
+            np.savez(
+                file,
+                images=np.stack([image[y : y + size, x : x + size] for y, x in corners]),
+                clean=np.stack([labels[y : y + size, x : x + size] == CLEAN for y, x in corners]),
+            )
 
 
 def read_tiles(paintings: list[str]) -> list[tuple[np.ndarray, np.ndarray]]:
@@ -104,9 +107,8 @@ def make_crop(
     picture = picture.astype(np.float32) / 255 * rng.uniform(0.5, 1.2)
     picture, specks = add_specks(np.clip(picture, 0, 1), rng, chance=0.8)
     # Museum photos are JPEGs, which smear colour around small dots.
-    quality = [cv2.IMWRITE_JPEG_QUALITY, int(rng.integers(75, 98))]
-    packed = cv2.imencode(".jpg", (picture * 255).round().astype(np.uint8), quality)[1]
-    picture = cv2.imdecode(packed, cv2.IMREAD_COLOR).astype(np.float32) / 255
+    picture = as_jpeg((picture * 255).round().astype(np.uint8), int(rng.integers(75, 98)))
+    picture = picture.astype(np.float32) / 255
     return picture.transpose(2, 0, 1), specks[None], (clean | specks)[None]
 
 

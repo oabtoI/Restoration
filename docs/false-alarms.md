@@ -3,8 +3,9 @@
 The first detector learned only from badly damaged paintings, so it often called painted highlights,
 shadows and edges missing paint. We taught it what isn't damage in two ways:
 
-- **Well-kept paintings.** 120 oil paintings on canvas from The Met, made in or after 1650. Their paint
-  is nearly all there, so the model is told that nothing is missing.
+- **Well-kept paintings.** 120 oil paintings on canvas from The Met, nearly all made in or after 1650
+  (27 of the 190 we use had no date the program could read, and a few of those are older). Their
+  paint is nearly all there, so the model is told that nothing is missing.
 - **Copied damage.** Two thirds of them also get patches of real missing paint copied from ARTeFACT.
   Otherwise the model could cheat by learning that museum photos never have damage.
 
@@ -28,12 +29,14 @@ ARTeFACT paintings that its copied damage came from.
 
 The careful setting has about a quarter of the false alarms of the first detector (0.72 points
 fewer, 95% range 0.46 to 1.00) and finds about as many holes. The price is a lower score on badly
-damaged paintings (0.043 lower, range 0.015 to 0.072). The thorough setting finds clearly more holes,
+damaged paintings (0.043 lower, range 0.015 to 0.072, which counts panels of one series apart and so is
+a little too narrow). The thorough setting finds clearly more holes,
 but has about as many false alarms as before. The app offers both.
 
 Scores for all kinds of damage are in
-[results/detail_net_healthy.json](../results/detail_net_healthy.json). Any damage rose from 0.610 to
-0.626 (gain 0.016, range 0.001 to 0.032). Missing paint and thin lines didn't clearly change.
+[results/detail_net_healthy.json](../results/detail_net_healthy.json). Any damage went from 0.610
+to 0.626, but that isn't a clear gain: its range, 0.000 to 0.032, touches zero now that panels of one
+series count as one. Missing paint and thin lines didn't clearly change either.
 
 The app averages all five trained detectors. On the same 50 healthy paintings its careful setting
 flags 0.34% as missing paint (half of the paintings are below 0.11%) and 0.32% as cracks.

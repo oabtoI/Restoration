@@ -4,12 +4,14 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from restoration.era import guided
-from restoration.era.dates import read_years, years_apart
-from restoration.era.looks import rename
-from restoration.era.search import find, real_damage_ids, score
-from restoration.style import notebook as app_notebook
-from restoration.varnish.paintings import read_groups
+pytest.importorskip("torch", reason="needs the extra packages: pip install -e '.[model]'")
+
+from restoration.era import guided  # noqa: E402
+from restoration.era.dates import read_years, years_apart  # noqa: E402
+from restoration.era.looks import rename  # noqa: E402
+from restoration.era.search import find, real_damage_ids, score  # noqa: E402
+from restoration.style import notebook as app_notebook  # noqa: E402
+from restoration.varnish.paintings import read_groups  # noqa: E402
 
 
 @pytest.mark.parametrize(
@@ -19,6 +21,10 @@ from restoration.varnish.paintings import read_groups
         ("ca. 1657", (1647, 1667)),
         ("1475–99", (1475, 1499)),
         ("1830-50", (1830, 1850)),
+        ("1905–8", (1905, 1908)),
+        ("ca. 1707–8", (1697, 1718)),
+        ("15th century style", None),
+        ("bequest of 1856, ca. 1850", (1840, 1866)),
         ("1520s", (1520, 1529)),
         ("17th century", (1600, 1699)),
         ("mid-15th century", (1433, 1466)),

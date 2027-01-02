@@ -5,6 +5,7 @@ import time
 import urllib.error
 import urllib.request
 
+import cv2
 import numpy as np
 import pytest
 from PIL import Image
@@ -476,7 +477,7 @@ def test_a_mark_that_was_mostly_trimmed_away_teaches_nothing(client):
     most, bit = first.copy(), first.copy()
     most[:28] = False
     bit[22:] = False
-    for trimmed, answer in ((most, -1), (bit, 1)):
+    for trimmed, answer in ((most, reviews.NEITHER), (bit, 1)):
         runs = app.to_runs(trimmed)
         wanted = {"level": "thorough", "approved": [1], "removed": runs, "unsure": runs}
         client("/repair", json.dumps({**wanted, "clicked": [1], "learn": True}).encode())
@@ -484,3 +485,73 @@ def test_a_mark_that_was_mostly_trimmed_away_teaches_nothing(client):
         assert saved.answers.tolist() == [answer, -1, -1, -1]
         assert np.array_equal(saved.final, first & ~trimmed)
         assert np.array_equal(saved.unsure, trimmed)
+
+
+def test_what_lies_under_a_mark_goes_with_the_nearest_piece_that_shows(client, monkeypatch):
+    wear = np.zeros((200, 240), np.float32)
+    wear[90:145, 60:200] = 0.6  # the crack in rows 98 to 105 runs across it
+    monkeypatch.setitem(globals(), "WORN", wear)
+    client("/photo", png(photo()))
+    shown = separate_marks(score_maps(), CUTOFFS).map == 0
+    refused = (wear > 0) & shown
+    refused[:, :130] = False
+    runs = app.to_runs(refused)
+    wanted = {"level": "thorough", "approved": [5], "removed": runs, "refused": runs}
+    client("/repair", json.dumps(wanted).encode())
+    result = np.asarray(Image.open(io.BytesIO(client("/download?strength=0"))))
+    changed = (result != photo()).any(axis=2)
+    assert (changed & ~shown).any() and not changed[:, 130:].any()
+
+
+def test_the_report_gives_the_real_reason_for_a_change_under_a_mark_without_a_yes(client):
+    client("/photo", png(photo()))
+    by_hand = [40 * 240 + 40, 10]
+    client("/repair", json.dumps({"level": "thorough", "approved": [], "added": by_hand}).encode())
+    page = client("/report").decode()
+    assert "part of it was added by hand" in page and "another approved area" not in page
+
+
+def test_a_repair_without_a_yes_or_no_is_not_something_learned(client):
+    client("/photo", png(photo()))
+    client("/repair", b'{"level": "thorough", "approved": [5], "learn": true}')
+    client("/photo", png(photo()[::-1]))
+    asked = b'{"level": "thorough", "approved": [], "rejected": []}'
+    assert json.loads(client("/suggest", asked))["reviewed"] == 0
+
+
+def test_a_notebook_that_cannot_be_made_says_so(client, monkeypatch):
+    def offline(*args):
+        raise urllib.error.URLError("no internet")
+
+    client("/photo", png(photo()))
+    monkeypatch.setattr(app, "ask_for_versions", offline)
+    asked = {"hair": [0, 9], "hairline": [], "look": "brown", "count": 1}
+    with pytest.raises(urllib.error.HTTPError, match="needs the internet"):
+        client("/notebook", json.dumps(asked).encode())
+
+
+@pytest.mark.parametrize(
+    "values, kind",
+    [
+        (np.linspace(0, 65535, 240).astype(np.uint16), "PNG"),
+        (np.linspace(0, 65535, 240).astype(np.int32), "TIFF"),
+        (np.linspace(0, 1, 240).astype(np.float32), "TIFF"),
+        (np.linspace(0, 255, 240).astype(np.float32), "TIFF"),
+    ],
+)
+def test_grey_scans_with_fine_steps_keep_their_light_and_dark(values, kind):
+    file = io.BytesIO()
+    Image.fromarray(np.tile(values, (200, 1))).save(file, kind)
+    opened = app.read_photo(file.getvalue())
+    assert np.abs(opened[0, :, 0] - np.linspace(0, 255, 240)).max() <= 1
+
+
+def test_photos_of_an_impossible_shape_or_size_say_what_is_wrong(monkeypatch):
+    strip = np.zeros((290, 12000, 3), np.uint8)
+    with pytest.raises(ValueError, match="too long and narrow"):
+        app.read_photo(cv2.imencode(".png", strip)[1].tobytes())
+    with pytest.raises(ValueError, match="too small"):
+        app.read_photo(png(strip[:50, :200]))
+    monkeypatch.setattr(app, "BIGGEST_PHOTO", 200 * 240 - 1)
+    with pytest.raises(ValueError, match="too many pixels"):
+        app.read_photo(png(photo()))

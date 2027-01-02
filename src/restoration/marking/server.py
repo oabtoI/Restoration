@@ -10,6 +10,7 @@ import io
 import json
 import webbrowser
 from http import HTTPStatus
+from http.client import HTTPException
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -89,7 +90,7 @@ class Handler(BaseHTTPRequestHandler):
     def _send_picture(self, crop, load, file_type: str, **options) -> None:
         try:
             image = load(crop)
-        except OSError as error:
+        except (OSError, HTTPException) as error:
             self.send_error(HTTPStatus.BAD_GATEWAY, f"Could not download the painting: {error}")
             return
         buffer = io.BytesIO()

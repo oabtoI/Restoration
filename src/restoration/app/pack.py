@@ -43,7 +43,8 @@ def careful(models: list, output: str, usual: float) -> float:
         scores = average_scores(models, painting)[output][painting.labels != BACKGROUND]
         counts += np.histogram(scores, BINS, (0, 1))[0] / scores.size
     flagged = counts[::-1].cumsum()[::-1] / counts.sum()
-    return max(usual, float(np.flatnonzero(flagged <= ALLOWED)[0]) / BINS)
+    quiet = np.flatnonzero(flagged <= ALLOWED)
+    return max(usual, float(quiet[0]) / BINS if len(quiet) else 1.0)
 
 
 def thorough(run: str, output: str) -> float:
@@ -88,6 +89,8 @@ def main() -> None:
 
 def save(name: str, weights: list[dict]) -> None:
     """Half precision: half the file size, and no visible difference in the maps."""
+    if not weights:
+        raise FileNotFoundError(f"there is no trained {name} model to pack")
     small = [{k: v.half() for k, v in model.items()} for model in weights]
     torch.save(small, WEIGHTS_DIR / f"{name}.pt")
 

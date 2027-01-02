@@ -8,7 +8,8 @@ works, but guiding the repair with what it finds made the repairs worse. Nothing
 
 Yes, often enough to be useful. Nothing was trained for this. A ready-made model turns each painting
 into a list of numbers, and the search picks the closest lists. The library holds 429 dated paintings
-from The Met. No artist is in both the library and the paintings that are looked up.
+from The Met. No artist is in both the library and the paintings that are looked up, except for
+one of the first 71, which two painters made together. That moves its scores by at most 1 point.
 
 "Right time" means that the dates are at most 25 years apart. The score is the share of the 10
 closest paintings that are from the right time.
