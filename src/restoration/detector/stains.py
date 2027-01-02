@@ -1,6 +1,6 @@
 """A separate model that looks for dirt and stains.
 
-    python -m restoration.detector.stains --prepare   # about 10 minutes, after detector.others
+    python -m restoration.detector.stains --prepare   # about 20 minutes, after detector.others
     python -m restoration.detector.stains --name real_and_drawn
     python -m restoration.detector.stains --name real_only --no-drawn
 
@@ -19,8 +19,8 @@ import numpy as np
 import torch
 
 from restoration.baselines.unusualness import MEAN, PATCH, STD, load_model
-from restoration.data.artefact import read_index
-from restoration.detector.healthy import LIST_PATH, read_healthy
+from restoration.data.artefact import Record, read_index
+from restoration.detector.healthy import LIST_PATH, read_healthy, well_kept
 from restoration.detector.model import DetailNet, damage_loss
 from restoration.detector.others import FOLDER as OTHERS_FOLDER
 from restoration.detector.others import other_artworks
@@ -29,10 +29,11 @@ from restoration.detector.train import CROP, channels_first
 from restoration.device import DEVICE
 from restoration.labels import BACKGROUND, CLEAN
 from restoration.metrics import paired_bootstrap
+from restoration.splits import series_of
 
 STAINS = (6, 10)  # ARTeFACT's classes for dirt and staining
 STAIN = 10
-FOLDER = Path("outputs/detector/stained")
+FOLDER = Path("outputs/detector/stain_practice")
 RUNS_DIR = Path("outputs/detector/runs/stains")
 RESULTS_PATH = Path("results/stains.json")
 STEPS, BATCH, RATE = 1500, 8, 2e-3
@@ -87,23 +88,38 @@ def draw_stains(image: np.ndarray, rng: np.random.Generator) -> tuple[np.ndarray
     return result, clear, stained_area & ~clear & (change >= 2)
 
 
+def is_test(record: Record) -> bool:
+    """The few paintings with dirt or stains are all kept for the test."""
+    return record.is_painting and bool(set(record.classes) & set(STAINS))
+
+
 def prepare_stained(part: int = 0, parts: int = 1) -> None:
-    """Draw stains on two thirds of the well-kept training paintings."""
+    """Every well-kept training painting, plain, and two thirds of them with drawn stains too."""
     numbers = json.loads(LIST_PATH.read_text())["train"]
-    model = None
+    model, donors = None, []
     for position, number in list(enumerate(numbers))[part::parts]:
-        folder = FOLDER / str(number)
-        if folder.exists():
+        plain, drawn = (practice_folder(position, number, version) for version in (False, True))
+        if plain.exists() and drawn.exists():
             continue
-        model = model or load_model().to(DEVICE)
-        # Those with copied damage keep it, so that missing paint is not mistaken for a stain.
-        plain = read_healthy(number, patched=position % 3 < 2)
-        image, labels = np.array(plain.image), np.array(plain.labels)
-        if position % 3 != 1:
+        if model is None:
+            model = load_model().to(DEVICE)
+            # Never the test paintings, or the model would learn that bits of them have no stain.
+            allowed = [r.id for r in read_index() if r.is_painting and not is_test(r)]
+            donors = [read_prepared(i) for i in allowed]
+        # Two thirds get copied damage, so that missing paint is not mistaken for a stain.
+        image, labels = well_kept(number, donors if position % 3 < 2 else [])
+        if not plain.exists():
+            save_parts(plain, prepare(model, image, labels))
+        if not drawn.exists():
             image, marked, faint = draw_stains(image, np.random.default_rng([11, number]))
             labels[marked & (labels == CLEAN)] = STAIN
             labels[faint & (labels == CLEAN)] = BACKGROUND
-        save_parts(folder, prepare(model, image, labels))
+            save_parts(drawn, prepare(model, image, labels))
+
+
+def practice_folder(position: int, number: int, drawn: bool) -> Path:
+    """A third of the paintings have no version with stains, so there it is the plain one."""
+    return FOLDER / (f"{number}-drawn" if drawn and position % 3 != 1 else str(number))
 
 
 class StainCrops:
@@ -203,7 +219,7 @@ def grade(models: list[DetailNet]) -> dict:
     cutoff = float(np.flatnonzero(flagged <= ALLOWED)[0]) / 1000 if flagged[-1] <= ALLOWED else 1.0
     paintings = {}
     for record in read_index():
-        if not record.is_painting or not set(record.classes) & set(STAINS):
+        if not is_test(record):
             continue
         artwork = read_prepared(record.id)
         scores, inside = score(artwork), artwork.labels != BACKGROUND
@@ -229,9 +245,13 @@ def grade(models: list[DetailNet]) -> dict:
     names = ("ranking", "ranking_against_undamaged", "found", "undamaged_flagged")
     values = {n: np.array([p[n] for p in paintings.values()]) for n in names}
     # The range shows how much the average depends on which paintings happen to be in the test.
-    result["summary"] = {n: paired_bootstrap(np.zeros(len(v)), v) for n, v in values.items()}
+    result["summary"] = {n: _range(v, paintings) for n, v in values.items()}
     result["summary"]["well_kept_flagged"] = float(np.mean(healthy))
     return result
+
+
+def _range(values: np.ndarray, paintings: dict) -> tuple[float, float, float]:
+    return paired_bootstrap(np.zeros(len(values)), values, series=series_of(paintings))
 
 
 def main() -> None:
@@ -260,10 +280,8 @@ def main() -> None:
         print(json.dumps(results[args.name]["summary"], indent=1))
     else:
         numbers = json.loads(LIST_PATH.read_text())["train"]
-        if args.no_drawn:
-            paintings = [read_healthy(n, patched=p % 3 < 2) for p, n in enumerate(numbers)]
-        else:
-            paintings = [read_parts(FOLDER / str(n)) for n in numbers]
+        folders = [practice_folder(p, n, not args.no_drawn) for p, n in enumerate(numbers)]
+        paintings = [read_parts(folder) for folder in folders]
         others = [read_parts(OTHERS_FOLDER / i) for i in other_artworks()]
         model = fit(
             [(StainCrops(others, args.seed), 4), (StainCrops(paintings, args.seed + 1), 4)],

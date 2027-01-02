@@ -12,16 +12,18 @@ PARTS |= {"fourth quarter": (75, 99)}
 def read_years(text: str | None) -> tuple[int, int] | None:
     """The first and last year a painting may be from, or None if the date can't be read."""
     text = (text or "").lower()
-    if re.search(r"b\.?\s?c\.?|a\.?\s?d\.?", text):  # far older than the paintings compared here
+    if re.search(r"\b(b\.?\s?c|a\.?\s?d)\b", text):  # far older than the paintings compared here
+        return None
+    if re.search(r"\bstyle\b", text):  # "15th century style" is from any later time
         return None
     spans = [_century(found, text) for found in re.finditer(r"(\d{1,2})(?:st|nd|rd|th)", text)]
-    for found in re.finditer(r"\b(1[0-9]{3})(?:(s)\b|\s?[–-]\s?(\d{2})\b(?!\d))?", text):
+    for found in re.finditer(r"\b(1[0-9]{3})(?:(s)\b|\s?[–-]\s?(\d{1,2})\b(?!\d))?", text):
         year, decade, end = int(found[1]), found[2], found[3]
         last = year + 9 if decade else year
         if decade and year % 100 == 0:  # "1600s" is a century
             last = year + 99
-        if end:  # "1475–99"
-            last = year - year % 100 + int(end)
+        if end:  # "1475–99" or "1905–8"
+            last = year - year % 10 ** len(end) + int(end)
         spans.append((year, max(year, last)))
     if not spans:
         return None

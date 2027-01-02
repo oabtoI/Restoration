@@ -44,6 +44,14 @@ def group_linked(ids: Iterable[str], pairs: Iterable[tuple[str, str]]) -> list[l
     return sorted(groups.values())
 
 
+def series_of(ids: Iterable[str]) -> list[int]:
+    """A number for each painting, the same for photos of one artwork and panels of one series."""
+    ids = list(ids)
+    groups = group_linked(ids, read_duplicates() + read_series())
+    number = {i: n for n, group in enumerate(groups) for i in group}
+    return [number[i] for i in ids]
+
+
 def traits(record: Record) -> list[str]:
     """What the folds should share out evenly."""
     damage = [name for name, classes in GROUPS.items() if set(classes) & set(record.classes)]

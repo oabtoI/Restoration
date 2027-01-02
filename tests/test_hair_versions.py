@@ -108,6 +108,10 @@ def test_broken_files_of_versions_are_refused(client):  # noqa: F811
         (pack(job), "missing"),
         (pack(whole | {"job.json": json.dumps(words | {"corner": [200, 0]}).encode()}), "fit"),
         (pack(whole | {"hair.png": b"broken"}), "isn't a file"),
+        (pack(whole | {"version-2.png": b"broken"}), "isn't a file"),
+        (pack(whole | {"version-2.png": whole["version-2.png"][:-60]}), "isn't a file"),
+        (pack(whole | {"job.json": json.dumps(words | {"size": [1, 2, 3]}).encode()}), "isn't a"),
+        (pack(whole)[:200] + b"x" * 50 + pack(whole)[250:], "isn't a file"),
     ]:
         client("/versions", data)
         assert problem in json.loads(client("/status"))["error"]

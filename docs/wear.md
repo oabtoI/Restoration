@@ -49,12 +49,15 @@ The errors are Delta E 2000. This repair beats leaving the wear by 3.3 on grey w
 wear and 73% of those with rubbed threads, and made the rest no better or worse. It also keeps the broad light
 and dark closer to the real painting (0.89 and 0.91, where 1 is perfect) than filling does (0.69 and 0.70).
 
-On all 123 test paintings:
+On all 123 test paintings, 3 of them by artists it did see under another name:
 
 | Setting | Grey wear found | Rubbed threads found | Clean paintings with a false alarm |
 | --- | --- | --- | --- |
 | Careful | 86% | 61% | 0% |
 | Thorough | 90% | 82% | 0.8% |
+
+This test left out one step of the app, which joins the areas behind the subject. So the shares found may be a
+little low. The program now does that step too, but has not been run again.
 
 We chose the settings on other paintings. An earlier version was scored on these same 123, though, so they are
 not completely fresh.

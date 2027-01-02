@@ -12,9 +12,11 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from restoration.baselines import unusualness
 from restoration.baselines.unusualness import PATCH, load_model, patch_features
 from restoration.data.artefact import Record, load, read_index
 from restoration.device import DEVICE
+from restoration.saved import check_made_from
 
 CACHE_DIR = Path("outputs/detector/cache")
 FINE_SIDE, COARSE_SIDE = 2072, 1036  # a close look for detail, and a wider one for context
@@ -50,6 +52,7 @@ def prepare_all(
     records: list[Record], folder: Path = CACHE_DIR, backbone: Path | None = None
 ) -> None:
     """Prepare each painting once. Finished ones are skipped, so it can resume."""
+    check_made_from(folder, unusualness, Path(__file__), backbone or "the original DINOv2")
     folder.mkdir(parents=True, exist_ok=True)
     todo = [r for r in records if not (folder / f"{r.id}.npz").exists()]
     model = load_model(backbone).to(DEVICE) if todo else None

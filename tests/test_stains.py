@@ -4,6 +4,8 @@ import pytest
 torch = pytest.importorskip("torch", reason="needs the extra packages: pip install -e '.[model]'")
 
 from restoration.baselines.unusualness import PATCH  # noqa: E402
+from restoration.data.artefact import read_index  # noqa: E402
+from restoration.detector import stains  # noqa: E402
 from restoration.detector.model import FEATURES  # noqa: E402
 from restoration.detector.prepare import Prepared  # noqa: E402
 from restoration.detector.stains import (  # noqa: E402
@@ -70,3 +72,20 @@ def test_the_model_learns_from_a_few_steps():
     model = fit([(StainCrops([artwork(0, 10), artwork(1, 6)], 0), 4)], steps=40, seed=0)
     unseen = artwork(2, 10)
     assert ranking(find_stains(model, unseen), unseen.labels == 10) > 0.9
+
+
+def test_damage_for_practice_never_comes_from_the_test_paintings(tmp_path, monkeypatch):
+    monkeypatch.setattr(stains, "FOLDER", tmp_path)
+    monkeypatch.setattr(stains, "load_model", lambda: torch.nn.Identity())
+    monkeypatch.setattr(stains, "read_prepared", lambda i: i)
+    blank = np.zeros((28, 28, 3), np.uint8), np.zeros((28, 28), np.uint8)
+    given, saved = [], []
+    monkeypatch.setattr(stains, "well_kept", lambda n, donors: given.append(donors) or blank)
+    monkeypatch.setattr(stains, "prepare", lambda *_: None)
+    monkeypatch.setattr(stains, "save_parts", lambda folder, _: saved.append(folder.name))
+    monkeypatch.setattr(stains, "draw_stains", lambda i, _: (i, blank[1] > 0, blank[1] > 0))
+    stains.prepare_stained(part=0, parts=40)
+    test = {r.id for r in read_index() if stains.is_test(r)}
+    assert len(test) == 10
+    assert any(given) and not any(test & set(donors) for donors in given)
+    assert any("-drawn" in name for name in saved) and any("-" not in name for name in saved)

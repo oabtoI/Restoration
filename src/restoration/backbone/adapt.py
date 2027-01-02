@@ -31,7 +31,9 @@ from torch.nn import functional as F
 from restoration.baselines.unusualness import MEAN, STD, load_model
 from restoration.detector.healthy import LIST_PATH as HEALTHY_LIST
 from restoration.device import DEVICE
+from restoration.era.search import real_damage_ids
 from restoration.marking.crops import IMAGE_URL, read_crops
+from restoration.style.evaluate import LIST_PATH as HAIR_LIST
 from restoration.varnish.paintings import CATALOGUE, read_groups
 
 FOLDER = Path("outputs/backbone")
@@ -43,12 +45,18 @@ BATCH, RATE, WEIGHT_DECAY, SMOOTHING = 32, 1e-4, 0.05, 0.3
 
 
 def choose_paintings(count: int, seed: int = 0) -> list[int]:
-    """Met paintings that aren't in any of our tests, nor by the artists in them."""
+    """Met paintings that aren't in any of our tests, nor by the artists in most of them.
+
+    The model in docs/more-artworks.md was made before the last two lists were left out here. It
+    has seen up to ten of those paintings, so it must not be tested on them.
+    """
     crops, groups = read_crops(), read_groups()
     healthy = json.loads(HEALTHY_LIST.read_text())
     tested = {c.object_id for c in crops} | {n for g in ("choose", "test") for n in healthy[g]}
     rows = [row for g in ("choose", "test") for row in groups[g]]
-    tested |= {row["object_id"] for row in rows}
+    tested |= {row["object_id"] for row in rows} | real_damage_ids()
+    portraits = json.loads(HAIR_LIST.read_text())
+    tested |= {entry["object_id"] for group in portraits.values() for entry in group}
     tested_artists = {c.artist for c in crops} | {row["artist"] for row in rows}
     columns = ["object_id", "artist", "object_name", "medium"]
     table = pq.read_table(hf_hub_download(**CATALOGUE), columns=columns).to_pylist()
@@ -73,7 +81,8 @@ def download(object_id: int) -> np.ndarray | None:
     """One painting at a medium size, or None if The Met's bucket doesn't have it."""
     path = FOLDER / "paintings" / f"{object_id}.jpg"
     if not path.exists():
-        security = ssl.create_default_context(cafile=certifi.where())
+        security = ssl.create_default_context()
+        security.load_verify_locations(certifi.where())
         url = IMAGE_URL.format(object_id=object_id)
         try:
             with urllib.request.urlopen(url, timeout=60, context=security) as response:

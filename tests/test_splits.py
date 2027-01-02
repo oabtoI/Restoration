@@ -5,7 +5,14 @@ import numpy as np
 
 from restoration.data.artefact import read_index
 from restoration.data.duplicates import MIN_MATCHES, describe, matching_points, read_duplicates
-from restoration.splits import SPLIT_PATH, build_split, group_linked, read_series, read_split
+from restoration.splits import (
+    SPLIT_PATH,
+    build_split,
+    group_linked,
+    read_series,
+    read_split,
+    series_of,
+)
 
 
 def test_linked_images_stay_together():
@@ -56,3 +63,12 @@ def test_a_crop_is_recognised_as_the_same_artwork():
     crop = cv2.resize(whole[150:450, 100:400], (450, 450))
     assert matching_points(describe(whole), describe(crop)) >= MIN_MATCHES
     assert matching_points(describe(whole), describe(picture(1))) < MIN_MATCHES
+
+
+def test_panels_of_a_series_get_the_same_number_in_any_order():
+    (a, b), *_ = read_series()
+    other = next(
+        i for fold in range(5) for i in read_split(fold)[2] if len(set(series_of([a, i]))) == 2
+    )
+    numbers = series_of([a, other, b])
+    assert numbers[0] == numbers[2] != numbers[1]

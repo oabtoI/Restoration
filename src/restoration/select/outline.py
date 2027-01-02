@@ -27,6 +27,7 @@ GAP = 0.004  # holes and threads narrower than this share of the longest side ar
 
 CLOSE_UP = 3  # the close-up is this many times smaller than the painting
 SAME = 0.85  # outlines that overlap more than this are shown once
+SOFT_EDGE = 3  # an outline grows by this many pixels on screen, to cover the soft edge of damage
 
 Click = tuple[float, float, bool]  # x, y, and whether to include that spot
 
@@ -42,6 +43,12 @@ def load_sam(name: str = MODEL):
         return Sam2Model.from_pretrained(name, revision=MODELS[name]).eval().to(DEVICE)
     finally:
         logging.set_verbosity(before)
+
+
+def soften(outline: np.ndarray) -> np.ndarray:
+    """The outline as the app shows and repairs it: a little wider than SAM 2 drew it."""
+    brush = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * SOFT_EDGE + 1,) * 2)
+    return cv2.dilate(outline.astype(np.uint8), brush) > 0
 
 
 class View:

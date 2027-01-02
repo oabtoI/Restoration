@@ -22,7 +22,7 @@ from restoration.baselines.evaluate import (
 from restoration.detector.model import OUTPUTS
 from restoration.detector.train import RUNS_DIR
 from restoration.metrics import paired_bootstrap
-from restoration.splits import SPLIT_PATH
+from restoration.splits import SPLIT_PATH, series_of
 
 RESULTS_DIR = Path("results")
 
@@ -68,7 +68,7 @@ def gain(before: dict, after: dict, score: str = "f1") -> tuple[float, float, fl
     """Average gain on the same paintings, with a 95% range."""
     ids = [i for i, row in before["paintings"].items() if row["f1"] is not None]
     lists = [[r["paintings"][i][score] for i in ids] for r in (before, after)]
-    return paired_bootstrap(*np.array(lists, dtype=float))
+    return paired_bootstrap(*np.array(lists, dtype=float), series=series_of(ids))
 
 
 def main() -> None:

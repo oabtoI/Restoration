@@ -19,7 +19,7 @@ from restoration.baselines.failures import compare
 from restoration.detector.evaluate import RESULTS_DIR
 from restoration.detector.model import NETWORKS
 from restoration.detector.prepare import read_prepared
-from restoration.detector.train import RUNS_DIR, predict
+from restoration.detector.train import RUNS_DIR, cache_for, predict, read_run
 from restoration.labels import GROUPS, group_mask, group_scored_mask
 from restoration.splits import SPLIT_PATH
 
@@ -27,10 +27,11 @@ from restoration.splits import SPLIT_PATH
 def main() -> None:
     parser = argparse.ArgumentParser(description="Save pictures of detected damage")
     parser.add_argument("run", help="run folder, such as detail_net")
-    parser.add_argument("--network", choices=NETWORKS, help="if the run has another name")
+    parser.add_argument("--network", choices=NETWORKS, help="only for runs without run.json")
     args = parser.parse_args()
     results = json.loads((RESULTS_DIR / f"{args.run}.json").read_text())
     folds = json.loads(SPLIT_PATH.read_text())["folds"]
+    network, backbone = read_run(args.run, args.network)
     folder = Path("outputs/detector/pictures") / args.run
     folder.mkdir(parents=True, exist_ok=True)
     print("Green: found. Red: false alarm. Blue: missed.")
@@ -40,9 +41,9 @@ def main() -> None:
         picks = {"worst": ordered[0], "middle": ordered[len(ordered) // 2], "best": ordered[-1]}
         for name, painting in picks.items():
             fold = next(n for n, ids in enumerate(folds) if painting in ids)
-            model = NETWORKS[args.network or args.run]()
+            model = NETWORKS[network]()
             model.load_state_dict(torch.load(RUNS_DIR / args.run / f"fold{fold}.pt"))
-            ready = read_prepared(painting)
+            ready = read_prepared(painting, cache_for(backbone))
             bins = to_bins(predict(model.eval(), ready)[group], ready.labels.shape)
             found = bins >= round(results[group]["cutoff_per_fold"][fold] * BINS)
             truth, scored = group_mask(ready.labels, group), group_scored_mask(ready.labels)

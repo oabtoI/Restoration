@@ -21,7 +21,7 @@ from PIL import Image
 from restoration.style.finish import finish
 from restoration.style.hairline import HAIRLINE, fade_in
 from restoration.style.holes import SENTENCE, join, lean
-from restoration.style.rebuild import HAIR, MULTIPLE, Painter, _resize, window
+from restoration.style.rebuild import HAIR, MULTIPLE, Painter, _resize, fit, window
 from restoration.style.surface import add_surface
 
 SIDE = 768  # the largest picture that a free Kaggle GPU has the memory to paint
@@ -31,6 +31,10 @@ MASKS = ("hair", "hairline", "healthy", "outline")
 HAIR_KIND, PART_KIND = "hair", "part"
 CLOSE = 0.01  # paint this near a loss may be stained by it, as a share of the longest side
 ENOUGH = 0.1  # an outline with less paint of its own, as a share of the loss, can't set the colours
+
+
+class Refused(ValueError):
+    """A file of versions that can be read, but not used. The message says why."""
 
 
 @dataclass(frozen=True)
@@ -138,7 +142,7 @@ def read_job(files: dict[str, bytes]) -> Job:
         or not (0 <= left <= width - wide and 0 <= top <= height - tall)
         or not 1 <= job.count <= MOST
     ):
-        raise ValueError("the parts of the file don't fit together")
+        raise Refused("the parts of the file don't fit together")
     return job
 
 
@@ -162,7 +166,7 @@ def paint_job(job: Job, painter: Painter, say=print) -> dict[str, bytes]:
             whole = finish(raw, job.picture, hair, job.healthy, _light(job))
             small, strip = _resize(whole[view], line[view], SIDE)
             raw_strip = painter(small, strip, sentence, None, n - 1)
-            whole[view] = _fit(raw_strip, whole[view].shape[1::-1])
+            whole[view] = fit(raw_strip, whole[view].shape[1::-1])
             strips[n] = whole
             say(f"Blended the hairline of version {n} of {job.count}")
     found = {f"version-{n}.png": _png(raw) for n, raw in painted.items()}
@@ -191,10 +195,10 @@ def fit_in(
     results = []
     for n in range(1, job.count + 1):
         say(n, job.count)
-        painted = _fit(_picture(files[f"version-{n}.png"]), (width, height))
+        painted = fit(_picture(files[f"version-{n}.png"]), (width, height))
         if job.kind == PART_KIND:
             # The filled picture from the job, because the photo may still show bare canvas.
-            first = np.where(job.hair[..., None], _fit(job.picture, (width, height)), part)
+            first = np.where(job.hair[..., None], fit(job.picture, (width, height)), part)
             joined = join(first, painted, job.hair, job.outline)
             calm = lean(joined, first, job.hair, job.outline)
             results.append(add_surface(calm, job.hair, job.outline, seed=n - 1))
@@ -202,7 +206,7 @@ def fit_in(
         good = healthy & ~job.hair & ~job.hairline
         result = finish(painted, part, job.hair, good, _light(job))
         if f"hairline-{n}.png" in files:
-            strip = _fit(_picture(files[f"hairline-{n}.png"]), (width, height))
+            strip = fit(_picture(files[f"hairline-{n}.png"]), (width, height))
             result = fade_in(result, job.hairline, strip, max(job.size))
         results.append(result)
     return results
@@ -221,11 +225,16 @@ def unpack(data: bytes) -> dict[str, bytes]:
     try:
         with zipfile.ZipFile(io.BytesIO(data)) as archive:
             if sum(entry.file_size for entry in archive.infolist()) > BIGGEST:
-                raise ValueError("this file is too big")
+                raise Refused("this file is too big")
             files = {name: archive.read(name) for name in archive.namelist()}
         job = read_job(files)
         missing = [n for n in range(1, job.count + 1) if f"version-{n}.png" not in files]
-    except (zipfile.BadZipFile, KeyError, TypeError, OSError, json.JSONDecodeError):
+        for name in files:
+            if name.startswith(("version-", "hairline-")):
+                _picture(files[name])
+    except Refused:
+        raise
+    except Exception:  # noqa: BLE001 - a damaged file can fail in many ways
         raise ValueError("this isn't a file of hair versions from the notebook") from None
     if missing:
         raise ValueError("some versions are missing, so the notebook may have stopped early")
@@ -234,11 +243,6 @@ def unpack(data: bytes) -> dict[str, bytes]:
 
 def _shrink(mask: np.ndarray, size: tuple[int, int]) -> np.ndarray:
     return cv2.resize(mask.astype(np.uint8), size, interpolation=cv2.INTER_NEAREST) > 0
-
-
-def _fit(picture: np.ndarray, size: tuple[int, int]) -> np.ndarray:
-    smaller = size[0] < picture.shape[1]
-    return cv2.resize(picture, size, interpolation=cv2.INTER_AREA if smaller else cv2.INTER_CUBIC)
 
 
 def _picture(data: bytes, mode: str = "RGB") -> np.ndarray:

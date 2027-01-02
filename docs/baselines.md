@@ -13,13 +13,13 @@ choose its own. Scores are averages over the paintings that have that kind of da
 
 | Damage | Paintings | Detector | Ranking | F1 | F1 of marking everything | Gain (95% range) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Thin lines | 29 | Crack filter | 0.615 | **0.126** | 0.092 | **+0.035** (+0.016 to +0.057) |
+| Thin lines | 29 | Crack filter | 0.615 | **0.126** | 0.092 | **+0.035** (+0.015 to +0.057) |
 | Thin lines | 29 | Unusualness | 0.456 | 0.091 | 0.092 | 0.000 (0.000 to 0.000) |
-| Missing paint | 46 | Crack filter | 0.578 | 0.173 | 0.192 | -0.019 (-0.056 to +0.013) |
+| Missing paint | 46 | Crack filter | 0.578 | 0.173 | 0.192 | -0.019 (-0.066 to +0.018) |
 | Missing paint | 46 | Unusualness | 0.512 | 0.191 | 0.192 | -0.001 (-0.003 to 0.000) |
 | Surface marks | 10 | Crack filter | 0.640 | 0.014 | 0.023 | -0.009 (-0.038 to +0.009) |
 | Surface marks | 10 | Unusualness | 0.512 | 0.003 | 0.023 | -0.019 (-0.052 to -0.001) |
-| Any damage | 49 | Crack filter | 0.584 | 0.217 | 0.234 | -0.017 (-0.054 to +0.016) |
+| Any damage | 49 | Crack filter | 0.584 | 0.217 | 0.234 | -0.017 (-0.063 to +0.020) |
 | Any damage | 49 | Unusualness | 0.483 | 0.234 | 0.234 | 0.000 (-0.001 to 0.000) |
 
 **Ranking** is how often a damaged pixel scores higher than a healthy one: 1 is perfect and 0.5 is
@@ -44,6 +44,6 @@ gets 0.211 on thin lines and marking everything gets 0.148.
 ## Limits
 
 - There are only 49 paintings, and just 10 with surface marks, so that row says very little.
-- Six paintings are panels from one series and look alike, so the ranges are a bit too narrow.
+- Six paintings are panels from one series and look alike, so the ranges count them as one.
 - The labels miss some fine cracks, so some false alarms are really correct. See
   [label-notes.md](label-notes.md).

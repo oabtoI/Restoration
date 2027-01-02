@@ -15,7 +15,7 @@ import numpy as np
 
 from restoration.data.artefact import Record, load, read_index
 from restoration.labels import GROUPS, group_mask
-from restoration.select.outline import MODEL, MODELS, Outliner, load_sam
+from restoration.select.outline import MODEL, MODELS, Outliner, load_sam, soften
 
 RESULTS = Path("results/outline.json")
 LONGEST, SHOWN = 4000, 1600  # the app shrinks photos to the first size. Outlines use the second
@@ -54,7 +54,7 @@ def overlap(a: np.ndarray, b: np.ndarray) -> float:
 
 
 def ways() -> dict[str, tuple]:
-    """Each model on the whole painting, and the app's way, which adds a close-up."""
+    """Each model on the whole painting, and the app's way: a close-up, and a wider edge."""
     models = {name: load_sam(name) for name in MODELS}
     whole = {name.split("hiera-")[1]: (model, False) for name, model in models.items()}
     return {**whole, "app": (models[MODEL], True)}
@@ -83,6 +83,8 @@ def test_painting(record: Record, tested: dict[str, tuple]) -> list[dict]:
             spot = (col + 0.5) * image.shape[1] / width, (row + 0.5) * image.shape[0] / height
             start = time.perf_counter()
             masks, best = ready.outline([(*spot, True)], (width, height))
+            if name == "app":
+                masks = [soften(m) for m in masks]
             clicking = time.perf_counter() - start
             rows.append(
                 {

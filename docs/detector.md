@@ -18,10 +18,10 @@ Gain of the detail net, with a 95% range:
 
 | Damage | Over the crack filter | Over the patch head |
 | --- | --- | --- |
-| Missing paint | +0.364 (+0.305 to +0.424) | +0.147 (+0.103 to +0.195) |
-| Thin lines | +0.220 (+0.145 to +0.297) | +0.160 (+0.107 to +0.214) |
-| Surface marks | +0.009 (-0.010 to +0.038) | +0.018 (0.000 to +0.043) |
-| Any damage | +0.393 (+0.338 to +0.451) | +0.137 (+0.101 to +0.176) |
+| Missing paint | +0.364 (+0.285 to +0.431) | +0.147 (+0.094 to +0.195) |
+| Thin lines | +0.220 (+0.146 to +0.297) | +0.160 (+0.108 to +0.211) |
+| Surface marks | +0.009 (-0.010 to +0.038) | +0.018 (0.000 to +0.044) |
+| Any damage | +0.393 (+0.323 to +0.453) | +0.137 (+0.096 to +0.175) |
 
 ## How it works
 

@@ -14,7 +14,8 @@ slider undoes as much of it as you choose. The slider starts at zero.
 
 ## Test
 
-123 paintings by artists it never saw. The number is the colour error left (Delta E 2000): 0 is
+123 paintings, all but 3 by artists it never saw. (Those 3 are by people who were listed under two names.
+Without them the scores differ by at most 0.04.) The number is the colour error left (Delta E 2000): 0 is
 identical, and around 1 is barely visible side by side.
 
 | Made-up varnish | Left as it is | Grey world | White patch | Usual colours | **Varnish model** |

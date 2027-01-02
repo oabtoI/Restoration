@@ -4,6 +4,7 @@ Every function takes boolean masks of the same shape. `scored` marks the pixels 
 `labels.scored_mask(...)` so the area around the artwork is ignored.
 """
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 import numpy as np
@@ -69,21 +70,33 @@ def tolerant_f1(
 
 
 def paired_bootstrap(
-    scores_a: np.ndarray, scores_b: np.ndarray, *, samples: int = 10_000, seed: int = 0
+    scores_a: np.ndarray,
+    scores_b: np.ndarray,
+    *,
+    series: Sequence | None = None,
+    samples: int = 10_000,
+    seed: int = 0,
 ) -> tuple[float, float, float]:
     """Average gain of model B over model A, with a 95% range.
 
     Each position must be the same painting in both lists. If the range includes 0, the test set
     is too small to say that B is better. Paintings where either score is NaN are skipped.
+
+    `series` names the series each painting belongs to. Panels of one series look alike, so they
+    are drawn together. Counting them apart would make the range too narrow.
     """
     a, b = np.asarray(scores_a, dtype=float), np.asarray(scores_b, dtype=float)
     if a.shape != b.shape or a.ndim != 1:
         raise ValueError("scores must be two lists of the same length")
-    gain = (b - a)[~np.isnan(a) & ~np.isnan(b)]
+    both = ~np.isnan(a) & ~np.isnan(b)
+    gain = (b - a)[both]
     if gain.size == 0:
         raise ValueError("no painting has a score from both models")
-    picks = np.random.default_rng(seed).integers(0, gain.size, size=(samples, gain.size))
-    low, high = np.percentile(gain[picks].mean(axis=1), [2.5, 97.5])
+    names = np.arange(a.size) if series is None else np.asarray(series)
+    member = np.unique(names[both], return_inverse=True)[1]
+    total, size = np.bincount(member, gain), np.bincount(member)
+    picks = np.random.default_rng(seed).integers(0, size.size, size=(samples, size.size))
+    low, high = np.percentile(total[picks].sum(axis=1) / size[picks].sum(axis=1), [2.5, 97.5])
     return float(gain.mean()), float(low), float(high)
 
 

@@ -14,7 +14,7 @@ from pathlib import Path
 
 import cv2
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageOps
 from PIL.PngImagePlugin import PngInfo
 
 from restoration.style.finish import finish
@@ -68,16 +68,26 @@ def rebuild(
     reference = clean_square(photo, healthy) if use_reference else None
     view = window(mask, MULTIPLE)
     small_photo, small_mask = _resize(photo[view], mask[view], side)
+    # Resizing skips pixels, so take every spot of the mask along, however small.
+    share = cv2.resize(
+        mask[view].astype(np.float32), small_mask.shape[::-1], interpolation=cv2.INTER_AREA
+    )
+    small_mask |= share > 0
     if reference is not None:
         sentence += MATCH
     painted = painter(small_photo, small_mask, sentence, reference, seed)
     height, width = mask[view].shape
-    painted = cv2.resize(painted, (width, height), interpolation=cv2.INTER_AREA)
+    painted = fit(painted, (width, height))
     whole = photo.copy()
     whole[view] = painted
     picture = finish(whole, photo, mask, healthy, light)
     # The whole area counts as a guess, even a pixel that happens to match the photo.
     return Rebuilt(picture, mask.copy())
+
+
+def fit(picture: np.ndarray, size: tuple[int, int]) -> np.ndarray:
+    smaller = size[0] < picture.shape[1]
+    return cv2.resize(picture, size, interpolation=cv2.INTER_AREA if smaller else cv2.INTER_CUBIC)
 
 
 def window(mask: np.ndarray, least: int = 1) -> tuple[slice, slice]:
@@ -135,7 +145,8 @@ def main() -> None:
     given = parser.parse_args()
     from restoration.style.painter import MODEL, paint
 
-    photo = np.asarray(Image.open(given.photo).convert("RGB"))
+    # A phone stores how to turn the photo in a tag.
+    photo = np.asarray(ImageOps.exif_transpose(Image.open(given.photo)).convert("RGB"))
     area, clean = (np.asarray(Image.open(p).convert("L")) > 127 for p in (given.area, given.clean))
     sentence = HAIR.format(look=given.look)
     for seed in range(given.versions):

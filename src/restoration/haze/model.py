@@ -18,11 +18,17 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
+from restoration import jpeg
+from restoration.baselines import unusualness
 from restoration.baselines.unusualness import MEAN, PATCH, STD, load_model
+from restoration.haze import colour as haze_colour
 from restoration.haze.colour import add_cracks, add_haze, random_colour, random_haze
-from restoration.varnish.paintings import read_group
+from restoration.jpeg import as_jpeg
+from restoration.saved import check_made_from, whole_file
+from restoration.varnish.paintings import LIST_PATH, read_group
 
 RUN_DIR = Path("outputs/haze")
+RECIPE = Path(__file__), haze_colour, jpeg, unusualness, LIST_PATH  # of the practice pictures
 CELLS = 24  # DINOv2 patches along each side
 SIDE = CELLS * PATCH  # 336
 OUT = 72  # the haze map's own size. Haze is soft, so this is enough
@@ -83,8 +89,7 @@ def make_example(painting: np.ndarray, rng: np.random.Generator):
         area = strength > 0.2 if rng.random() < 0.6 else random_haze((SIDE, SIDE), rng) > 0.3
         seen, _ = add_cracks(seen, area, rng)
     if rng.random() < 0.5:
-        quality = [cv2.IMWRITE_JPEG_QUALITY, int(rng.integers(50, 95))]
-        seen = cv2.imdecode(cv2.imencode(".jpg", seen, quality)[1], cv2.IMREAD_COLOR)
+        seen = as_jpeg(seen, int(rng.integers(50, 95)))
     return seen, clean, strength, colour / 255
 
 
@@ -182,12 +187,14 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=0)
     args = parser.parse_args()
     RUN_DIR.mkdir(parents=True, exist_ok=True)
-    saved = RUN_DIR / f"practice-{args.examples}-{args.seed}.pt"
+    saved = RUN_DIR / f"pictures-{args.examples}-{args.seed}.pt"
+    check_made_from(saved, *RECIPE)
     if not saved.exists():
         backbone, started = load_model(), time.time()
         train = prepare_set(backbone, list(read_group("train").values()), args.examples, args.seed)
         unseen = prepare_set(backbone, list(read_group("choose").values()), 320, 99)
-        torch.save((train, unseen), saved)
+        with whole_file(saved) as file:
+            torch.save((train, unseen), file)
         print(f"{args.examples} practice pictures in {time.time() - started:.0f} s", flush=True)
     train, unseen = torch.load(saved)
 

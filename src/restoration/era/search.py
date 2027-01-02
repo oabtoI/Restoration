@@ -17,6 +17,7 @@ from PIL import Image
 
 from restoration.era.dates import middle, read_years, years_apart
 from restoration.era.looks import LOOKS
+from restoration.saved import whole_file
 from restoration.varnish.paintings import IMAGES_DIR, is_colour_photo, read_groups
 
 CLOSE = 25  # paintings at most this many years apart count as from the same time
@@ -50,8 +51,8 @@ def describe(rows: list[dict], look: str) -> np.ndarray:
         path = OUT / look / f"{row['object_id']}.npy"
         if not path.exists():
             image = np.asarray(Image.open(IMAGES_DIR / f"{row['object_id']}.png").convert("RGB"))
-            path.parent.mkdir(parents=True, exist_ok=True)
-            np.save(path, LOOKS[look](image))
+            with whole_file(path) as file:
+                np.save(file, LOOKS[look](image))
         lines.append(np.load(path))
     return np.stack(lines)
 

@@ -43,6 +43,8 @@ At a cut-off of 0.5 it catches 53% of the real specks and wrongly flags 8% of th
 - The test was not fully blind. We looked at ten of its marks while working out why the main detector
   failed, before building this model. The model was then tested once and not changed.
 - 118 marks is a small test, which is why the range is wide.
+- Four pairs of marks lie so close together that the ring on the page holds both, so it isn't certain
+  which one was judged. New tests keep marks at least 30 pixels apart.
 - The marks were picked by a simple filter, so specks that filter missed are not tested.
 - It has not been scored on dirt or stains.
 - The app runs it beside the main detector. The two have not been scored together.

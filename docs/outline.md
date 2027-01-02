@@ -32,6 +32,9 @@ the overlap with the hand-drawn shape (IoU), from 0 to 1. Small pieces cover les
 | Base plus | 0.27 | 0.34 | 0.19 | 0.48 |
 | **Small, with a close-up (the app)** | **0.34** | **0.43** | **0.34** | **0.52** |
 
+The app also makes each outline 3 pixels wider, to cover the soft edge of damage. The last row was scored
+without that. The test now includes it, but has not been run again.
+
 The close-up raises the first outline by 0.04 (95% range 0.01 to 0.08). Part of the gain in the best
 outline comes from offering more of them. The larger model took twice as long to read a painting and did
 no better.

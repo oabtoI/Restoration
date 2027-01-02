@@ -174,5 +174,7 @@ def test_borrowed_brightness_counts_as_a_guess_even_without_borrowed_colour():
     strength[60:180, 100:220] = 0.6
     repair = recolour(picture, strength > 0, strength, np.ones((24, 32, 4), np.float32))
     middle = np.s_[90:150, 130:190]
-    assert to_lab(repair.picture)[middle][..., 0].mean() < to_lab(picture)[middle][..., 0].mean() - 5
+    assert (
+        to_lab(repair.picture)[middle][..., 0].mean() < to_lab(picture)[middle][..., 0].mean() - 5
+    )
     assert (repair.certainty()[middle] == GUESSED).all()

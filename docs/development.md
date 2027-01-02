@@ -125,7 +125,8 @@ for you. Every version is labelled as a guess. See [style.md](style.md).
 - **Tolerant F1** forgives a shift of a few pixels, because cracks are thin.
 - **Three groups** are scored separately: missing paint, thin lines and surface marks.
 - **Five folds:** each painting is tested once, by a model that never saw it. Panels from one series
-  always stay together, so the model can't recognise a painting's twin.
+  always stay together, so the model can't recognise a painting's twin. They also count as one when
+  working out how sure a score is.
 - **`paired_bootstrap`** says whether one model really beats another or just got lucky.
 
 The labels have limits, listed in [label-notes.md](label-notes.md).
@@ -194,6 +195,9 @@ python -m restoration.app.pack detail_net_healthy    # puts the trained models i
 python -m restoration.second_look.train      # needs the packed detector
 ```
 
+Slow steps keep what they made, and carry on from there. If the code, weights or list behind it have changed
+since, they stop and name the folder to delete.
+
 Run `restoration.varnish.paintings` before `restoration.detector.healthy --choose`, if you rebuild the
 list of well-kept paintings.
 
@@ -203,6 +207,8 @@ list of well-kept paintings.
 src/restoration/labels.py            damage classes and groups
 src/restoration/metrics.py           scores
 src/restoration/splits.py            the five folds
+src/restoration/saved.py             keeps slow results, and notices when they are out of date
+src/restoration/jpeg.py              makes practice pictures look like museum photos
 src/restoration/review_sheet.py      paintings beside their labels
 src/restoration/baselines/           crack filter and unusualness map
 src/restoration/detector/            the trained detector and the speck model

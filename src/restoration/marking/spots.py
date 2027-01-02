@@ -23,6 +23,7 @@ ANSWERS = ("speck", "not", "unsure")
 SIZE = 320  # pixels of painting shown around a spot
 DOTS, OTHERS = 3, 1  # spots from each painting: round marks, and long or uneven ones
 REPEATS = 10  # asked twice, to see how steady the answers are
+APART = 30  # pixels, so that the ring on the page holds one. The saved test has a few closer
 FIRST_ROUND = 15  # spots to answer before someone checks them
 
 
@@ -81,21 +82,29 @@ def build_spots(seed: int = 0) -> list[Spot]:
                 inside = ((marks > SIZE // 2) & (marks < area.size - SIZE // 2)).all(axis=1)
                 kind += [(area, round(x), round(y)) for x, y in marks[inside]]
         for kind, wanted in zip(found, (DOTS, OTHERS), strict=True):
-            for n in rng.permutation(len(kind))[:wanted]:
+            left = wanted
+            for n in rng.permutation(len(kind)):
                 area, x, y = kind[n]
+                x, y = area.x + x, area.y + y
+                mine = [s for s in spots if s.object_id == painting]
+                if any(np.hypot(s.spot_x - x, s.spot_y - y) < APART for s in mine):
+                    continue
                 spots.append(
                     Spot(
                         id=f"{painting}-{sum(s.object_id == painting for s in spots) + 1}",
                         object_id=painting,
                         title=area.title,
                         artist=area.artist,
-                        x=area.x + x - SIZE // 2,
-                        y=area.y + y - SIZE // 2,
+                        x=x - SIZE // 2,
+                        y=y - SIZE // 2,
                         size=SIZE,
-                        spot_x=area.x + x,
-                        spot_y=area.y + y,
+                        spot_x=x,
+                        spot_y=y,
                     )
                 )
+                left -= 1
+                if not left:
+                    break
     spots = [spots[n] for n in rng.permutation(len(spots))]
     first_half = spots[: len(spots) // 2]
     for n in rng.permutation(len(first_half))[:REPEATS]:
@@ -119,6 +128,9 @@ def save_answer(spot: Spot, answer: str) -> None:
 
 
 if __name__ == "__main__":
+    if SPOTS_PATH.exists():
+        # New marks could get the numbers of old ones, and with those the old answers.
+        raise SystemExit(f"{SPOTS_PATH} exists already, and {ANSWERS_PATH} belongs to it")
     chosen = [asdict(s) for s in build_spots()]
     text = json.dumps({"open": FIRST_ROUND, "spots": chosen}, indent=1, ensure_ascii=False)
     SPOTS_PATH.write_text(text + "\n", encoding="utf-8")

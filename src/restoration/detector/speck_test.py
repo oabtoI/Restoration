@@ -21,9 +21,10 @@ from restoration.detector.model import NETWORKS
 from restoration.detector.prepare import Prepared, prepare
 from restoration.detector.specks import RUN_DIR as SPECK_RUN_DIR
 from restoration.detector.specks import SpeckNet, find_specks
-from restoration.detector.train import RUNS_DIR, predict
+from restoration.detector.train import load_run, predict
 from restoration.marking.crops import load_crop, load_painting
 from restoration.marking.spots import Spot, read_answers, read_spots
+from restoration.saved import whole_file
 
 CACHE_DIR = Path("outputs/detector/met")
 RESULTS_DIR = Path("results")
@@ -36,8 +37,8 @@ def prepared_painting(object_id: int, backbone) -> Prepared:
     if not path.exists():
         image = np.asarray(load_painting(object_id))
         ready = prepare(backbone(), image, np.zeros(image.shape[:2], np.uint8))
-        path.parent.mkdir(parents=True, exist_ok=True)
-        np.savez(path, image=ready.image, labels=ready.labels, features=ready.features)
+        with whole_file(path) as file:
+            np.savez(file, image=ready.image, labels=ready.labels, features=ready.features)
     with np.load(path) as saved:
         return Prepared(**saved)
 
@@ -77,6 +78,8 @@ def speck_model_scores() -> dict[str, dict[str, float]]:
         model = SpeckNet()
         model.load_state_dict(torch.load(path))
         models.append(model.eval())
+    if not models:
+        raise FileNotFoundError(f"there are no trained speck models in {SPECK_RUN_DIR}")
     scores = {}
     for spot in asked_once():
         image = np.asarray(load_crop(spot))
@@ -86,13 +89,9 @@ def speck_model_scores() -> dict[str, dict[str, float]]:
     return scores
 
 
-def detector_scores(run: str, network: str) -> dict[str, dict[str, float]]:
+def detector_scores(run: str, network: str | None = None) -> dict[str, dict[str, float]]:
     """Every mark's score, averaged over the models trained on different folds."""
-    models = []
-    for path in sorted((RUNS_DIR / run).glob("fold*.pt")):
-        model = NETWORKS[network]()
-        model.load_state_dict(torch.load(path))
-        models.append(model.eval())
+    models = load_run(run, network)
     loaded = []
 
     def backbone():
@@ -159,12 +158,12 @@ def agreement(answers: dict[str, str]) -> tuple[int, int]:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Grade a detector on specks")
     parser.add_argument("run", help="run folder, such as detail_net")
-    parser.add_argument("--network", choices=NETWORKS, help="if the run has another name")
+    parser.add_argument("--network", choices=NETWORKS, help="only for runs without run.json")
     args = parser.parse_args()
     if args.run == SPECK_RUN_DIR.name:
         scores = speck_model_scores()
     else:
-        scores = detector_scores(args.run, args.network or args.run)
+        scores = detector_scores(args.run, args.network)
     answers = read_answers()
     result = grade(scores, answers)
     same, asked = agreement(answers)

@@ -25,7 +25,7 @@ from restoration.repair.fill import fill
 from restoration.repair.rubbed import repair_worn
 from restoration.varnish.colour import delta_e, to_lab
 from restoration.varnish.paintings import read_group
-from restoration.wear.areas import find_areas
+from restoration.wear.areas import find_areas, join_background
 from restoration.wear.colour import add_wear, random_grey, random_wear, rub_through
 from restoration.wear.model import guess_wear, load_models
 
@@ -45,8 +45,10 @@ def practice_wear(shape: tuple[int, int], rng: np.random.Generator) -> np.ndarra
 
 
 def marked(strength: np.ndarray, areas: np.ndarray, level: str) -> np.ndarray:
+    """What the app marks as worn, with the areas behind the subject joined as it does."""
+    areas, behind = join_background(areas)
     nothing = Marks([], np.zeros(strength.shape, np.int32))
-    return add_worn(nothing, strength, areas, WEAR_CUTOFFS[level]).worn > 0
+    return add_worn(nothing, strength, areas, WEAR_CUTOFFS[level], behind).worn > 0
 
 
 def shading_kept(result: np.ndarray, real: np.ndarray, patch: np.ndarray) -> float:

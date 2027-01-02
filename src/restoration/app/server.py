@@ -52,7 +52,7 @@ from restoration.approvals.reviews import (
 from restoration.repair.restore import restore
 from restoration.repair.rubbed import repair_worn
 from restoration.second_look.flecks import find_spots
-from restoration.select.outline import Outliner, load_sam
+from restoration.select.outline import SOFT_EDGE, Outliner, load_sam, soften
 from restoration.style.versions import HAIR_KIND, PART_KIND
 from restoration.varnish.colour import remove_varnish
 
@@ -62,7 +62,6 @@ BIGGEST_UPLOAD = 200_000_000
 BIGGEST_PHOTO = 500_000_000  # pixels, because a small file can unpack to more than fits in memory
 SUGGEST = 0.3  # suggest approving a mark that is at least this likely to be damage
 PRACTISED = {"missing_paint", "thin_lines"}  # the kinds that `approvals.practise` learned from
-SOFT_EDGE = 3  # an outline grows by this many pixels on screen, to cover the soft edge of damage
 
 
 @dataclass(frozen=True)
@@ -115,8 +114,7 @@ class Session:
             masks, best = self.outliner.outline(spots, (width, height))
         if self.photo is not photo:
             return None
-        brush = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * SOFT_EDGE + 1,) * 2)
-        masks = [cv2.dilate(m.astype(np.uint8), brush) > 0 if m.any() else m for m in masks]
+        masks = [soften(m) for m in masks]
         return {
             "choices": [{"runs": to_runs(m), "share": float(m.mean())} for m in masks],
             "best": best,

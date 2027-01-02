@@ -81,7 +81,9 @@ function fetchPicture(spot) {
   return spot.picture;
 }
 
+// True if it could be opened.
 async function open(i) {
+  let opened = false;
   busy = true; index = i; update();
   const spot = spots[i];
   try {
@@ -91,11 +93,13 @@ async function open(i) {
     say("");
     draw();
     busy = false;
+    opened = true;
     if (spots[i + 1]) fetchPicture(spots[i + 1]).catch(() => {});  // so the next one is instant
   } catch (error) {
     say(`Could not open this one: ${error.message}. Check your internet connection and reload the page.`);
   }
   update();
+  return opened;
 }
 
 function update() {
@@ -181,8 +185,8 @@ window.addEventListener("resize", draw);
 request("/spots").then(r => r.json()).then(async answer => {
   spots = answer.spots; total = answer.total;
   const first = spots.findIndex(s => !s.answer);
-  await open(first < 0 ? spots.length - 1 : first);
-  if (first < 0) finished();
+  const opened = await open(first < 0 ? spots.length - 1 : first);
+  if (first < 0 && opened) finished();
 }).catch(error => say(`Could not start: ${error.message}`));
 </script>
 </body>

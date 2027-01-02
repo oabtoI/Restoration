@@ -61,7 +61,7 @@ def score(result: np.ndarray, real: np.ndarray, hair: np.ndarray) -> dict[str, f
     }
 
 
-def run(group: str, painter: Painter, folder: Path, use_reference: bool = True) -> dict:
+def run(group: str, painter: Painter, folder: Path, use_reference: bool = False) -> dict:
     scores = {}
     folder.mkdir(parents=True, exist_ok=True)
     for entry in json.loads(LIST_PATH.read_text())[group]:
@@ -92,12 +92,12 @@ def run(group: str, painter: Painter, folder: Path, use_reference: bool = True) 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Score the hair rebuild")
     parser.add_argument("--group", choices=("choose", "test"), default="choose")
-    parser.add_argument("--no-reference", action="store_true", help="don't show it clean paint")
+    parser.add_argument("--reference", action="store_true", help="show it clean paint too")
     given = parser.parse_args()
     from restoration.style.painter import paint
 
-    name = given.group + ("-no-reference" if given.no_reference else "")
-    results = run(given.group, paint, OUT / name, not given.no_reference)
+    name = given.group + ("-reference" if given.reference else "")
+    results = run(given.group, paint, OUT / name, given.reference)
     text = json.dumps(results, indent=2)
     print(text)
     (OUT / f"{name}.json").write_text(text + "\n")

@@ -7,7 +7,7 @@ import pytest
 pytest.importorskip("torch", reason="needs the extra packages: pip install -e '.[model]'")
 
 from restoration.app.analyse import add_faded, separate_marks  # noqa: E402
-from restoration.real_damage.run import choose, read_list, zone_mask  # noqa: E402
+from restoration.real_damage.run import choose, read_list, summarise, zone_mask  # noqa: E402
 
 CORNER = [{"why": "wall", "corners": [[0, 0], [0.5, 0], [0.5, 0.5], [0, 0.5]]}]
 
@@ -63,3 +63,12 @@ def test_every_painting_has_a_source_and_was_never_trained_on():
             collect(json.loads(path.read_text(encoding="utf-8")))
     met = {int(p["page"].rsplit("/", 1)[1]) for p in paintings if "metmuseum" in p["page"]}
     assert met and not met & used
+
+
+def test_a_summary_never_mixes_versions_of_the_app(tmp_path, capsys):
+    for name, app in [("a", "new"), ("b", "old"), ("c", "new"), ("d", None)]:
+        (tmp_path / name).mkdir()
+        (tmp_path / name / "result.json").write_text(json.dumps({"id": name, "app": app}))
+    found = summarise(tmp_path, "new")
+    assert [r["id"] for r in found["paintings"]] == ["a", "c"]
+    assert "Left out 2" in capsys.readouterr().out

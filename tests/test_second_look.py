@@ -7,6 +7,7 @@ import pytest
 from restoration.second_look.lines import narrow, slanted
 from restoration.second_look.model import Trees, might_be_painted, near
 from restoration.second_look.strokes import FEATURES, find_strokes
+from restoration.splits import read_series
 
 SIDE = 2072
 
@@ -153,3 +154,12 @@ def test_looking_again_keeps_every_pixel_in_one_numbered_mark():
     # Until someone approves it, nothing that might be painted is repaired.
     sure = {m.id for m in second.marks if m.kind != PAINTED}
     assert not second.mask(sure)[101, 300] and second.mask({painted})[101, 300]
+
+
+def test_panels_of_one_series_are_never_learned_from_and_judged():
+    from restoration.second_look.train import share_out
+
+    names = sorted({i for pair in read_series() for i in pair}) + [str(n) for n in range(30)]
+    part = dict(zip(names, share_out(names), strict=True))
+    assert all(part[a] == part[b] for a, b in read_series())
+    assert len(set(part.values())) > 1
