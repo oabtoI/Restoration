@@ -14,6 +14,7 @@ pytest
 ```
 
 The tests use only files in this repository, so they run without downloading the dataset.
+Those in `tests/test_page.py` click through the app in Google Chrome, and are skipped without it.
 
 ## Use the app
 

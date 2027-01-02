@@ -162,13 +162,19 @@ def client(monkeypatch, tmp_path):
     address = f"http://127.0.0.1:{server.server_address[1]}"
 
     def ask(path, body=None, **headers):
-        request = urllib.request.Request(address + path, data=body, headers=headers)
+        """Like the page, this says which painting it is about."""
+        sign = "&" if "?" in path else "?"
+        url = f"{address}{path}{sign}painting={ask.painting}"
+        request = urllib.request.Request(url, data=body, headers=headers)
         with urllib.request.urlopen(request) as response:
             answer = response.read()
         while body is not None and json.loads(ask("/status"))["busy"]:
             time.sleep(0.01)
+        if path == "/photo" and not json.loads(ask("/status"))["error"]:
+            ask.painting = json.loads(answer)["painting"]
         return answer
 
+    ask.address, ask.painting = address, ""
     yield ask
     server.shutdown()
     server.server_close()
@@ -316,6 +322,40 @@ def test_a_file_that_is_not_a_photo_leaves_the_open_painting_alone(client):
     assert np.array_equal(np.asarray(Image.open(io.BytesIO(client("/download")))), photo())
 
 
+def test_a_photo_that_cannot_be_checked_leaves_the_open_painting_alone(client, monkeypatch):
+    client("/photo", png(photo()))
+
+    def no_memory(photo, say):
+        raise MemoryError("out of memory")
+
+    monkeypatch.setattr(app, "analyse", no_memory)
+    client("/photo", png(photo()[::-1]))
+    assert "out of memory" in json.loads(client("/status"))["error"]
+    client("/repair", b'{"level": "thorough", "approved": [1]}')
+    result = np.asarray(Image.open(io.BytesIO(client("/download"))))
+    mark = separate_marks(score_maps(), CUTOFFS).map == 1
+    assert np.array_equal((result != photo()).any(axis=2), mark)
+
+
+def test_an_older_tab_cannot_touch_the_painting_opened_after_it(client):
+    client("/photo", png(photo()))
+    older = client.painting
+    client("/photo", png(photo()[::-1]))
+    newer, client.painting = client.painting, older
+    wanted = {"level": "thorough", "approved": [1], "clicked": [1], "learn": True}
+    for path, body in [
+        ("/repair", json.dumps(wanted).encode()),
+        ("/suggest", b'{"level": "careful", "approved": [], "rejected": []}'),
+        ("/marks", None),
+        ("/download", None),
+    ]:
+        with pytest.raises(urllib.error.HTTPError, match="409"):
+            client(path, body)
+    client.painting = newer
+    assert np.array_equal(np.asarray(Image.open(io.BytesIO(client("/download")))), photo()[::-1])
+    assert not reviews.read_reviews()
+
+
 def test_every_mark_is_in_one_group_and_far_marks_are_apart():
     scores = {kind: np.zeros((400, 400), np.float32) for kind in CUTOFFS}
     for left in (10, 40, 350):
@@ -417,6 +457,7 @@ def test_answers_are_saved_only_when_asked_and_teach_the_next_painting(client):
     # The same photo doesn't learn from itself, but another one does.
     client("/photo", png(photo()))
     assert suggest([], [])["reviewed"] == 0
+    assert not json.loads(client("/learned"))["saved"]
     client("/photo", png(photo()[:, ::-1]))
     # The speck was never clicked, only turned down with the rest, so specks are still unknown.
     assert suggest([], [])["reviewed"] == 1 and "4" not in suggest([], [])["chances"]
