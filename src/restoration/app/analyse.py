@@ -14,6 +14,7 @@ import torch
 
 from restoration.approvals.describe import describe
 from restoration.baselines.unusualness import load_model, patch_features
+from restoration.cracks.model import AGREES, CrackNet, crowded, find_cracks
 from restoration.detector.model import DetailNet
 from restoration.detector.prepare import prepare
 from restoration.detector.specks import SpeckNet, find_specks
@@ -33,6 +34,7 @@ LEVELS = ("careful", "thorough")  # fewest false alarms, or fewest misses
 KINDS = ("missing_paint", "thin_lines", "specks")
 FADED = "faded_patches"  # found by its own model, and allowed to lie under the other kinds
 PAINTED = "might_be_painted"  # suspected damage that looks like brushwork, for a person to decide
+CLEAR_LINES = "clear_lines"  # the cut-off above which a crack needs no second opinion
 WORN = "worn_paint"  # the same, and split by area, such as the head and the background
 SMALLEST = {"missing_paint": 30, "thin_lines": 40, "specks": 3}  # pixels of the photo
 GROW = {"missing_paint": 3, "thin_lines": 2, "specks": 2}  # repairs need to cover soft edges too
@@ -130,6 +132,7 @@ class Models:
     haze_models: list = field(default_factory=list)
     wear_models: list = field(default_factory=list)
     trees: dict[str, Trees] = field(default_factory=dict)  # for each of LEVELS
+    crack_models: list = field(default_factory=list)
 
 
 @lru_cache(maxsize=1)
@@ -143,6 +146,7 @@ def load_models() -> Models:
         haze_models=load_networks("haze", HazeNet),
         wear_models=load_networks("wear", WearNet),
         trees={level: load_trees(WEIGHTS_DIR / "second_look.npz", level) for level in LEVELS},
+        crack_models=load_networks("cracks", CrackNet),
     )
 
 
@@ -170,7 +174,9 @@ def analyse(image: np.ndarray, models: Models | None = None, say=lambda text: No
     scores["specks"] = np.mean([_specks(m, image) for m in models.speck_models], axis=0)
     say("Checking for yellowed varnish")
     varnish = guess_varnish(models.varnish_models, image) if models.varnish_models else NO_VARNISH
-    levels, held_back = both_levels(scores, models.cutoffs)
+    say("Checking which cracks are really there")
+    cracks = find_cracks(models.crack_models, image) > AGREES if models.crack_models else None
+    levels, held_back = both_levels(scores, models.cutoffs, cracks)
     if models.trees:
         say("Taking a second look at each mark")
         levels = {
@@ -211,14 +217,16 @@ def describable(marks: Marks) -> list[Mark]:
 
 
 def both_levels(
-    scores: dict[str, np.ndarray], cutoffs: dict[str, dict[str, float]]
+    scores: dict[str, np.ndarray],
+    cutoffs: dict[str, dict[str, float]],
+    cracks: np.ndarray | None = None,
 ) -> tuple[dict[str, Marks], bool]:
     """The marks for each level, and whether Thorough had to be held back to Careful's marks.
 
     A repair is copied from the paint around it. When most of a painting would be repaired, what
     comes out is no longer the painting.
     """
-    levels = {level: separate_marks(scores, cutoffs[level]) for level in LEVELS}
+    levels = {level: separate_marks(scores, cutoffs[level], cracks) for level in LEVELS}
     held_back = (levels["thorough"].map > 0).mean() > MOST_MARKED
     if held_back:
         levels["thorough"] = levels["careful"]
@@ -334,13 +342,23 @@ def _specks(model: SpeckNet, image: np.ndarray) -> np.ndarray:
     return result
 
 
-def separate_marks(scores: dict[str, np.ndarray], cutoffs: dict[str, float]) -> Marks:
-    """Turn score maps into numbered marks. Where two kinds overlap, the first in KINDS wins."""
+def separate_marks(
+    scores: dict[str, np.ndarray], cutoffs: dict[str, float], cracks: np.ndarray | None = None
+) -> Marks:
+    """Turn score maps into numbered marks. Where two kinds overlap, the first in KINDS wins.
+
+    `cracks` is True where the crack model agrees. The damage model can mark a whole cracked area,
+    with the belt or bridle painted there. So near a solid slab of crack marks, a faint one only
+    counts if both agree.
+    """
     shape = next(iter(scores.values())).shape
     where = np.zeros(shape, np.int32)
     marks = []
     for kind in KINDS:
-        found = (scores[kind] >= cutoffs[kind]).astype(np.uint8)
+        found = scores[kind] >= cutoffs[kind]
+        if kind == "thin_lines" and cracks is not None:
+            found &= cracks | (scores[kind] >= cutoffs[CLEAR_LINES]) | ~crowded(found)
+        found = found.astype(np.uint8)
         side = 2 * GROW[kind] + 1
         brush = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (side, side))
         # Growing first joins pieces that nearly touch, so there is less to click.

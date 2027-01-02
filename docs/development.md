@@ -211,6 +211,7 @@ src/restoration/data/duplicates.py   same-artwork check
 src/restoration/marking/             the speck test page
 src/restoration/varnish/             the yellowed varnish model
 src/restoration/haze/                the faded patch model
+src/restoration/cracks/              tells cracks from painted lines by their shape
 src/restoration/second_look/         tells brushwork from damage, and finds thin splits
 src/restoration/wear/                the worn paint model, and the areas of a painting
 src/restoration/repair/              lifts haze, recolours worn paint and fills in approved damage
