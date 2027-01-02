@@ -16,7 +16,7 @@ from PIL import Image
 
 from restoration.app.analyse import FADED, PAINTED, WORN, Mark, Marks
 from restoration.app.pictures import encode, for_screen, shown_size, shrink_map
-from restoration.repair.record import GUESSED, METHODS, RECOVERED, Repair
+from restoration.repair.record import GUESSED, METHODS, RECOVERED, How, Repair
 from restoration.varnish.colour import Varnish, remove_varnish
 
 # Blue and orange stay apart for people with any common kind of colour blindness.
@@ -63,7 +63,7 @@ class Rebuild:
 class Decision:
     """What a person approved, and the repair that was made from it."""
 
-    level: str
+    level: str | None  # None if nothing was repaired, and only a lost part was rebuilt
     marks: Marks
     approved: frozenset[int]
     by_hand: np.ndarray  # True where a person added damage that no mark covered
@@ -120,14 +120,13 @@ def report(
     after = remove_varnish(after, varnish, strength)
     parts = [_summary(decision, strength), _photo_facts(photo, original)]
     pictures = [("Before", for_screen(photo))]
+    answered = decision is not None and decision.level is not None
+    if answered:
+        caption = "What was suggested. Solid marks were approved, faint ones weren't"
+        pictures.append((caption, _marks(photo, decision)))
     if decision is not None:
-        pictures += [
-            (
-                "What was suggested. Solid marks were approved, faint ones weren't",
-                _marks(photo, decision),
-            ),
-            ("What changed. Blue was recovered, orange was guessed", _changes(photo, decision)),
-        ]
+        caption = "What changed. Blue was recovered, orange was guessed"
+        pictures.append((caption, _changes(photo, decision)))
     pictures.append(("After", for_screen(after)))
     parts.append("<h2>Pictures</h2><div class=pictures>")
     parts += [
@@ -137,9 +136,11 @@ def report(
     ]
     parts.append("</div>")
     if decision is not None:
-        parts += [_methods(decision.repair), _rebuild(decision.rebuild), _decisions(decision)]
+        parts += [_methods(decision.repair), _rebuild(decision.rebuild)]
+    if answered:
+        parts.append(_decisions(decision))
     parts += [_varnish(strength), LIMITS]
-    if decision is not None:
+    if answered:
         parts.append(_every_mark(decision))
     now = datetime.now().astimezone()
     made = f"Made on {now.day} {now:%B %Y at %H:%M} ({now.tzname()})"
@@ -316,6 +317,12 @@ def _varnish(strength: float) -> str:
 
 def _every_mark(decision: Decision) -> str:
     marks, certainty = decision.marks, decision.repair.certainty()
+    rebuilt, by_hand = decision.repair.how == How.REBUILT, decision.by_hand
+    causes = {
+        "part of it was rebuilt": rebuilt,
+        "part of it was added by hand": by_hand & ~rebuilt,
+        "part of it lies in another approved area": ~by_hand & ~rebuilt,
+    }
     size = max((m.id for m in marks.marks), default=0) + 1
 
     def counted(where: np.ndarray) -> np.ndarray:
@@ -327,11 +334,20 @@ def _every_mark(decision: Decision) -> str:
     layers = {FADED: marks.patches, WORN: marks.worn}
     whole = {kind: counted(layer) for kind, layer in layers.items() if layer is not None}
 
+    # For each layer, the marks that each cause changed something in.
+    changed = {why: where & (certainty > 0) for why, where in causes.items()}
+    reasons = {
+        kind: {why: set(np.unique(layer[where]).tolist()) for why, where in changed.items()}
+        for kind, layer in {None: marks.map, **layers}.items()
+        if layer is not None
+    }
+
     def row(m: Mark) -> list[str]:
         count = whole.get(m.kind, top)[m.id]
         decided = "Approved" if m.id in decision.approved else "Not approved"
         if m.id not in decision.approved and count[1:].any():
-            decided += ", but part of it lies in another approved area"
+            inside = reasons.get(m.kind, reasons[None])
+            decided += ", but " + " and ".join(why for why, ids in inside.items() if m.id in ids)
         left, above, width, height = m.box
         return [
             str(m.id),

@@ -11,6 +11,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 import torch
+from scipy.ndimage import distance_transform_edt
 
 from restoration.approvals.describe import describe
 from restoration.baselines.unusualness import load_model, patch_features
@@ -70,18 +71,39 @@ class Marks:
         ids = [m.id for m in self.marks if m.id in approved and m.kind not in (FADED, WORN)]
         return np.isin(self.map, ids)
 
-    def faded(self, approved: set[int]) -> np.ndarray:
-        """True on the whole of each faded patch a person approved, cracks inside it included."""
-        return self._whole(self.patches, FADED, approved)
+    def faded(self, approved: set[int], refused: np.ndarray | None = None) -> np.ndarray:
+        """True on the whole of each faded patch a person approved, cracks inside it included.
 
-    def worn_paint(self, approved: set[int]) -> np.ndarray:
-        """True on the whole of each worn area a person approved, other damage on it included."""
-        return self._whole(self.worn, WORN, approved)
+        `refused` is True on the pieces of it that got no yes, where nothing lies on top of them.
+        """
+        return self._whole(self.patches, FADED, approved, refused)
 
-    def _whole(self, layer: np.ndarray | None, kind: str, approved: set[int]) -> np.ndarray:
+    def worn_paint(self, approved: set[int], refused: np.ndarray | None = None) -> np.ndarray:
+        """The same for each worn area a person approved."""
+        return self._whole(self.worn, WORN, approved, refused)
+
+    def _whole(
+        self,
+        layer: np.ndarray | None,
+        kind: str,
+        approved: set[int],
+        refused: np.ndarray | None = None,
+    ) -> np.ndarray:
+        whole = np.zeros(self.map.shape, bool)
         if layer is None:
-            return np.zeros(self.map.shape, bool)
-        return np.isin(layer, [m.id for m in self.marks if m.id in approved and m.kind == kind])
+            return whole
+        for mark in self.marks:
+            if mark.id not in approved or mark.kind != kind:
+                continue
+            area, shown = layer == mark.id, self.map == mark.id
+            if refused is not None and (refused & shown).any():
+                # What lies under another mark goes with the nearest part that shows.
+                nearest = distance_transform_edt(
+                    ~shown, return_distances=False, return_indices=True
+                )
+                area &= ~refused[tuple(nearest)]
+            whole |= area
+        return whole
 
     def still_painted(self, painted: set[int], spots: Spots) -> np.ndarray:
         """True on the sound paint in areas where a person said that only small spots are lost."""
@@ -230,7 +252,8 @@ def look_again(
 ) -> Marks:
     """Cut away healthy paint beside thin splits, and set aside what is almost surely painted.
 
-    Anything the app is unsure about stays a normal mark, so that damage is not left behind.
+    Anything the app is unsure about stays a normal mark, so that damage is not left behind. Only
+    painted crumbs under `ASK_SMALLEST` are dropped without asking: there is too little to look at.
     """
     everything = found.map > 0
     doubtful = might_be_painted(trees, image, scores, everything)

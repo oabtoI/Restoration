@@ -12,7 +12,7 @@ from dataclasses import dataclass, replace
 
 import numpy as np
 
-from restoration.app.analyse import LEVELS, WORN_EDGE, Analysis
+from restoration.app.analyse import LEVELS, WORN_EDGE, Analysis, Marks
 from restoration.app.report import Decision, Rebuild
 from restoration.repair.record import How, Repair, recorded
 from restoration.repair.restore import restore
@@ -117,8 +117,8 @@ def add_hair(
         return repaired
     if repaired is None:
         nothing = np.zeros(photo.shape[:2], np.uint8)
-        marks = analysis.levels[LEVELS[0]]
-        repaired = Decision(LEVELS[0], marks, frozenset(), nothing > 0, Repair(photo, nothing))
+        marks = Marks([], nothing.astype(np.int32))  # nobody has answered any
+        repaired = Decision(None, marks, frozenset(), nothing > 0, Repair(photo, nothing))
     job = versions.job
     where = job.hair | job.hairline
     picture, how = repaired.repair.picture.copy(), np.zeros(photo.shape[:2], np.uint8)

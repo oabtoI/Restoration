@@ -36,6 +36,7 @@ from restoration.app.rebuild import (
 from restoration.app.report import Decision, Original, change_map, report, shares
 from restoration.approvals.learn import Taste, load_taste
 from restoration.approvals.reviews import (
+    NEITHER,
     NO,
     NO_ANSWER,
     YES,
@@ -45,6 +46,7 @@ from restoration.approvals.reviews import (
     learn_from,
     read_reviews,
     save_review,
+    saved_files,
     spread_out,
 )
 from restoration.repair.restore import restore
@@ -57,6 +59,7 @@ from restoration.varnish.colour import remove_varnish
 PAGE = Path(__file__).with_name("page.html")
 LONGEST_SIDE = 4000  # bigger photos are shrunk to this, to keep the wait reasonable
 BIGGEST_UPLOAD = 200_000_000
+BIGGEST_PHOTO = 500_000_000  # pixels, because a small file can unpack to more than fits in memory
 SUGGEST = 0.3  # suggest approving a mark that is at least this likely to be damage
 PRACTISED = {"missing_paint", "thin_lines"}  # the kinds that `approvals.practise` learned from
 SOFT_EDGE = 3  # an outline grows by this many pixels on screen, to cover the soft edge of damage
@@ -161,8 +164,9 @@ class Session:
         """
         reviews = [r for r in read_reviews() if r.fingerprint != original.fingerprint]
         taste = learn_from(load_taste(WEIGHTS_DIR / "approvals.npz"), reviews)
+        reviews = [r for r in reviews if r.answered.any()]
         # Turning down a kind only along with "the rest" is too little to start guessing about it.
-        kinds = {str(k) for r in reviews for k in r.kinds[r.clicked & (r.answers != NO_ANSWER)]}
+        kinds = {str(k) for r in reviews for k in r.kinds[r.clicked & r.answered]}
         return taste, len(reviews), kinds
 
     def keep_answers(self, given: Answers) -> None:
@@ -179,7 +183,7 @@ class Session:
         repaired = np.bincount(done.marks.map[final], minlength=ids.max(initial=0) + 1)
         answers = [
             # An approved mark that was mostly trimmed away says neither yes nor no.
-            (YES if repaired[m.id] >= m.area / 2 else NO_ANSWER)
+            (YES if repaired[m.id] >= m.area / 2 else NEITHER)
             if m.id in done.approved
             else (NO if m.id in given.rejected else NO_ANSWER)
             for m in marks
@@ -240,21 +244,25 @@ class Session:
         removed: np.ndarray | None = None,
         answers: Answers | None = None,
         painted: set[int] = frozenset(),
+        refused: np.ndarray | None = None,
     ) -> None:
         """`added` and `removed` are what a person drew, at the size used on screen.
 
-        In the marks in `painted`, a person said that most of the paint is still there.
+        `refused` is the pieces of an approved mark that got no yes, as far as they show. In the
+        marks in `painted`, a person said that most of the paint is still there.
         """
         self.say("Repairing")
         marks = self.analysis.levels[level]
-        mask, faded = marks.mask(approved), marks.faded(approved)
+        refused = self.full_size(refused)
+        mask, faded = marks.mask(approved), marks.faded(approved, refused)
+        worn = marks.worn_paint(approved, refused)
         by_hand, left_out = self.full_size(added), self.full_size(removed)
         sound = np.zeros(mask.shape, bool)
         if painted & approved:
             sound = marks.still_painted(painted & approved, find_spots(self.photo)) & mask
         mask = mask & ~left_out & ~sound | by_hand
         faded &= ~left_out
-        worn = marks.worn_paint(approved) & ~left_out
+        worn &= ~left_out
         photo, wear = self.photo, self.analysis.wear
         first = None
         if wear is not None and worn.any():
@@ -325,18 +333,36 @@ def read_photo(data: bytes) -> np.ndarray:
         photo = Image.open(io.BytesIO(data))
     except UnidentifiedImageError:
         raise ValueError("this file isn't a photo the app can read") from None
+    if photo.width * photo.height > BIGGEST_PHOTO:
+        raise ValueError("this photo has too many pixels to open. Save a smaller copy first")
     profile = photo.info.get("icc_profile")
-    photo = ImageOps.exif_transpose(photo).convert("RGB")
+    photo = ImageOps.exif_transpose(photo)
+    if photo.mode[0] in "IF":
+        photo = Image.fromarray(eight_bits(photo))
+    photo = photo.convert("RGB")
     if profile:
         try:
             source = ImageCms.ImageCmsProfile(io.BytesIO(profile))
             photo = ImageCms.profileToProfile(photo, source, ImageCms.createProfile("sRGB"))
         except ImageCms.PyCMSError:
             pass  # a broken or non-RGB profile: use the colours as they are
+    smallest = min(photo.size)
     photo.thumbnail((LONGEST_SIDE, LONGEST_SIDE), Image.Resampling.LANCZOS)
     if min(photo.size) < 100:
-        raise ValueError("this photo is too small to work with")
+        problem = "too small" if smallest < 100 else "too long and narrow"
+        raise ValueError(f"this photo is {problem} to work with")
     return np.asarray(photo)
+
+
+def eight_bits(photo: Image.Image) -> np.ndarray:
+    """A grey scan with finer steps than 8 bits. Pillow would cut off everything above 255."""
+    values = np.nan_to_num(np.asarray(photo, np.float32))
+    white = 65535
+    if not photo.mode.startswith("I;16"):
+        # These don't say what white is, so take the first usual value that nothing goes over.
+        usual = (1, 255, 65535) if photo.mode == "F" else (255, 65535)
+        white = next((n for n in usual if values.max() <= n), values.max())
+    return (values / white * 255).clip(0, 255).round().astype(np.uint8)
 
 
 def to_runs(mask: np.ndarray) -> list[int]:
@@ -387,7 +413,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(HTTPStatus.NOT_FOUND)
         elif url.path == "/learned":
             test = is_test_painting(s.original.fingerprint)
-            self._send_json({"paintings": len(read_reviews()), "saved": s.saved, "test": test})
+            self._send_json({"paintings": len(saved_files()), "saved": s.saved, "test": test})
         elif level not in LEVELS:
             self.send_error(HTTPStatus.BAD_REQUEST, "There is no such level")
         elif url.path == "/marks":
@@ -515,6 +541,7 @@ class Handler(BaseHTTPRequestHandler):
                 painted = {int(i) for i in wanted.get("painted", [])}
                 added = self._added(wanted.get("added", []), wanted.get("areas", []))
                 removed = self._added(wanted.get("removed", []), [])
+                refused = self._added(wanted.get("refused", []), [])
                 answers = None
                 if wanted.get("learn", False):
                     answers = Answers(
@@ -528,7 +555,8 @@ class Handler(BaseHTTPRequestHandler):
             except (ValueError, KeyError, TypeError):
                 self.send_error(HTTPStatus.BAD_REQUEST, "Could not read what you approved")
                 return
-            started = s.start(s.repair, level, approved, added, amount, removed, answers, painted)
+            drawn = added, amount, removed, answers, painted, refused
+            started = s.start(s.repair, level, approved, *drawn)
         else:
             self.send_error(HTTPStatus.NOT_FOUND)
             return
@@ -594,6 +622,12 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(HTTPStatus.BAD_REQUEST, "Could not read what you marked")
         except ValueError as error:
             self.send_error(HTTPStatus.BAD_REQUEST, str(error))
+        except Exception:  # noqa: BLE001 - say that it failed instead of closing the connection
+            traceback.print_exc()
+            self.send_error(
+                HTTPStatus.INTERNAL_SERVER_ERROR,
+                "Could not make the notebook. It needs the internet the first time",
+            )
         else:
             self._send(page, "application/x-ipynb+json", download="rebuild-lost-part.ipynb")
 

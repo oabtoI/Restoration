@@ -11,7 +11,7 @@ import argparse
 import io
 import json
 import zipfile
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from pathlib import Path
 
 import cv2
@@ -261,13 +261,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Paint the versions the app asked for")
     parser.add_argument("job", type=Path, help="folder with the files of a job")
     parser.add_argument("out", type=Path, help="the zip to save")
-    parser.add_argument("--versions", type=int, help="paint a different number of versions")
     given = parser.parse_args()
     from restoration.style.painter import paint, paint_unseen
 
     job = read_job({path.name: path.read_bytes() for path in given.job.iterdir()})
-    if given.versions:
-        job = replace(job, count=given.versions)
     painter = paint if job.kind == HAIR_KIND else paint_unseen
     files = paint_job(job, painter, lambda text: print(text, flush=True))
     given.out.parent.mkdir(parents=True, exist_ok=True)

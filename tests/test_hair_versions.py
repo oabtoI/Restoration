@@ -65,6 +65,8 @@ def test_a_version_changes_the_picture_only_once_it_is_picked(client):  # noqa: 
     page = client("/report").decode()
     assert "picked version 2" in page and "shown 2 versions" in page and "Lost part rebuilt" in page
     assert "dark &lt;b&gt;brown" in page and "strip of skin" in page
+    # Nobody pressed Repair, so the report must not say what they decided about the marks.
+    assert "Careful setting" not in page and "Not approved" not in page
 
     client("/pick", b'{"version": 1}')
     assert picture(client)[HAIR].mean() < second[HAIR].mean() - 20
