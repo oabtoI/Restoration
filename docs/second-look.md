@@ -69,6 +69,22 @@ We also let the crack model pick lines to ask about. It called long splits in th
 use that answer. George, Guadalupe, the boy and the youth were looked at while building this, so they are not a fair
 test of it.
 
+### On all 20 real damaged paintings
+
+With the rule fixed, we repaired the 20 paintings with the app on Careful, before and after the change, and compared
+each pair by eye. Claude did the looking.
+
+| Result | Paintings |
+| --- | --- |
+| Better | George (belt, bridle, horse's head), Anthony (the painted lines on either side of him), Guadalupe a little (rays) |
+| About the same | 15 paintings. The boy and the oval portrait keep a few small cracks that were repaired before |
+| Slightly worse | *The Presentation in the Temple*: part of the long split and a few scratches stay |
+| Worse | *Moonlight Marine*: its wide, real cracks are left in broken pieces |
+
+Moonlight Marine is the weak spot of the rule. It is cracked all over, so the rule asks the crack model, and that
+model misses parts of wide cracks. George, Guadalupe, the boy and the oval portrait were looked at before the rule
+was final.
+
 ## The first version was too cautious
 
 It asked about 13% of the marked area on Careful and 22% on Thorough, and left it all alone until someone answered.
