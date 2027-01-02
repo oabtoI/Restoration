@@ -348,7 +348,7 @@ def separate_marks(
     """Turn score maps into numbered marks. Where two kinds overlap, the first in KINDS wins.
 
     `cracks` is True where the crack model agrees. The damage model can mark a whole cracked area,
-    with the belt or bridle painted there. So where crack marks crowd together, a faint one only
+    with the belt or bridle painted there. So near a solid slab of crack marks, a faint one only
     counts if both agree.
     """
     shape = next(iter(scores.values())).shape

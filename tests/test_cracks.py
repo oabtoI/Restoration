@@ -62,3 +62,16 @@ def test_a_faint_crack_needs_a_second_opinion_only_where_marks_crowd_together():
     where = separate_marks(scores, cutoffs, agrees).map
     assert not where[250, 250]
     assert where[202, 250] and where[302, 250] and where[300, 652]
+
+
+def test_wide_bands_along_many_cracks_need_no_second_opinion():
+    pytest.importorskip("torch")
+    from restoration.cracks.model import crowded
+
+    bands = np.zeros((1200, 2072), bool)
+    for left in range(0, 2072, 60):
+        bands[:, left : left + 30] = True
+    assert not crowded(bands).any()
+    slab = bands.copy()
+    slab[400:700, 800:1200] = True
+    assert crowded(slab)[550, 1000] and not crowded(slab)[550, 100]

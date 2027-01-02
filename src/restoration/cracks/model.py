@@ -24,6 +24,8 @@ LONGEST = 1400  # pixels of the photo when it is searched
 AGREES = 0.2  # with a score above this, it agrees that something is a crack
 AROUND = 101  # pixels at the size used by `strokes`: a square this wide
 CROWDED = 0.35  # is crowded with marks when they cover more than this share of it
+SLAB = 22  # pixels at that size: marks that follow cracks are nowhere twice this wide
+NEAR = 62  # and further than this from the middle of a solid slab, marks are trusted
 STEP = 16  # sides have to be a multiple of this
 
 
@@ -75,9 +77,20 @@ def find_cracks(models: list[CrackNet], image: np.ndarray) -> np.ndarray:
 
 
 def crowded(marked: np.ndarray) -> np.ndarray:
-    """True where the marks around a pixel cover so much that they no longer follow the cracks."""
-    share = at_side(marked.astype(np.uint8) * 255)
-    return cv2.resize(cv2.blur(share, (AROUND, AROUND)), marked.shape[::-1]) >= CROWDED * 255
+    """True where marks cover so much around a pixel that they no longer follow the cracks.
+
+    A painting with many wide cracks is full of marks too, but those are bands along the cracks.
+    So there has to be a solid slab of marks nearby as well.
+    """
+    small = (at_side(marked.astype(np.uint8) * 255) > 127).astype(np.uint8)
+    edged = cv2.copyMakeBorder(small, 1, 1, 1, 1, cv2.BORDER_CONSTANT)
+    solid = cv2.distanceTransform(edged, cv2.DIST_L2, 5)[1:-1, 1:-1] > SLAB
+    if not solid.any():
+        return np.zeros(marked.shape, bool)
+    near = cv2.distanceTransform((~solid).astype(np.uint8), cv2.DIST_L2, 5) <= NEAR
+    full = cv2.blur(small.astype(np.float32), (AROUND, AROUND)) >= CROWDED
+    size = marked.shape[::-1]
+    return cv2.resize((near & full).astype(np.uint8), size, interpolation=cv2.INTER_NEAREST) > 0
 
 
 def loss_of(guess: torch.Tensor, answer: torch.Tensor) -> torch.Tensor:

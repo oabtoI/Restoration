@@ -15,7 +15,7 @@ app could understand the picture before repairing it. Now each suspected mark ge
 
 - **Where exactly are the cracks?** On a cracked painting the damage model can mark a whole area, with the belt and
   bridle painted there. A second, smaller model sees every pixel and learned to tell cracks from painted lines by
-  their shape. Where crack marks crowd together, a faint one now only counts if that model agrees. A mark the damage
+  their shape. Near a solid slab of crack marks, a faint one now only counts if that model agrees. A mark the damage
   model is very sure of still counts by itself.
 
 - **Holding Thorough back.** A repair is copied from the paint around it. If Thorough would repair more than 60% of
@@ -51,39 +51,40 @@ from cracks and strokes drawn on undamaged Met paintings.
 | Rule | Careful: healthy paint repainted | Careful: visible damage repaired | Thorough: healthy | Thorough: damage |
 | --- | --- | --- | --- | --- |
 | Before | 3.5% | 74.8% | 9.9% | 88.1% |
-| Second opinion where marks crowd together (used now) | 3.3% | 74.7% | 9.6% | 87.9% |
+| Second opinion near solid slabs of marks (used now) | 3.4% | 74.8% | 9.7% | 88.0% |
+| Second opinion wherever marks crowd together | 3.3% | 74.7% | 9.6% | 87.9% |
 | Second opinion everywhere | 2.8% | 73.1% | 8.9% | 87.4% |
 | A stricter cut-off and no crack model | 2.7% | 72.0% | 8.7% | 87.0% |
 | Only repair what the crack model finds | 2.3% | 64.1% | 7.9% | 80.9% |
 
 The gain is small on average, because few of these paintings are cracked all over. The rule is for the ones that are,
-such as George. "Crowded" means that marks cover more than 35% of a square around the pixel, a limit we set by looking
-at George and the boy.
+such as George. There the damage model marks a whole area instead of the cracks in it, which makes a solid slab at
+least 44 pixels wide (with the longest side of the photo at 2072). Within 62 pixels of the middle of a slab, and where
+marks cover more than 35% of a square around the pixel, a faint mark needs the second opinion.
+
+The first version of the rule had no slab in it. On *Moonlight Marine*, whose many wide cracks are marked as separate
+bands, it left the cracks in broken pieces, because the crack model only sees parts of them. The rules with slabs
+scored almost the same on the labelled paintings, so we picked the sizes by looking at the marks on George, Anthony,
+the Temple and Moonlight. Those four are no longer a fair test of the rule.
 
 The stricter rules save more healthy paint, but on real paintings they left too much damage. The stricter cut-off
 lost most of the cracks in *Portrait of a Boy*, and the second opinion everywhere still left visible ones in the
-repaired picture. Three random starts of the crack model gave the same result to within 0.2 points, and the app
+repaired picture. With the first version of the rule, three random starts of the crack model agreed to within 0.2 points. The app
 averages all three.
 
 We also let the crack model pick lines to ask about. It called long splits in the wood painted, so the app doesn't
-use that answer. George, Guadalupe, the boy and the youth were looked at while building this, so they are not a fair
-test of it.
+use that answer. Guadalupe, the boy and the youth were looked at while building this too.
 
 ### On all 20 real damaged paintings
 
-With the rule fixed, we repaired the 20 paintings with the app on Careful, before and after the change, and compared
-each pair by eye. Claude did the looking.
+We compared the app on Careful before and after the change, by eye. Claude did the looking. On nine paintings the
+marks are the same as before or differ on less than 0.05% of the picture, so those weren't repaired again.
 
 | Result | Paintings |
 | --- | --- |
 | Better | George (belt, bridle, horse's head), Anthony (the painted lines on either side of him), Guadalupe a little (rays) |
-| About the same | 15 paintings. The boy and the oval portrait keep a few small cracks that were repaired before |
-| Slightly worse | *The Presentation in the Temple*: part of the long split and a few scratches stay |
-| Worse | *Moonlight Marine*: its wide, real cracks are left in broken pieces |
-
-Moonlight Marine is the weak spot of the rule. It is cracked all over, so the rule asks the crack model, and that
-model misses parts of wide cracks. George, Guadalupe, the boy and the oval portrait were looked at before the rule
-was final.
+| About the same | 14 paintings |
+| Slightly worse | The oval portrait keeps fine cracks on the coat. *Moonlight Marine* keeps a few short pieces of crack, and *The Presentation in the Temple* a little of its long split |
 
 ## The first version was too cautious
 
