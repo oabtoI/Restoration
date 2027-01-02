@@ -13,6 +13,11 @@ app could understand the picture before repairing it. Now each suspected mark ge
 - **Long slanted lines.** Wood and canvas mostly split straight up or straight across. A straight line at a slant
   that is at least half as long as the photo may be a painted spear, so the app asks about it.
 
+- **Where exactly are the cracks?** On a cracked painting the damage model can mark a whole area, with the belt and
+  bridle painted there. A second, smaller model sees every pixel and learned to tell cracks from painted lines by
+  their shape. Where crack marks crowd together, a faint one now only counts if that model agrees. A mark the damage
+  model is very sure of still counts by itself.
+
 - **Holding Thorough back.** A repair is copied from the paint around it. If Thorough would repair more than 60% of
   a photo, there is too little left to copy, so it shows Careful's marks instead and says so.
 
@@ -38,6 +43,32 @@ The table leaves out the last check, holding Thorough back. That happens on 2 of
 repairs before the other checks covered 90% and 86% of the visible damage instead of 98%, and repainted 24% and 7% of
 the healthy paint instead of 46% and 25%. The 60% limit was chosen after seeing Anthony, one of the 20 real paintings.
 
+## Checking the cracks
+
+Measured on the same 49 paintings, without the question about brushwork. The crack model never saw them: it learned
+from cracks and strokes drawn on undamaged Met paintings.
+
+| Rule | Careful: healthy paint repainted | Careful: visible damage repaired | Thorough: healthy | Thorough: damage |
+| --- | --- | --- | --- | --- |
+| Before | 3.5% | 74.8% | 9.9% | 88.1% |
+| Second opinion where marks crowd together (used now) | 3.3% | 74.7% | 9.6% | 87.9% |
+| Second opinion everywhere | 2.8% | 73.1% | 8.9% | 87.4% |
+| A stricter cut-off and no crack model | 2.7% | 72.0% | 8.7% | 87.0% |
+| Only repair what the crack model finds | 2.3% | 64.1% | 7.9% | 80.9% |
+
+The gain is small on average, because few of these paintings are cracked all over. The rule is for the ones that are,
+such as George. "Crowded" means that marks cover more than 35% of a square around the pixel, a limit we set by looking
+at George and the boy.
+
+The stricter rules save more healthy paint, but on real paintings they left too much damage. The stricter cut-off
+lost most of the cracks in *Portrait of a Boy*, and the second opinion everywhere still left visible ones in the
+repaired picture. Three random starts of the crack model gave the same result to within 0.2 points, and the app
+averages all three.
+
+We also let the crack model pick lines to ask about. It called long splits in the wood painted, so the app doesn't
+use that answer. George, Guadalupe, the boy and the youth were looked at while building this, so they are not a fair
+test of it.
+
 ## The first version was too cautious
 
 It asked about 13% of the marked area on Careful and 22% on Thorough, and left it all alone until someone answered.
@@ -61,6 +92,9 @@ for each photo. The second look needs no download.
 ```bash
 pip install -e '.[model,learn]'
 python -m restoration.second_look.train    # about 25 minutes the first time
+python -m restoration.cracks.practice photos
+python -m restoration.cracks.practice make
+python -m restoration.cracks.model --seed 0    # about 80 minutes on a GPU, for each of seeds 0, 1 and 2
 ```
 
 The 20 real damaged paintings are not used for training. Three of them (the youth, George and Guadalupe) were
