@@ -282,12 +282,13 @@ let areas = [], areaMap = null, nextArea = 1, pending = null, leaveOut = false, 
 let hairMap = null, versions = null;
 let lostFace = [];  // what the app found missing of a face, as runs
 const HAIR_TOOLS = ["hair", "hairline", "unhair"];
-let photoNumber = 0;  // so that the browser never shows a part of an older photo
+let painting = "";  // names the photo on this page, so that answers never reach one opened in another tab
 let before = null, after = null, changes = null, curves = null, view = "marks", tool = "pick", split = 0.5, busy = false, hovered = 0, level = "careful";
 
 const say = text => { $("message").textContent = text; if (busy) $("dropTitle").textContent = text; };
+const here = url => `${url}${url.includes("?") ? "&" : "?"}painting=${painting}`;
 async function get(url, options) {
-  const r = await fetch(url, options);
+  const r = await fetch(here(url), options);
   if (!r.ok) throw new Error(r.statusText || `error ${r.status}`);
   return r;
 }
@@ -325,11 +326,12 @@ $("empty").onclick = () => $("file").click();
 function openPhoto(file) {
   work(async () => {
     say("Opening the photo…");
-    await get("/photo", { method: "POST", body: file, headers: { "X-File-Name": encodeURIComponent(file.name) } });
+    const opening = await (await get("/photo", { method: "POST", body: file, headers: { "X-File-Name": encodeURIComponent(file.name) } })).json();
     await finish();
+    painting = opening.painting;
     const info = await loadMarks("careful");
     added = new Uint8Array(W * H); history = []; check = null; areaMap = new Uint8Array(W * H); areas = []; nextArea = 1; pending = null; hairMap = new Uint8Array(W * H); versions = null; lostFace = []; hasRepair = false; showVersions(); after = changes = null; curves = null; finalCache = null;
-    before = await pixels("/before"); photoNumber++;
+    before = await pixels("/before");
     for (const c of [$("picture"), $("overlay")]) { c.width = W; c.height = H; }
     $("empty").hidden = true; $("stage").hidden = false;
     $("varnish").value = 0; view = "marks"; setTool("pick");
@@ -423,7 +425,7 @@ function refreshSuggestions(ready) {
   $("forget").disabled = !ready;
 }
 $("suggest").onclick = () => { const list = likely().map(m => m.id); for (const id of list) approved.add(id); release(list); refresh(); };
-$("rejectRest").onclick = () => { for (const m of unanswered()) rejected.add(m.id); refresh(); };
+$("rejectRest").onclick = () => { const list = unanswered().map(m => m.id); for (const id of list) rejected.add(id); release(list); refresh(); };
 $("forget").onclick = () => work(async () => { await get("/forget", { method: "POST", body: "{}" }); await askSuggestions(); await showLearned(); say("Forgotten."); });
 function groupList(kind, ready) {
   const mine = groups.filter(g => g.kind === kind), list = document.createElement("details");
@@ -838,11 +840,12 @@ function pieces(g) {
   const cell = Math.ceil(Math.max(W, H) / 5), id = g.marks[0], [left, top, right, bottom] = boxes[id], found = new Map();
   for (let y = top; y <= bottom; y++) for (let x = left; x <= right; x++) if (ids[y * W + x] === id) {
     const key = Math.floor((y - top) / cell) * 100 + Math.floor((x - left) / cell), b = found.get(key);
-    if (!b) found.set(key, [x, y, x, y, 1]);
+    if (!b) found.set(key, [x, y, x, y, 1, held[y * W + x]]);
     else { b[4]++; b[0] = Math.min(b[0], x); b[2] = Math.max(b[2], x); b[3] = y; }
   }
-  const said = approved.has(id) ? true : rejected.has(id) ? false : undefined;
-  return [...found.entries()].sort((a, b) => b[1][4] - a[1][4]).map(([, part]) => ({ ...g, part, said }));
+  const whole = approved.has(id) ? true : rejected.has(id) ? false : undefined;
+  // A piece answered earlier keeps its own answer. The mark counts as approved once any piece got a yes.
+  return [...found.values()].sort((a, b) => b[4] - a[4]).map(part => ({ ...g, part, said: [whole, undefined, false][part[5]] }));
 }
 function refreshCheck(ready) {
   const { list, at } = check, g = list[at], total = list.length, open = list.filter(p => !saidYes(p) && !saidNo(p)).length;
@@ -981,7 +984,7 @@ function showVersions() {
   $("versions").hidden = !versions; opened++;
   $("versions").replaceChildren(...Array.from({ length: versions ? versions.count + 1 : 0 }, (_, n) => {
     const button = document.createElement("button"), image = document.createElement("img");
-    image.src = `/version?n=${n}&of=${opened}`; image.alt = "";
+    image.src = here(`/version?n=${n}&of=${opened}`); image.alt = "";
     button.append(image, n ? `Version ${n}` : "Original");
     button.onclick = () => pickVersion(n);
     return button;
@@ -1011,9 +1014,9 @@ $("varnish").oninput = async () => {
 };
 const percent = share => share === 0 ? "None" : share < 0.001 ? "under 0.1%" : (100 * share).toFixed(1) + "%";
 function download(url, name) { const a = document.createElement("a"); a.href = url; a.download = name; a.click(); }
-$("save").onclick = () => download("/download?strength=" + $("varnish").value, "restored.png");
-$("saveMap").onclick = () => download("/change-map", "change-map.png");
-$("saveReport").onclick = () => download("/report?strength=" + $("varnish").value, "restoration-report.html");
+$("save").onclick = () => download(here("/download?strength=" + $("varnish").value), "restored.png");
+$("saveMap").onclick = () => download(here("/change-map"), "change-map.png");
+$("saveReport").onclick = () => download(here("/report?strength=" + $("varnish").value), "restoration-report.html");
 
 function fit() {
   if (!W) return;
@@ -1047,7 +1050,7 @@ function showClose(scale, [x, y], wide, tall) {
     check.close = true; close.hidden = view !== "marks";
   };
   check.close = false; $("close").hidden = true;
-  picture.src = `/close?x=${left}&y=${top}&w=${w}&h=${h}&photo=${photoNumber}`;
+  picture.src = here(`/close?x=${left}&y=${top}&w=${w}&h=${h}`);
 }
 addEventListener("resize", fit);
 </script>

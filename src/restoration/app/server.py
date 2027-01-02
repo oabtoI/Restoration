@@ -9,6 +9,7 @@ lost hair, it can save part of a photo in a notebook, for you to run on Kaggle y
 import argparse
 import io
 import json
+import secrets
 import threading
 import traceback
 import webbrowser
@@ -79,6 +80,7 @@ class Session:
         self.clear()
 
     def clear(self) -> None:
+        self.painting = ""  # names the open painting, so that a tab showing another one is refused
         self.outliner: Outliner | None = None
         self.photo: np.ndarray | None = None
         self.analysis: Analysis | None = None
@@ -140,25 +142,28 @@ class Session:
         threading.Thread(target=run, daemon=True).start()
         return True
 
-    def open_photo(self, data: bytes, name: str) -> None:
+    def open_photo(self, data: bytes, name: str, painting: str = "") -> None:
+        """Nothing is replaced until all of this has worked. A failure keeps the open painting."""
         self.status = "Opening the photo"
-        photo = read_photo(data)  # if this fails, the painting already open stays open
-        original = Original.of(data, name)
-        self.analysis = self.repaired = self.versions = self.face = None
-        self.photo, self.original = photo, original
-        analysis = analyse(self.photo, say=self.say)
-        self.remember()
-        self.analysis = analysis
+        photo, original = read_photo(data), Original.of(data, name)
+        analysis = analyse(photo, say=self.say)
+        learned = self.learned(original)
+        self.repaired = self.versions = self.face = None
+        self.saved = False
+        self.photo, self.original, self.analysis = photo, original, analysis
+        self.taste, self.reviewed, self.kinds = learned
+        self.painting = painting
 
-    def remember(self) -> None:
-        """Learn from the saved reviews. This photo's own is left out: its answers come live."""
-        reviews = [r for r in read_reviews() if r.fingerprint != self.original.fingerprint]
-        self.taste = learn_from(load_taste(WEIGHTS_DIR / "approvals.npz"), reviews)
-        self.reviewed = len(reviews)
+    def learned(self, original: Original) -> tuple[Taste, int, set[str]]:
+        """What the saved reviews teach, how many there are, and the kinds answered in them.
+
+        This photo's own review is left out: its answers come live.
+        """
+        reviews = [r for r in read_reviews() if r.fingerprint != original.fingerprint]
+        taste = learn_from(load_taste(WEIGHTS_DIR / "approvals.npz"), reviews)
         # Turning down a kind only along with "the rest" is too little to start guessing about it.
-        self.kinds = {
-            str(k) for r in reviews for k in r.kinds[r.clicked & (r.answers != NO_ANSWER)]
-        }
+        kinds = {str(k) for r in reviews for k in r.kinds[r.clicked & (r.answers != NO_ANSWER)]}
+        return taste, len(reviews), kinds
 
     def keep_answers(self, given: Answers) -> None:
         """Save what was approved and rejected for the last repair, to learn from."""
@@ -359,6 +364,8 @@ class Handler(BaseHTTPRequestHandler):
             self._send(PAGE.read_bytes(), "text/html; charset=utf-8")
         elif url.path == "/status":
             self._send_json({"busy": s.busy, "status": s.status, "error": s.error})
+        elif not self._is_open(url.query):
+            return
         elif s.photo is not None and url.path == "/before":
             self._send(for_screen(s.photo), "image/jpeg")
         elif s.photo is not None and url.path == "/close":
@@ -467,33 +474,38 @@ class Handler(BaseHTTPRequestHandler):
         if not 0 < length <= BIGGEST_UPLOAD:
             self.send_error(HTTPStatus.BAD_REQUEST, "That file is empty or too big")
             return
-        body, s = self.rfile.read(length), self.session
-        if self.path == "/photo":
-            started = s.start(s.open_photo, body, unquote(self.headers.get("X-File-Name", "")))
-        elif self.path == "/outline" and s.photo is not None:
+        body, s, url = self.rfile.read(length), self.session, urlparse(self.path)
+        answer = {}
+        if url.path == "/photo":
+            answer = {"painting": secrets.token_hex(8)}
+            name = unquote(self.headers.get("X-File-Name", ""))
+            started = s.start(s.open_photo, body, name, answer["painting"])
+        elif not self._is_open(url.query):
+            return
+        elif url.path == "/outline" and s.photo is not None:
             self._outline(body)
             return
-        elif self.path == "/suggest" and s.analysis is not None:
+        elif url.path == "/suggest" and s.analysis is not None:
             self._suggest(body)
             return
-        elif self.path == "/forget" and s.analysis is not None:
+        elif url.path == "/forget" and s.analysis is not None:
             if s.busy:
                 self.send_error(HTTPStatus.CONFLICT, "Still working on the last step")
                 return
             forget_reviews()
             s.saved = False
-            s.remember()
+            s.taste, s.reviewed, s.kinds = s.learned(s.original)
             self._send_json({})
             return
-        elif self.path == "/notebook" and s.analysis is not None:
+        elif url.path == "/notebook" and s.analysis is not None:
             self._notebook(body)
             return
-        elif self.path == "/versions" and s.analysis is not None:
+        elif url.path == "/versions" and s.analysis is not None:
             started = s.start(s.open_versions, body)
-        elif self.path == "/pick" and s.versions is not None:
+        elif url.path == "/pick" and s.versions is not None:
             self._pick(body)
             return
-        elif self.path == "/repair" and s.analysis is not None:
+        elif url.path == "/repair" and s.analysis is not None:
             try:
                 wanted = json.loads(body)
                 level = wanted["level"]
@@ -521,7 +533,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(HTTPStatus.NOT_FOUND)
             return
         if started:
-            self._send_json({})
+            self._send_json(answer)
         else:
             self.send_error(HTTPStatus.CONFLICT, "Still working on the last step")
 
@@ -621,6 +633,13 @@ class Handler(BaseHTTPRequestHandler):
         except ValueError:
             return None
         return strength if 0 <= strength <= 1 else None
+
+    def _is_open(self, query: str) -> bool:
+        """Refuse requests about another painting than the open one, such as from an older tab."""
+        if parse_qs(query).get("painting", [""])[0] == self.session.painting:
+            return True
+        self.send_error(HTTPStatus.CONFLICT, "Another photo was opened. Open this one again")
+        return False
 
     def _is_local(self) -> bool:
         """Refuse requests that another website makes through your browser."""
