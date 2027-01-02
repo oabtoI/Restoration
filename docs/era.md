@@ -1,8 +1,8 @@
 # Paintings from the same time
 
 The idea for version 2: when a part of a painting is gone, look at undamaged paintings from the same
-time that look alike, and use them to guide the repair. This page covers two questions. The first is
-answered, the second isn't yet. Nothing here is in the app.
+time that look alike, and use them to guide the repair. This page covers two questions. The search
+works, but guiding the repair with what it finds made the repairs worse. Nothing here is in the app.
 
 ## Can a search find paintings from the right time?
 
@@ -29,13 +29,30 @@ doesn't quite reach the scores in their paper.
 
 ## Does it help a repair?
 
-Not known yet. `restoration.era.guided` hides a part of 20 undamaged paintings and fills each hole in
-five ways: with no help, with the date in words, with a random painting from the same time, with the
-painting that looks most alike, and with the one that looks most alike from the same time. Each fill
-is made from three random starts and compared with the real paint. The last two ways pick the same
-painting in 14 of 20 cases, so this test can't say much about the difference between those two.
+No. `restoration.era.guided` hid a part of 20 undamaged paintings and filled each hole in five ways,
+from three random starts each, and compared the fills with the real paint. LaMa is there for
+comparison. The brackets hold the likely range of the difference from no help.
 
-If the last way doesn't beat having no help, it isn't worth building.
+| Fill | Looks different (lower is better) | Difference from no help | Closer than no help |
+| --- | --- | --- | --- |
+| No help | 0.233 | | |
+| The date in words | 0.238 | +0.005 (0.001 to 0.009) | 8 of 20 |
+| A random painting from the same time | 0.307 | +0.074 (0.028 to 0.125) | 7 of 20 |
+| The painting that looks most alike | 0.272 | +0.038 (0.018 to 0.059) | 5 of 20 |
+| The most alike from the same time | 0.282 | +0.049 (0.024 to 0.080) | 3 of 20 |
+| LaMa | 0.305 | +0.071 (0.039 to 0.107) | 2 of 20 |
+
+The model copies things out of the painting it is shown: a beard onto a young woman, a seated woman
+onto a ship, two figures onto a boy's face. The rule set before the test was that the last way had to
+beat no help to be worth building. It didn't, so it won't be built in this form.
+
+With no help, the fills have a problem of their own. Most young faces came back old and wrinkled.
+One possible cause is the sentence the model is given, which starts with "An old master painting".
+That is a guess and hasn't been tested.
+
+The holes were large, and many covered most of a face. The test says nothing about small losses. The
+most alike painting was also the most alike from the same time in 14 of 20 cases, so the test can't
+separate those two ways.
 
 ## Run it
 
